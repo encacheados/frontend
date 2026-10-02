@@ -21,6 +21,10 @@ npm test
 |---|---|
 | `VITE_API_URL` | URL base del backend. Se inyecta al momento del build, así que cambiarla requiere volver a construir. |
 
+## CI
+
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) corre en cada pull request y en cada push a `main`, en este orden: verificación de tipos (`npm run check`), tests (`npm test`) y build (`npm run build`). Si un paso falla, los siguientes no se ejecutan.
+
 ## Despliegue en Render
 
 1. En Render: New → Static Site, y conecten este repo.
