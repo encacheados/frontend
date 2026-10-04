@@ -1,13 +1,18 @@
 name: CD
 
 on:
+  push:
+    branches: [main] 
   release:
-    types: [published]
-  workflow_dispatch: # permite re-desplegar a mano desde la pestaña Actions
+    types: [published] 
+  workflow_dispatch: 
 
 concurrency:
   group: production
   cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   ci:
@@ -70,3 +75,29 @@ jobs:
         run: |
           # Un sitio estático responde 200 casi siempre; además se verifica que sirva esta app.
           curl --fail --silent --show-error "$FRONTEND_URL" | grep -q '<title>TRACE'
+
+  release:
+    name: Release
+    needs: deploy
+    if: github.event_name == 'push' # solo los merges a main generan release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Crear release
+        run: |
+          # Siguiente versión: sube el patch del último release (vX.Y.Z); el primero es v0.1.0.
+          LATEST=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [ -z "$LATEST" ]; then
+            TAG="v0.1.0"
+          elif [[ "$LATEST" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            TAG="v${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+          else
+            echo "El último release ($LATEST) no tiene formato vX.Y.Z; no se puede calcular el siguiente."
+            exit 1
+          fi
+          gh release create "$TAG" --target "$GITHUB_SHA" --generate-notes
+          echo "Release creado: $TAG (commit $GITHUB_SHA)"

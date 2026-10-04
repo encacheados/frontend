@@ -23,7 +23,7 @@ npm test
 
 ## CI
 
-GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) corre en cada pull request y en cada push a `main`, en este orden: verificación de tipos (`npm run check`), tests (`npm test`) y build (`npm run build`). Si un paso falla, los siguientes no se ejecutan.
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) corre en cada pull request y, como parte del CD, en cada push a `main`, en este orden: verificación de tipos (`npm run check`), tests (`npm test`) y build (`npm run build`). Si un paso falla, los siguientes no se ejecutan.
 
 ## Despliegue en Render
 
@@ -37,7 +37,9 @@ Mientras el backend no esté desplegado, la página mostrará el error de conexi
 
 ## CD
 
-[.github/workflows/cd.yml](.github/workflows/cd.yml) se dispara al publicar un release en GitHub (o a mano desde la pestaña Actions). Primero corre el CI completo; si pasa, le pide a Render que despliegue exactamente el commit del release, espera a que quede `live` y hace un smoke test contra la URL pública.
+[.github/workflows/cd.yml](.github/workflows/cd.yml) se dispara en cada push a `main`. Primero corre el CI completo; si pasa, le pide a Render que despliegue exactamente ese commit, espera a que quede `live` y hace un smoke test contra la URL pública. Si todo sale bien, crea el release en GitHub de forma automática, subiendo el patch del último (`v0.1.0`, `v0.1.1`, ...).
+
+También se puede correr a mano desde la pestaña Actions (re-despliega sin crear release) o publicando un release a mano, que despliega el commit de ese release (sirve para volver a una versión anterior o para saltar de versión, por ejemplo a `v0.2.0`).
 
 Configuración en GitHub (Settings → Environments → `production`):
 

@@ -2,9 +2,7 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
-  workflow_call: # permite que el CD reutilice este CI
+  workflow_call: 
 
 jobs:
   typecheck:
@@ -51,4 +49,4 @@ jobs:
       - name: Compilar
         run: npm run build
         env:
-          VITE_API_URL: http://localhost:8080 # solo para verificar que el build funciona
+          VITE_API_URL: http://localhost:8080 
