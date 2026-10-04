@@ -1,0 +1,72 @@
+name: CD
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch: # permite re-desplegar a mano desde la pestaña Actions
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy (Render)
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+      FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+      RENDER_API: https://api.render.com/v1/services/${{ vars.RENDER_SERVICE_ID }}/deploys
+    steps:
+      - name: Verificar configuración
+        run: |
+          MISSING=""
+          [ -z "$RENDER_API_KEY" ] && MISSING="$MISSING secrets.RENDER_API_KEY"
+          [ -z "$RENDER_SERVICE_ID" ] && MISSING="$MISSING vars.RENDER_SERVICE_ID"
+          [ -z "$FRONTEND_URL" ] && MISSING="$MISSING vars.FRONTEND_URL"
+          if [ -n "$MISSING" ]; then
+            echo "Faltan en el environment 'production':$MISSING"
+            exit 1
+          fi
+
+      - name: Iniciar deploy en Render
+        id: deploy
+        run: |
+          # Despliega exactamente el commit del release (o el del branch si se corre a mano).
+          RESPONSE=$(curl --fail-with-body --silent --show-error -X POST "$RENDER_API" \
+            -H "Authorization: Bearer $RENDER_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"commitId\": \"$GITHUB_SHA\"}")
+          DEPLOY_ID=$(echo "$RESPONSE" | jq -r '.id // empty')
+          if [ -z "$DEPLOY_ID" ]; then
+            echo "Render no devolvió un ID de deploy. Respuesta: $RESPONSE"
+            exit 1
+          fi
+          echo "Deploy iniciado: $DEPLOY_ID (commit $GITHUB_SHA)"
+          echo "id=$DEPLOY_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Esperar a que el deploy termine
+        timeout-minutes: 15
+        run: |
+          while true; do
+            STATUS=$(curl --fail --silent --show-error "$RENDER_API/${{ steps.deploy.outputs.id }}" \
+              -H "Authorization: Bearer $RENDER_API_KEY" | jq -r '.status')
+            echo "Estado: $STATUS"
+            case "$STATUS" in
+              live) exit 0 ;;
+              build_failed|update_failed|pre_deploy_failed|canceled|deactivated) exit 1 ;;
+            esac
+            sleep 15
+          done
+
+      - name: Smoke test
+        run: |
+          # Un sitio estático responde 200 casi siempre; además se verifica que sirva esta app.
+          curl --fail --silent --show-error "$FRONTEND_URL" | grep -q '<title>TRACE'
