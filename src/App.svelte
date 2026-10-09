@@ -23,7 +23,7 @@
 </script>
 
 <main>
-  <h1>Hola desde el frontend</h1>
+  <h1>Chao!</h1>
 
   {#if result.status === 'loading'}
     <p>Consultando el backend…</p>
