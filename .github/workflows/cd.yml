@@ -74,7 +74,7 @@ jobs:
       - name: Smoke test
         run: |
           # Un sitio estático responde 200 casi siempre; además se verifica que sirva esta app.
-          curl --fail --silent --show-error "$FRONTEND_URL" | grep -q '<title>TRACE'
+          curl --fail --silent --show-error "$FRONTEND_URL" | grep -q '<title>Trace'
 
   release:
     name: Release
