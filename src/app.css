@@ -1,34 +1,91 @@
-:root {
-  --bg: #f5f7fa;
-  --text: #1c2733;
-  --muted: #5b6b7c;
-  --ok: #1f7a4d;
-  --error: #b42318;
+@font-face {
+	font-family: 'Bricolage Grotesque';
+	src: url('./lib/assets/fonts/bricolage-grotesque-regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
 }
 
-* { box-sizing: border-box; }
+@font-face {
+	font-family: 'Bricolage Grotesque';
+	src: url('./lib/assets/fonts/bricolage-grotesque-bold.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Lato';
+	src: url('./lib/assets/fonts/lato-regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Lato';
+	src: url('./lib/assets/fonts/lato-bold.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Lato';
+	src: url('./lib/assets/fonts/lato-italic.woff2') format('woff2');
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+
+:root {
+	--font-title: 'Bricolage Grotesque', sans-serif;
+	--font-body: 'Lato', sans-serif;
+	--background: #f5fdff;
+	--primary: #0f6681;
+	--secondary: #4d616b;
+	--tertiary: #5c5b7d;
+	--error: #ba1a1a;
+	--container-primary: #bce9ff;
+	--container-secondary: #d0e6f2;
+	--container-tertiary: #e2dfff;
+	--container-error: #ffdad6;
+	--accent: #86bfcd;
+	--text: #190501;
+	color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--background: #1e282a;
+		--primary: #8ad0ee;
+		--secondary: #b4cad5;
+		--tertiary: #c5c3ea;
+		--error: #ffb4ab;
+		--container-primary: #004d63;
+		--container-secondary: #354a53;
+		--container-tertiary: #444364;
+		--container-error: #93000a;
+		--text: #fff4f4;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
 
 body {
-  margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+	margin: 0;
+	background: var(--background);
+	color: var(--text);
+	font-family: var(--font-body);
 }
 
-main { width: min(32rem, 100% - 2rem); }
-
-h1 { font-size: 1.75rem; margin: 0 0 1rem; }
-
-.result { border-left: 4px solid; padding: 0.5rem 1rem; }
-.result.ok { border-color: var(--ok); }
-.result.error { border-color: var(--error); color: var(--error); }
-
-.message { font-size: 1.25rem; font-weight: 600; margin: 0 0 0.5rem; }
-
-dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 0; }
-dt { color: var(--muted); }
-dd { margin: 0; }
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--font-title);
+}

@@ -10,7 +10,7 @@ export async function fetchHello(
 ): Promise<HelloResponse> {
   const response = await fetchFn(`${baseUrl.replace(/\/$/, '')}/api/hello`);
   if (!response.ok) {
-    throw new Error(`El backend respondió con estado ${response.status}`);
+    throw new Error(`Backend responded with status ${response.status}`);
   }
   return (await response.json()) as HelloResponse;
 }

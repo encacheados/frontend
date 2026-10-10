@@ -2,10 +2,10 @@ name: CD
 
 on:
   push:
-    branches: [main] 
+    branches: [main]
   release:
-    types: [published] 
-  workflow_dispatch: 
+    types: [published]
+  workflow_dispatch:
 
 concurrency:
   group: production
