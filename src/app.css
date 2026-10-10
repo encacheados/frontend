@@ -1,73 +1,73 @@
 @font-face {
-  font-family: 'Bricolage Grotesque';
-  src: url('./lib/assets/fonts/bricolage-grotesque-regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
+	font-family: 'Bricolage Grotesque';
+	src: url('./lib/assets/fonts/bricolage-grotesque-regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
 }
 
 @font-face {
-  font-family: 'Bricolage Grotesque';
-  src: url('./lib/assets/fonts/bricolage-grotesque-bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
+	font-family: 'Bricolage Grotesque';
+	src: url('./lib/assets/fonts/bricolage-grotesque-bold.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
 }
 
 @font-face {
-  font-family: 'Lato';
-  src: url('./lib/assets/fonts/lato-regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
+	font-family: 'Lato';
+	src: url('./lib/assets/fonts/lato-regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
 }
 
 @font-face {
-  font-family: 'Lato';
-  src: url('./lib/assets/fonts/lato-bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
+	font-family: 'Lato';
+	src: url('./lib/assets/fonts/lato-bold.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
 }
 
 @font-face {
-  font-family: 'Lato';
-  src: url('./lib/assets/fonts/lato-italic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
+	font-family: 'Lato';
+	src: url('./lib/assets/fonts/lato-italic.woff2') format('woff2');
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
 }
 
 :root {
-  --font-title: 'Bricolage Grotesque', sans-serif;
-  --font-body: 'Lato', sans-serif;
-  --background: #f5fdff;
-  --primary: #0F6681;
-  --secondary: #4D616B;
-  --tertiary: #5C5B7D;
-  --error: #BA1A1A;
-  --container-primary: #BCE9FF;
-  --container-secondary: #D0E6F2;
-  --container-tertiary: #E2DFFF;
-  --container-error: #FFDAD6;
-  --accent: #86BFCD;
-  --text: #190501;
-  color-scheme: light dark;
+	--font-title: 'Bricolage Grotesque', sans-serif;
+	--font-body: 'Lato', sans-serif;
+	--background: #f5fdff;
+	--primary: #0f6681;
+	--secondary: #4d616b;
+	--tertiary: #5c5b7d;
+	--error: #ba1a1a;
+	--container-primary: #bce9ff;
+	--container-secondary: #d0e6f2;
+	--container-tertiary: #e2dfff;
+	--container-error: #ffdad6;
+	--accent: #86bfcd;
+	--text: #190501;
+	color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #1e282a;
-    --primary: #8AD0EE;
-    --secondary: #B4CAD5;
-    --tertiary: #C5C3EA;
-    --error: #FFB4AB;
-    --container-primary: #004D63;
-    --container-secondary: #354A53;
-    --container-tertiary: #444364;
-    --container-error: #93000A;
-    --text: #fff4f4;
-  }
+	:root {
+		--background: #1e282a;
+		--primary: #8ad0ee;
+		--secondary: #b4cad5;
+		--tertiary: #c5c3ea;
+		--error: #ffb4ab;
+		--container-primary: #004d63;
+		--container-secondary: #354a53;
+		--container-tertiary: #444364;
+		--container-error: #93000a;
+		--text: #fff4f4;
+	}
 }
 
 *,
@@ -77,12 +77,15 @@
 }
 
 body {
-  margin: 0;
-  background: var(--background);
-  color: var(--text);
-  font-family: var(--font-body);
+	margin: 0;
+	background: var(--background);
+	color: var(--text);
+	font-family: var(--font-body);
 }
 
-h1, h2, h3, h4 {
-  font-family: var(--font-title);
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--font-title);
 }

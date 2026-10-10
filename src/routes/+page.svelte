@@ -1,14 +1,14 @@
 <div class="main">
-  <h1>Trace frontend</h1>
+	<h1>Trace frontend</h1>
 
-  <p>Root (/)</p>
+	<p>Root (/)</p>
 </div>
 
 <style>
-  .main {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-  }
+	.main {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+	}
 </style>
