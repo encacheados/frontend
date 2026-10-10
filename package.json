@@ -14,7 +14,8 @@
 		"format": "prettier --write .",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"test:unit": "vitest run --project unit"
+		"test:unit": "vitest run --project unit",
+		"test:component": "vitest run --project component"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -22,10 +23,12 @@
 		"@sveltejs/kit": "^3.0.0",
 		"@sveltejs/vite-plugin-svelte": "^7.2.0",
 		"@types/node": "^24",
+		"@vitest/browser-playwright": "^5.0.3",
 		"eslint": "^10.4.1",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.19.0",
 		"globals": "^17.6.0",
+		"playwright": "^1.64.0",
 		"prettier": "^3.8.3",
 		"prettier-plugin-svelte": "^4.1.0",
 		"svelte": "^5.57.1",
@@ -33,7 +36,8 @@
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.60.1",
 		"vite": "^8.3.0",
-		"vitest": "^5.0.3"
+		"vitest": "^5.0.3",
+		"vitest-browser-svelte": "^3.1.0"
 	},
 	"imports": {
 		"#lib": "./src/lib/index.js",

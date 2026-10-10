@@ -31,6 +31,8 @@ jobs:
           cache: npm
       - name: Instalar dependencias
         run: npm ci
+      - name: Instalar Chromium (tests de componentes)
+        run: npx playwright install --with-deps chromium
       - name: Correr tests
         run: npm test
 
