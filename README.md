@@ -23,13 +23,14 @@ sudo npx playwright install-deps chromium
 
 ### Commands
 
-| Command                  | What it runs                            |
-| ------------------------ | --------------------------------------- |
-| `npm test`               | Unit and component tests, once (Vitest) |
-| `npm run test:watch`     | Same, re-running on every save          |
-| `npm run test:unit`      | Unit tests only (no browser)            |
-| `npm run test:component` | Component tests only                    |
-| `npm run test:e2e`       | E2E tests (Playwright), builds the app  |
+| Command                  | What it runs                             |
+| ------------------------ | ---------------------------------------- |
+| `npm test`               | Unit and component tests, once (Vitest)  |
+| `npm run test:watch`     | Same, re-running on every save           |
+| `npm run test:unit`      | Unit tests only (no browser)             |
+| `npm run test:component` | Component tests only                     |
+| `npm run test:coverage`  | Same as `npm test`, plus coverage report |
+| `npm run test:e2e`       | E2E tests (Playwright), builds the app   |
 
 ### Where tests go
 

@@ -19,6 +19,12 @@ export default defineConfig({
 		})
 	],
 	test: {
+		coverage: {
+			provider: 'v8',
+			include: ['src/**/*.{ts,svelte}'],
+			exclude: ['src/**/*.test.ts', 'src/**/*.d.ts'],
+			reporter: ['text', 'html']
+		},
 		projects: [
 			{
 				extends: true,
