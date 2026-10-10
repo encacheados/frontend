@@ -44,4 +44,5 @@ Unit and component tests live next to the file they test. See
 `src/lib/utils/api.test.ts`, `src/lib/components/Button.svelte.test.ts`
 and `e2e/home.spec.ts` for an example of each.
 
-CI runs all three on every pull request.
+CI runs all three on every pull request and fails if unit and component
+test coverage drops below 75%.
