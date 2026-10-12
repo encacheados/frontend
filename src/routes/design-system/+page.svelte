@@ -1,0 +1,163 @@
+<script lang="ts">
+	import Button from '#lib/components/ui/Button.svelte';
+
+	let clickCount = $state(0);
+</script>
+
+<svelte:head>
+	<title>Sistema de diseño | Trace</title>
+	<meta
+		name="description"
+		content="Catálogo interno de los componentes y estilos visuales de Trace."
+	/>
+</svelte:head>
+
+<main class="design-system">
+	<header class="page-header">
+		<p class="eyebrow">Sistema de diseño</p>
+		<h1>Componentes de Trace</h1>
+		<p class="description">
+			Catálogo interno para revisar los componentes, sus variantes y sus estados.
+		</p>
+	</header>
+
+	<section class="component-section">
+		<div class="section-header">
+			<div>
+				<h2>Botón</h2>
+				<p>
+					Se utiliza para acciones y navegación. Cada vista debería tener una sola acción
+					primaria.
+				</p>
+			</div>
+		</div>
+
+		<div class="showcase">
+			<div class="example">
+				<span class="example__label">Primario</span>
+				<Button onclick={() => clickCount++}>Crear curso</Button>
+			</div>
+
+			<div class="example">
+				<span class="example__label">Secundario</span>
+				<Button variant="secondary">Cancelar</Button>
+			</div>
+
+			<div class="example">
+				<span class="example__label">Terciario</span>
+				<Button variant="tertiary">Ver detalles</Button>
+			</div>
+
+			<div class="example">
+				<span class="example__label">Peligro</span>
+				<Button variant="danger">Eliminar</Button>
+			</div>
+
+			<div class="example">
+				<span class="example__label">Deshabilitado</span>
+				<Button disabled>No disponible</Button>
+			</div>
+
+			<div class="example">
+				<span class="example__label">Cargando</span>
+				<Button loading>Guardando</Button>
+			</div>
+		</div>
+
+		<p class="interaction-result" aria-live="polite">
+			El botón primario se ha presionado {clickCount}
+			{clickCount === 1 ? ' vez' : ' veces'}.
+		</p>
+	</section>
+</main>
+
+<style>
+	.design-system {
+		width: min(100% - (2 * var(--space-6)), 72rem);
+		margin-inline: auto;
+		padding-block: var(--space-12);
+	}
+
+	.page-header {
+		margin-bottom: var(--space-8);
+	}
+
+	.eyebrow {
+		margin: 0 0 var(--space-2);
+		color: var(--primary);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	h1,
+	h2,
+	p {
+		margin-top: 0;
+	}
+
+	h1 {
+		margin-bottom: var(--space-2);
+		font-size: 2rem;
+		line-height: 2.5rem;
+	}
+
+	h2 {
+		margin-bottom: var(--space-2);
+		font-size: 1.25rem;
+		line-height: 1.75rem;
+	}
+
+	.description,
+	.section-header p,
+	.interaction-result {
+		color: var(--on-surface-variant);
+		line-height: 1.5;
+	}
+
+	.component-section {
+		padding: var(--space-6);
+		border: 1px solid var(--outline-variant);
+		border-radius: var(--radius-card);
+		background: var(--surface-container-lowest);
+	}
+
+	.section-header {
+		margin-bottom: var(--space-6);
+	}
+
+	.section-header p {
+		margin-bottom: 0;
+	}
+
+	.showcase {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		gap: var(--space-4);
+	}
+
+	.example {
+		display: flex;
+		min-height: 8rem;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--space-4);
+		padding: var(--space-4);
+		border: 1px solid var(--outline-variant);
+		border-radius: var(--radius-control);
+		background: var(--surface-container-low);
+	}
+
+	.example__label {
+		color: var(--on-surface-variant);
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+
+	.interaction-result {
+		margin: var(--space-6) 0 0;
+		font-size: 0.875rem;
+	}
+</style>
