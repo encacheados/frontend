@@ -1,3 +1,5 @@
+@import 'tailwindcss';
+
 @font-face {
 	font-family: 'Bricolage Grotesque';
 	src: url('./lib/assets/fonts/bricolage-grotesque-regular.woff2') format('woff2');
@@ -169,4 +171,5 @@ h2,
 h3,
 h4 {
 	font-family: var(--font-title);
+	font-weight: 700;
 }
