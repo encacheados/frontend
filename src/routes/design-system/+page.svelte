@@ -98,9 +98,44 @@
 				</Card.Footer>
 			</Card.Root>
 
-			<Card.Root size="sm">
+			<Card.Root>
 				<Card.Header>
-					<Card.Title>Tarjeta compacta</Card.Title>
+					<Card.Title>Tarjeta estándar</Card.Title>
+					<Card.Description
+						>Título y descripción para dar contexto al contenido (Variante de Footer)</Card.Description
+					>
+				</Card.Header>
+				<Card.Content>
+					<p class="leading-relaxed">
+						Este contenido de ejemplo utiliza las fuentes, colores y espaciados de Trace. La tarjeta
+						se adapta al ancho disponible.
+					</p>
+				</Card.Content>
+				<Card.Footer variant="plain">
+					<Button onclick={() => cardClickCount++}>Probar acción</Button>
+					<span class="text-muted-foreground text-sm" aria-live="polite">
+						{cardClickCount}
+						{cardClickCount === 1 ? 'interacción' : 'interacciones'}
+					</span>
+				</Card.Footer>
+			</Card.Root>
+
+			<Card.Root size="sm" variant="subtle">
+				<Card.Header>
+					<Card.Title>Tarjeta compacta con fondo tenue</Card.Title>
+					<Card.Description>Menos espacio para contenido breve.</Card.Description>
+				</Card.Header>
+				<Card.Content>
+					<p class="leading-relaxed">
+						El tamaño compacto conserva los mismos colores y radios, con menor espaciado interior.
+						El pie es opcional.
+					</p>
+				</Card.Content>
+			</Card.Root>
+
+			<Card.Root size="sm" variant="default">
+				<Card.Header>
+					<Card.Title>Tarjeta compacta con fondo default</Card.Title>
 					<Card.Description>Menos espacio para contenido breve.</Card.Description>
 				</Card.Header>
 				<Card.Content>
