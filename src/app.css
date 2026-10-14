@@ -1,4 +1,59 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Match Tailwind dark utilities to Trace's existing automatic theme. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+/* Keep Trace tokens as the source of truth for shadcn and Tailwind utilities. */
+@theme inline {
+	--font-sans: var(--font-body);
+	--font-heading: var(--font-title);
+
+	--color-background: var(--background);
+	--color-foreground: var(--on-surface);
+	--color-card: var(--surface-container-lowest);
+	--color-card-foreground: var(--on-surface);
+	--color-popover: var(--surface-container-lowest);
+	--color-popover-foreground: var(--on-surface);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--on-primary);
+	--color-primary-hover: var(--primary-hover);
+	--color-secondary: var(--secondary-container);
+	--color-secondary-foreground: var(--on-secondary-container);
+	--color-muted: var(--surface-container-low);
+	--color-muted-foreground: var(--on-surface-variant);
+	--color-accent: var(--control-hover);
+	--color-accent-foreground: var(--on-surface);
+	--color-destructive: var(--error);
+	--color-destructive-foreground: var(--on-error);
+	--color-border: var(--outline-variant);
+	--color-input: var(--outline);
+	--color-ring: var(--primary);
+	--color-success: var(--success);
+	--color-success-container: var(--success-container);
+	--color-on-success-container: var(--on-success-container);
+	--color-warning: var(--warning);
+	--color-warning-container: var(--warning-container);
+	--color-on-warning-container: var(--on-warning-container);
+
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--on-sidebar);
+	--color-sidebar-primary: var(--primary);
+	--color-sidebar-primary-foreground: var(--on-primary);
+	--color-sidebar-accent: var(--sidebar-active);
+	--color-sidebar-accent-foreground: var(--on-sidebar);
+	--color-sidebar-border: var(--outline-variant);
+	--color-sidebar-ring: var(--primary);
+
+	--radius-sm: calc(var(--radius-control) - 0.25rem);
+	--radius-md: calc(var(--radius-control) - 0.125rem);
+	--radius-lg: var(--radius-control);
+	--radius-xl: var(--radius-card);
+	--radius-2xl: calc(var(--radius-card) + 0.25rem);
+	--radius-3xl: calc(var(--radius-card) + 0.5rem);
+	--radius-4xl: calc(var(--radius-card) + 0.75rem);
+	--radius-pill: 999px;
+}
 
 @font-face {
 	font-family: 'Bricolage Grotesque';

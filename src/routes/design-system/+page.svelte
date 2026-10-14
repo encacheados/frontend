@@ -1,7 +1,9 @@
 <script lang="ts">
 	import Button from '#lib/components/ui/Button.svelte';
+	import * as Card from '#lib/components/ui/card/index.js';
 
 	let clickCount = $state(0);
+	let cardClickCount = $state(0);
 </script>
 
 <svelte:head>
@@ -26,8 +28,7 @@
 			<div>
 				<h2>Botón</h2>
 				<p>
-					Se utiliza para acciones y navegación. Cada vista debería tener una sola acción
-					primaria.
+					Se utiliza para acciones y navegación. Cada vista debería tener una sola acción primaria.
 				</p>
 			</div>
 		</div>
@@ -68,6 +69,48 @@
 			El botón primario se ha presionado {clickCount}
 			{clickCount === 1 ? ' vez' : ' veces'}.
 		</p>
+	</section>
+
+	<section class="component-section mt-8" aria-labelledby="card-section-title">
+		<div class="section-header">
+			<h2 id="card-section-title">Tarjeta</h2>
+			<p>Agrupa contenido relacionado. Ejemplos de tamaño estándar y compacto.</p>
+		</div>
+
+		<div class="grid min-w-0 grid-cols-1 items-start gap-4 md:grid-cols-2">
+			<Card.Root>
+				<Card.Header>
+					<Card.Title>Tarjeta estándar</Card.Title>
+					<Card.Description>Título y descripción para dar contexto al contenido.</Card.Description>
+				</Card.Header>
+				<Card.Content>
+					<p class="leading-relaxed">
+						Este contenido de ejemplo utiliza las fuentes, colores y espaciados de Trace. La tarjeta
+						se adapta al ancho disponible.
+					</p>
+				</Card.Content>
+				<Card.Footer>
+					<Button onclick={() => cardClickCount++}>Probar acción</Button>
+					<span class="text-muted-foreground text-sm" aria-live="polite">
+						{cardClickCount}
+						{cardClickCount === 1 ? 'interacción' : 'interacciones'}
+					</span>
+				</Card.Footer>
+			</Card.Root>
+
+			<Card.Root size="sm">
+				<Card.Header>
+					<Card.Title>Tarjeta compacta</Card.Title>
+					<Card.Description>Menos espacio para contenido breve.</Card.Description>
+				</Card.Header>
+				<Card.Content>
+					<p class="leading-relaxed">
+						El tamaño compacto conserva los mismos colores y radios, con menor espaciado interior.
+						El pie es opcional.
+					</p>
+				</Card.Content>
+			</Card.Root>
+		</div>
 	</section>
 </main>
 
