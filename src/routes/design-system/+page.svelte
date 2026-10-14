@@ -1,6 +1,8 @@
 <script lang="ts">
 	import Button from '#lib/components/ui/Button.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
 
 	let clickCount = $state(0);
 	let cardClickCount = $state(0);
@@ -145,6 +147,44 @@
 					</p>
 				</Card.Content>
 			</Card.Root>
+		</div>
+	</section>
+	<section class="component-section mt-8" aria-labelledby="inputs-title">
+		<div class="section-header">
+			<h2 id="inputs-title">Campos de entrada</h2>
+			<p>Etiqueta y campo de texto con los estilos de Trace.</p>
+		</div>
+
+		<div class="grid max-w-md gap-2">
+			<Label for="demo-course-name">Nombre del curso</Label>
+			<Input
+				id="demo-course-name"
+				name="courseName"
+				placeholder="Ej.: Protección de datos"
+				aria-describedby="demo-course-help"
+			/>
+			<p id="demo-course-help" class="text-muted-foreground text-sm">
+				Utiliza un nombre breve y descriptivo.
+			</p>
+		</div>
+		<div class="mt-6 grid max-w-md gap-2">
+			<Label for="demo-disabled" class="opacity-50">Código del curso</Label>
+			<Input id="demo-disabled" value="CUR-001" disabled aria-describedby="demo-disabled-help" />
+			<p id="demo-disabled-help" class="text-muted-foreground text-sm">
+				Este campo no está disponible para edición.
+			</p>
+		</div>
+		<div class="mt-6 grid max-w-md gap-2">
+			<Label for="demo-invalid">Nombre del curso con error</Label>
+			<Input
+				id="demo-invalid"
+				value="A"
+				aria-invalid="true"
+				aria-describedby="demo-invalid-error"
+			/>
+			<p id="demo-invalid-error" class="text-destructive text-sm">
+				El nombre debe tener al menos 3 caracteres.
+			</p>
 		</div>
 	</section>
 </main>
