@@ -6,6 +6,25 @@
 
 	let clickCount = $state(0);
 	let cardClickCount = $state(0);
+	let demoCourseName = $state('');
+	let demoFormMessage = $state('');
+	let demoCourseError = $state('');
+
+	function submitDemoCourse(event: SubmitEvent) {
+		event.preventDefault();
+
+		demoCourseError = '';
+		demoFormMessage = '';
+
+		const name = demoCourseName.trim();
+
+		if (name.length < 3) {
+			demoCourseError = 'Escribe al menos 3 caracteres.';
+			return;
+		}
+
+		demoFormMessage = `Formulario probado con el curso «${name}». No se enviaron datos.`;
+	}
 </script>
 
 <svelte:head>
@@ -179,13 +198,71 @@
 			<Input
 				id="demo-invalid"
 				value="A"
-				aria-invalid="true"
-				aria-describedby="demo-invalid-error"
+				aria-invalid={demoCourseError ? 'true' : undefined}
+				aria-describedby={demoCourseError
+					? 'demo-form-course-help demo-form-course-error'
+					: 'demo-form-course-help'}
+				oninput={() => {
+					demoCourseError = '';
+					demoFormMessage = '';
+				}}
 			/>
 			<p id="demo-invalid-error" class="text-destructive text-sm">
 				El nombre debe tener al menos 3 caracteres.
 			</p>
 		</div>
+	</section>
+	<section class="component-section mt-8" aria-labelledby="form-demo-title">
+		<div class="section-header">
+			<h2 id="form-demo-title">Tarjeta con formulario</h2>
+			<p>Ejemplo local de composición, sin envío de datos.</p>
+		</div>
+
+		<Card.Root class="max-w-lg">
+			<Card.Header>
+				<Card.Title>Datos del curso</Card.Title>
+				<Card.Description>Prueba el campo y la acción del formulario.</Card.Description>
+			</Card.Header>
+
+			<Card.Content>
+				<form id="demo-course-form" class="grid gap-4" onsubmit={submitDemoCourse}>
+					<div class="grid gap-2">
+						<Label for="demo-form-course-name">Nombre del curso</Label>
+						<Input
+							id="demo-form-course-name"
+							name="courseName"
+							bind:value={demoCourseName}
+							placeholder="Ej.: Protección de datos"
+							required
+							aria-invalid={demoCourseError ? 'true' : undefined}
+							aria-describedby={demoCourseError
+								? 'demo-form-course-help demo-form-course-error'
+								: 'demo-form-course-help'}
+							oninput={() => {
+								demoCourseError = '';
+								demoFormMessage = '';
+							}}
+						/>
+						<p id="demo-form-course-help" class="text-muted-foreground text-sm">
+							Escribe al menos 3 caracteres, sin contar espacios al inicio y al final.
+						</p>
+						{#if demoCourseError}
+							<p id="demo-form-course-error" class="text-destructive text-sm" role="alert">
+								{demoCourseError}
+							</p>
+						{/if}
+					</div>
+
+					<p class="text-muted-foreground text-sm" role="status">
+						{demoFormMessage}
+					</p>
+				</form>
+			</Card.Content>
+
+			<Card.Footer variant="plain">
+				<Button type="submit" form="demo-course-form">Probar formulario</Button>
+			</Card.Footer>
+		</Card.Root>
 	</section>
 </main>
 
