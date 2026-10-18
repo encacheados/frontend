@@ -1,0 +1,6 @@
+/* Keep the story canvas consistent with its tokens, including inside Docs. */
+.sb-show-main,
+.sbdocs-preview .docs-story {
+	background-color: var(--background);
+	color: var(--text);
+}

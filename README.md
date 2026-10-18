@@ -1,12 +1,448 @@
 # Trace frontend
 
-## Local execution
+Frontend de Trace desarrollado con Svelte 5, SvelteKit 3 y TypeScript. La base visual utiliza tokens propios, Tailwind CSS 4 y componentes adaptados de shadcn-svelte. Storybook permite explorar sus variantes y documentar su uso.
 
-With backend at `http://localhost:8080`:
+## Requisitos e instalación
 
-```bash
-cp .env.example .env.local
-npm install
+- Node.js 22.17 o superior, dentro de una versión compatible con las dependencias del proyecto.
+- npm.
+- Git.
+
+La integración continua utiliza Node 22. Las versiones exactas de las dependencias se registran en `package-lock.json`.
+
+Ejecutar los comandos desde la carpeta `frontend`.
+
+Para instalar las dependencias de una copia existente del proyecto:
+
+```powershell
+npm ci
+```
+
+Para iniciar la aplicación:
+
+```powershell
 npm run dev
+```
+
+Abrir la dirección indicada por Vite, normalmente `http://localhost:5173`.
+
+Las vistas que consumen la API requieren el backend y la configuración local acordada con el equipo. El README inicial utiliza `http://localhost:8080` como dirección de desarrollo del backend. No incorporar credenciales ni archivos de entorno locales a los commits.
+
+## Comandos disponibles
+
+| Comando                   | Propósito                                           |
+| ------------------------- | --------------------------------------------------- |
+| `npm run dev`             | Iniciar la aplicación en desarrollo                 |
+| `npm run check`           | Sincronizar SvelteKit y revisar tipos y componentes |
+| `npm test`                | Ejecutar las pruebas con Vitest                     |
+| `npm run lint`            | Comprobar formato y reglas de ESLint                |
+| `npm run format`          | Aplicar formato al proyecto                         |
+| `npm run build`           | Compilar la aplicación                              |
+| `npm run preview`         | Servir localmente la aplicación compilada           |
+| `npm run storybook`       | Iniciar el catálogo de componentes                  |
+| `npm run build-storybook` | Generar el catálogo estático en `storybook-static`  |
+
+`npm run format` puede modificar muchos archivos. Para cambios pequeños, conviene aplicar Prettier únicamente a los archivos editados.
+
+## Estructura
+
+```text
+frontend/
+├── .storybook/
+│   ├── main.ts
+│   ├── preview.ts
+│   ├── preview.css
+│   └── vite.config.ts
+├── src/
+│   ├── app.css
+│   ├── lib/
+│   │   ├── assets/
+│   │   │   └── fonts/
+│   │   ├── components/
+│   │   │   └── ui/
+│   │   │       ├── Button.svelte
+│   │   │       ├── card/
+│   │   │       ├── input/
+│   │   │       └── label/
+│   │   └── utils/
+│   │       └── index.ts
+│   ├── routes/
+│   │   └── design-system/
+│   │       └── +page.svelte
+│   └── stories/
+│       ├── Button.stories.svelte
+│       ├── Card.stories.svelte
+│       └── Input.stories.svelte
+├── components.json
+└── vite.config.ts
+```
+
+Los componentes reutilizables viven en `src/lib/components/ui/`. Las historias se mantienen juntas en `src/stories/`.
+
+## Alias de importación
+
+El proyecto utiliza `#lib`, definido mediante `imports` en `package.json`.
+
+Ejemplos:
+
+```ts
+import Button from '#lib/components/ui/Button.svelte';
+import * as Card from '#lib/components/ui/card/index.js';
+import { Input } from '#lib/components/ui/input/index.js';
+import { Label } from '#lib/components/ui/label/index.js';
+```
+
+Adaptar los ejemplos externos que utilicen `$lib` al alias real del proyecto.
+
+En `components.json`, el alias de utilidades es:
+
+```json
+"utils": "#lib/utils/index"
+```
+
+Se configura sin extensión porque el CLI utilizado agrega `.js` a las importaciones generadas. Las importaciones resultantes deben apuntar a `#lib/utils/index.js`, evitando duplicaciones como `index.js.js`.
+
+## Estilos: Tailwind y tokens de Trace
+
+Tailwind está integrado mediante `@tailwindcss/vite`. El archivo `src/app.css` importa Tailwind y las utilidades de animación de `tw-animate-css`.
+
+Las responsabilidades se distribuyen así:
+
+| Capa                      | Uso                                                         |
+| ------------------------- | ----------------------------------------------------------- |
+| Variables CSS             | Colores, fuentes, radios y espaciados de Trace              |
+| `@theme inline`           | Conectar los tokens con las utilidades de Tailwind          |
+| Utilidades de Tailwind    | Layout, espaciado, responsividad y estados                  |
+| CSS global                | Fuentes locales y estilos generales                         |
+| Estilos locales de Svelte | Reglas específicas de un componente cuando aportan claridad |
+
+Ejemplo:
+
+```svelte
+<div class="grid gap-4 rounded-xl border border-border bg-card p-6 text-card-foreground">
+	Contenido
+</div>
+```
+
+Clases como `bg-card` y `border-border` utilizan los valores de Trace definidos en `app.css`.
+
+Algunos mapeos importantes:
+
+| Utilidad semántica     | Token de Trace             |
+| ---------------------- | -------------------------- |
+| `primary`              | `--primary`                |
+| `primary-foreground`   | `--on-primary`             |
+| `secondary`            | `--secondary-container`    |
+| `secondary-foreground` | `--on-secondary-container` |
+| `accent`               | `--control-hover`          |
+| `destructive`          | `--error`                  |
+| `ring`                 | `--primary`                |
+
+Los nombres de shadcn no siempre representan la misma función que los tokens originales de Trace. Revisar el mapeo antes de cambiar un color compartido.
+
+Para cambios visuales:
+
+- Utilizar los tokens existentes cuando representen el propósito buscado.
+- Mantener juntos los colores de fondo y texto que aseguren legibilidad.
+- Revisar ambos temas.
+- Evitar repetir colores hexadecimales dentro de los componentes.
+- Conservar foco visible, estados deshabilitados y mensajes de error.
+- Añadir una opción compartida cuando un ajuste se repita en varias vistas.
+
+Tailwind incluye Preflight, que modifica estilos predeterminados del navegador. Los títulos declaran explícitamente su fuente y peso para conservar el diseño de Trace.
+
+### Temas
+
+Los colores claro y oscuro se definen con `light-dark()` y responden a `color-scheme`.
+
+La aplicación sigue el tema del sistema. El atributo `data-trace-theme` en el elemento raíz permite seleccionar explícitamente `light` o `dark`; Storybook lo utiliza desde su selector de tema.
+
+La variante `dark:` de Tailwind está configurada para respetar esa selección y la preferencia del sistema.
+
+## Componentes disponibles
+
+### Button
+
+El botón propio de Trace se conserva en `src/lib/components/ui/Button.svelte`.
+
+Ofrece:
+
+- Variantes `primary`, `secondary`, `tertiary` y `danger`.
+- Estados `disabled` y `loading`.
+- Foco visible.
+- Consideración de movimiento reducido.
+
+```svelte
+<Button>Guardar</Button>
+<Button variant="secondary">Cancelar</Button>
+<Button loading>Guardando</Button>
+```
+
+Sus estilos locales de Svelte pueden tener prioridad sobre algunas clases de Tailwind. Revisar el resultado antes de asumir que una clase externa reemplazará sus estilos.
+
+### Card
+
+La tarjeta se compone mediante `Card.Root`, `Card.Header`, `Card.Title`, `Card.Description`, `Card.Content`, `Card.Footer` y `Card.Action`.
+
+| Propiedad                 | Valores             |
+| ------------------------- | ------------------- |
+| `Card.Root` → `variant`   | `default`, `subtle` |
+| `Card.Root` → `size`      | `default`, `sm`     |
+| `Card.Footer` → `variant` | `plain`, `subtle`   |
+
+El pie utiliza `subtle` por defecto: fondo tenue y separador. `plain` conserva la superficie de la tarjeta sin separador.
+
+```svelte
+<Card.Root variant="subtle" size="sm">
+	<Card.Header>
+		<Card.Title>Resumen</Card.Title>
+		<Card.Description>Información relacionada.</Card.Description>
+	</Card.Header>
+
+	<Card.Content>
+		<p>Contenido de la tarjeta.</p>
+	</Card.Content>
+
+	<Card.Footer variant="plain">
+		<Button>Continuar</Button>
+	</Card.Footer>
+</Card.Root>
+```
+
+Las tarjetas con formularios, imágenes o acciones se construyen combinando componentes. No necesitan una variante nueva por cada tipo de contenido.
+
+`Card.Title` utiliza un `h3`: revisar la jerarquía de encabezados de la vista al componerla.
+
+### Input y Label
+
+Input utiliza una altura mínima de 44 px, texto de 16 px y colores semánticos para foco y error. Label utiliza Lato en negrita.
+
+```svelte
+<Label for="course-name">Nombre del curso</Label>
+<Input id="course-name" name="courseName" placeholder="Ej.: Protección de datos" />
+```
+
+Cada etiqueta debe apuntar al `id` de su campo. Utilizar identificadores únicos si existen varios ejemplos en la misma página.
+
+`aria-invalid` comunica y presenta un error; no implementa la validación por sí mismo. Asociar la ayuda y el mensaje correspondiente mediante `aria-describedby`.
+
+## Agregar componentes de shadcn-svelte
+
+La integración se preparó manualmente para conservar los tokens y la estructura de SvelteKit 3. No es necesario ejecutar nuevamente `init`.
+
+shadcn incorpora código fuente al repositorio. Ese código se revisa y adapta como parte del proyecto.
+
+### Ejemplo: agregar Textarea
+
+Este es un tutorial para una incorporación futura; Textarea todavía no forma parte de la base actual.
+
+1. Revisar el estado del trabajo:
+
+```powershell
+git status --short --branch
+```
+
+2. Agregar el componente:
+
+```powershell
+npx shadcn-svelte@1.7.0 add textarea
+```
+
+La versión 1.7.0 es la utilizada para los componentes iniciales. Mantener fijo el CLI no garantiza que el contenido del registro remoto permanezca idéntico: revisar siempre los archivos generados.
+
+3. Inspeccionar los cambios:
+
+```powershell
+git diff
+```
+
+Revisar también los archivos nuevos desde el editor; `git diff` no muestra el contenido de archivos sin seguimiento.
+
+Comprobar:
+
+- Ubicación en `src/lib/components/ui/textarea/`.
+- Importaciones con `#lib`.
+- Dependencias agregadas.
+- Tipos o utilidades requeridos.
+- Cambios inesperados en configuración o CSS global.
+
+No utilizar sobrescritura automática sobre componentes ya adaptados sin revisar previamente sus diferencias.
+
+### Adaptar el componente a Trace
+
+Abrir el componente generado y conservar su lógica de propiedades, eventos, bindings y accesibilidad.
+
+Revisar sus clases para:
+
+- Utilizar superficies como `bg-card`.
+- Utilizar bordes y colores semánticos.
+- Mantener radios y espaciado compatibles con los controles existentes.
+- Conservar estilos de foco, deshabilitado y error.
+- Comprobar el tema oscuro.
+
+Por ejemplo, un campo puede utilizar utilidades como:
+
+```text
+rounded-lg border border-input bg-card px-4 py-2 text-base
+```
+
+Estas clases ilustran la base visual; no reemplazan todas las clases del componente. Preservar las reglas de comportamiento y estados que necesite.
+
+Si se instalan dependencias mientras el servidor está activo y aparece un error transitorio, reiniciarlo. Si el error persiste, revisar el diagnóstico de la terminal.
+
+Referencia: [Textarea de shadcn-svelte](https://www.shadcn-svelte.com/docs/components/textarea).
+
+## Storybook
+
+Storybook documenta los componentes fuera de las rutas de la aplicación.
+
+Para iniciarlo:
+
+```powershell
+npm run storybook
+```
+
+Abrir la dirección indicada, normalmente `http://localhost:6006`. Puede funcionar junto al servidor de la aplicación en otra terminal.
+
+### Configuración
+
+- `main.ts`: búsqueda de historias, addons y framework.
+- `preview.ts`: CSS global, controles y selector de tema.
+- `preview.css`: fondo de los ejemplos de Docs.
+- `vite.config.ts`: Svelte y Tailwind para el catálogo.
+
+Storybook tiene una configuración Vite propia para renderizar componentes sin iniciar el servidor de SvelteKit. Esto evita las advertencias de hooks incompatibles que aparecían al reutilizar directamente la configuración de la aplicación.
+
+La integración con rutas y módulos específicos de SvelteKit debe comprobarse cuando se necesite; mostrar un componente aislado no equivale a ejecutar toda la aplicación.
+
+El selector **Tema de Trace** ofrece Claro, Oscuro y Sistema. Controla los componentes y sus fondos de ejemplo; la apariencia de la interfaz de Storybook se configura por separado.
+
+### Crear una historia
+
+Crear archivos con el nombre `Nombre.stories.svelte` dentro de `src/stories/`.
+
+Después de incorporar y adaptar Textarea, un ejemplo sería:
+
+```svelte
+<script module lang="ts">
+	import { defineMeta } from '@storybook/addon-svelte-csf';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+
+	const { Story } = defineMeta({
+		title: 'Trace/Textarea',
+		component: Textarea,
+		tags: ['autodocs'],
+		argTypes: {
+			disabled: { control: 'boolean' },
+			placeholder: { control: 'text' }
+		},
+		args: {
+			disabled: false,
+			placeholder: 'Describe el contenido del curso'
+		}
+	});
+</script>
+
+<Story name="Normal">
+	{#snippet template(args)}
+		<div class="grid w-full max-w-md gap-2">
+			<Label for="story-textarea-normal">Descripción</Label>
+			<Textarea {...args} id="story-textarea-normal" />
+		</div>
+	{/snippet}
+</Story>
+```
+
+- `title` organiza el componente en la barra lateral.
+- `component` identifica el componente documentado.
+- `args` define propiedades del ejemplo.
+- `argTypes` configura Controls.
+- `autodocs` habilita su documentación automática.
+- El snippet compone el componente con otros elementos.
+
+Para agregar estados, crear historias adicionales con valores diferentes. Si incluyen etiquetas, asignar un `id` distinto a cada campo.
+
+Para un snippet compartido fuera de `<Story>`, declarar el tipo de sus argumentos:
+
+```ts
+import type { ComponentProps } from 'svelte';
+
+type TextareaArgs = ComponentProps<typeof Textarea>;
+```
+
+```svelte
+{#snippet template(args: TextareaArgs)}
+	<Textarea {...args} />
+{/snippet}
+```
+
+Consultar también las historias existentes de Button, Card e Input. Las de Input muestran Label, ayuda, deshabilitado y error.
+
+## Página `/design-system`
+
+Con la aplicación iniciada, abrir:
+
+```text
+http://localhost:5173/design-system
+```
+
+La página reúne ejemplos de:
+
+- Variantes y estados del botón.
+- Tamaños, fondos y pies de Card.
+- Campos normales, deshabilitados y con error.
+- Un formulario de demostración compuesto con los componentes existentes.
+
+El formulario valida localmente un nombre y muestra mensajes; no envía datos al backend.
+
+Storybook sirve para explorar componentes y sus propiedades de forma aislada. `/design-system` permite revisar cómo conviven dentro de la aplicación y su layout global.
+
+Actualmente se conservan ambos. Al modificar un comportamiento compartido, mantener coherentes sus ejemplos.
+
+## Validación de cambios
+
+Ejecutar los comandos por separado y revisar cada resultado:
+
+```powershell
+npm run check
+```
+
+```powershell
 npm test
 ```
+
+```powershell
+npm run lint
+```
+
+```powershell
+npm run build
+```
+
+Si se modifica Storybook o sus historias:
+
+```powershell
+npm run build-storybook
+```
+
+Revisar visualmente ambos temas, navegación con teclado, foco, estados de error y deshabilitado, y anchos pequeños.
+
+Las validaciones automáticas complementan la revisión visual; no sustituyen una revisión completa de accesibilidad.
+
+### Diagnósticos conocidos
+
+- Si VS Code no resuelve `$app/tsconfig`, comprobar que utilice TypeScript del proyecto mediante **TypeScript: Select TypeScript Version**. Esa ruta corresponde a SvelteKit 3. Si el diagnóstico persiste después de cambiar la versión, recargar la ventana del editor.
+- `adapter-auto` puede indicar que no detectó una plataforma de producción. El adaptador de despliegue deberá definirse según el destino de la aplicación.
+- El build de Storybook puede advertir sobre archivos grandes y tiempo de generación de documentación. Revisar el resultado final: estos avisos no implican por sí solos que la compilación haya fallado.
+
+## Flujo de trabajo
+
+1. Trabajar en una rama de funcionalidad y revisar los cambios existentes.
+2. Incorporar pocos componentes por vez.
+3. Adaptarlos a los tokens y convenciones de Trace.
+4. Agregar ejemplos e historias de los estados relevantes.
+5. Ejecutar las validaciones y revisar el diff.
+6. Crear commits y pull requests con alcance claro.
+
+Conservar las APIs existentes cuando sea posible. Antes de reemplazar un componente compartido o cambiar sus propiedades, revisar qué vistas lo utilizan y coordinar la migración.
