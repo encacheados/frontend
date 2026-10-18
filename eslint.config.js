@@ -38,8 +38,10 @@ export default defineConfig(
 		}
 	},
 	{
-		// Override or add rule settings here, such as:
-		// 'svelte/button-has-type': 'error'
-		rules: {}
+		files: ['src/lib/components/ui/button/button.svelte'],
+		rules: {
+			// Quien usa este componente debe resolver los enlaces internos.
+			'svelte/no-navigation-without-resolve': 'off'
+		}
 	}
 );
