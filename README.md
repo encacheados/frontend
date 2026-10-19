@@ -226,6 +226,126 @@ Cada etiqueta debe apuntar al `id` de su campo. Utilizar identificadores únicos
 
 `aria-invalid` comunica y presenta un error; no implementa la validación por sí mismo. Asociar la ayuda y el mensaje correspondiente mediante `aria-describedby`.
 
+## Layout compartido de workspace
+
+Las áreas de administrador, instructor y colaborador pueden reutilizar la misma estructura visual y definir su propia navegación.
+
+### Responsabilidades
+
+| Archivo                                           | Responsabilidad                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------------- |
+| `src/lib/components/layout/WorkspaceShell.svelte` | Componer la sidebar, la cabecera y el contenido de la página        |
+| `src/lib/components/layout/AppSidebar.svelte`     | Mostrar los accesos y gestionar la navegación de escritorio y móvil |
+| `src/lib/components/layout/navigation.ts`         | Definir el tipo compartido de los accesos                           |
+| `src/lib/config/navigation/admin.ts`              | Configurar las opciones del administrador                           |
+| `src/routes/(workspace)/admin/+layout.svelte`     | Aplicar el layout compartido al área de administrador               |
+
+El grupo `(workspace)` organiza las rutas sin agregar un segmento a la URL. Por ejemplo, la página de administrador se encuentra en `/admin`.
+
+### Usar el layout
+
+El layout del área importa `WorkspaceShell` y le entrega:
+
+- `items`: accesos disponibles para esa área.
+- `workspaceName`: nombre del workspace que aparece en la cabecera.
+- `children`: contenido de las páginas del área.
+
+Ejemplo del layout de administrador:
+
+```svelte
+<script lang="ts">
+	import type { LayoutProps } from './$types';
+	import WorkspaceShell from '#lib/components/layout/WorkspaceShell.svelte';
+	import { adminNavigation } from '#lib/config/navigation/admin.js';
+
+	let { children }: LayoutProps = $props();
+</script>
+
+<WorkspaceShell items={adminNavigation} workspaceName="Workspace de demostración">
+	{@render children()}
+</WorkspaceShell>
+```
+
+Las páginas `+page.svelte` contienen únicamente su contenido. No deben volver a importar la sidebar ni envolver su contenido con otro `WorkspaceShell`.
+
+`WorkspaceShell` ya incluye el elemento principal de la página mediante `Sidebar.Inset`; evitar agregar otro `<main>` dentro.
+
+### Configurar los accesos
+
+Cada acceso utiliza el tipo `NavigationItem`:
+
+```ts
+import type { LucideIcon } from '@lucide/svelte';
+import type { Path } from '$app/types';
+
+export type NavigationItem = {
+	id: string;
+	label: string;
+	href?: Path;
+	icon: LucideIcon;
+};
+```
+
+- `id`: identificador único y estable dentro del menú.
+- `label`: texto visible y nombre accesible.
+- `href`: ruta interna disponible.
+- `icon`: componente de icono de Lucide.
+
+Ejemplo:
+
+```ts
+import HouseIcon from '@lucide/svelte/icons/house';
+import BookOpenIcon from '@lucide/svelte/icons/book-open';
+import type { NavigationItem } from '#lib/components/layout/navigation.js';
+
+export const adminNavigation: NavigationItem[] = [
+	{
+		id: 'home',
+		label: 'Inicio',
+		href: 'admin',
+		icon: HouseIcon
+	},
+	{
+		id: 'courses',
+		label: 'Cursos',
+		icon: BookOpenIcon
+	}
+];
+```
+
+En la configuración actual de SvelteKit 3, `Path` utiliza rutas como `'admin'`, sin `/` inicial. `AppSidebar` aplica `resolve()` antes de construir el enlace.
+
+Un acceso sin `href` se presenta deshabilitado y se identifica como “próximamente” para tecnologías de asistencia. Agregar su destino cuando exista la página correspondiente. Si una ruta nueva aún no aparece en los tipos generados, ejecutar `npm run check`.
+
+La opción activa se determina por coincidencia exacta con la ruta actual. Las subpáginas no activan automáticamente el acceso de su sección.
+
+### Reutilizarlo para otro rol
+
+1. Crear una configuración de navegación propia en `src/lib/config/navigation/`.
+2. Crear el `+layout.svelte` del área e importar `WorkspaceShell`.
+3. Pasar su configuración y el nombre del workspace.
+4. Crear las páginas del área sin duplicar la estructura compartida.
+
+Los cambios comunes de cabecera, marca y comportamiento se realizan en los componentes de layout. Los accesos de cada área se modifican en su configuración.
+
+### Comportamiento y alcance actual
+
+En escritorio, la sidebar puede contraerse hasta mostrar solo iconos; los accesos habilitados muestran su nombre mediante tooltips. En móvil se presenta como un panel y se cierra al seleccionar un enlace.
+
+La marca utiliza temporalmente la inicial “T”. El nombre del workspace del administrador es un dato de demostración.
+
+La configuración del menú controla la presentación de los accesos. La autenticación, la selección de workspace y la autorización de sus rutas deberán integrarse con la relación entre usuario y workspace. Un usuario puede tener distintos roles en distintos workspaces.
+
+La ruta `/admin` es la base actual de desarrollo. La estructura definitiva de rutas y la obtención del workspace activo deben acordarse con el equipo.
+
+### Botones del layout
+
+El botón propio de Trace permanece en `src/lib/components/ui/Button.svelte`.
+
+La sidebar también incorpora `src/lib/components/ui/button/`, generado por shadcn y utilizado por sus controles. Ambos tienen propiedades diferentes y no son intercambiables directamente.
+
+El botón generado acepta enlaces mediante `href`. Quien lo utiliza debe aplicar `resolve()` a los destinos internos y puede pasar directamente los destinos externos. La excepción de ESLint para `svelte/no-navigation-without-resolve` está limitada a ese componente; la regla sigue activa en el resto del proyecto.
+
 ## Agregar componentes de shadcn-svelte
 
 La integración se preparó manualmente para conservar los tokens y la estructura de SvelteKit 3. No es necesario ejecutar nuevamente `init`.
