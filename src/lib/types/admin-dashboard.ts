@@ -11,3 +11,9 @@ export type CourseDeadline = {
 	courseName: string;
 	dueDate: string;
 };
+
+export type TeamCompliance = {
+	teamId: string;
+	teamName: string;
+	compliancePercentage: number;
+};

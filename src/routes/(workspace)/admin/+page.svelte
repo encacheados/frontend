@@ -5,9 +5,10 @@
 	import FilePenLineIcon from '@lucide/svelte/icons/file-pen-line';
 	import UsersIcon from '@lucide/svelte/icons/users';
 	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
-	import { Calendar } from '#lib/components/ui/calendar/index.js';
+	import { Calendar, Day } from '#lib/components/ui/calendar/index.js';
 	import { CalendarDate } from '@internationalized/date';
 	import type { DateValue } from '@internationalized/date';
+	import TeamComplianceChart from '#lib/components/admin/TeamComplianceChart.svelte';
 	let { data }: PageProps = $props();
 
 	let selectedDate = $state<DateValue | undefined>(new CalendarDate(2026, 10, 20));
@@ -17,8 +18,11 @@
 	);
 </script>
 
-<h1 class="text-2xl">Inicio del administrador</h1>
-<p class="mt-2 text-muted-foreground">Área de prueba del layout compartido.</p>
+<h1 class="text-2xl">
+	Bienvenido, {data.workspaceContext.user.name}
+</h1>
+
+<p class="mt-2 text-muted-foreground">Este es el resumen de tu workspace.</p>
 <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 	<Card.Root>
 		<Card.Header>
@@ -99,11 +103,11 @@
 <div class="mt-6 grid gap-4 sm:grid-cols-1 xl:grid-cols-[2fr_1fr]">
 	<Card.Root class="mt-6">
 		<Card.Header>
-			<Card.Title>Tarjeta estándar</Card.Title>
-			<Card.Description>Aquí luego ira un gráfico con métricas</Card.Description>
+			<Card.Title>Cumplimiento de plazos por equipo</Card.Title>
+			<Card.Description>Hasta cinco equipos con menor cumplimiento de plazos.</Card.Description>
 		</Card.Header>
-		<Card.Content>
-			<p class="leading-relaxed">gráfico</p>
+		<Card.Content class="flex min-h-72 flex-1">
+			<TeamComplianceChart teams={data.teamCompliance} />
 		</Card.Content>
 	</Card.Root>
 	<Card.Root class="mt-6">
@@ -119,7 +123,22 @@
 				locale="es-CL"
 				weekStartsOn={1}
 				class="mx-auto w-fit"
-			/>
+			>
+				{#snippet day({ day })}
+					{@const deadlineCount = data.deadlines.filter(
+						(deadline) => deadline.dueDate === day.toString()
+					).length}
+
+					<Day
+						class={deadlineCount > 0
+							? "relative pb-1 after:absolute after:bottom-0.5 after:size-1 after:rounded-full after:bg-current after:content-['']"
+							: 'pb-1'}
+						title={deadlineCount > 0
+							? `${deadlineCount} vencimiento${deadlineCount === 1 ? '' : 's'}`
+							: undefined}
+					/>
+				{/snippet}
+			</Calendar>
 			<div class="mt-6" aria-live="polite">
 				<h4 class="font-bold">Vencimientos de la fecha seleccionada</h4>
 

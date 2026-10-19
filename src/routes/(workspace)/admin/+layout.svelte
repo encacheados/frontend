@@ -3,9 +3,9 @@
 	import WorkspaceShell from '#lib/components/layout/WorkspaceShell.svelte';
 	import { adminNavigation } from '#lib/config/navigation/admin.js';
 
-	let { children }: LayoutProps = $props();
+	let { data, children }: LayoutProps = $props();
 </script>
 
-<WorkspaceShell items={adminNavigation} workspaceName="Workspace de demostración">
+<WorkspaceShell items={adminNavigation} workspaceName={data.workspaceContext.workspace.name}>
 	{@render children()}
 </WorkspaceShell>

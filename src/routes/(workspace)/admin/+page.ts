@@ -1,11 +1,16 @@
 import type { PageLoad } from './$types';
-import { getAdminDashboardSummary, getCourseDeadlines } from '#lib/services/admin-dashboard.js';
+import {
+	getAdminDashboardSummary,
+	getCourseDeadlines,
+	getTeamCompliance
+} from '#lib/services/admin-dashboard.js';
 
 export const load: PageLoad = async () => {
-	const [summary, deadlines] = await Promise.all([
+	const [summary, deadlines, teamCompliance] = await Promise.all([
 		getAdminDashboardSummary(),
-		getCourseDeadlines()
+		getCourseDeadlines(),
+		getTeamCompliance()
 	]);
 
-	return { summary, deadlines };
+	return { summary, deadlines, teamCompliance };
 };
