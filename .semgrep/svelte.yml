@@ -1,0 +1,17 @@
+# Reglas propias para archivos .svelte, que los rulesets de Semgrep no analizan.
+# Se usa el modo generic: busca el texto del patrón, sin entender la sintaxis de Svelte.
+rules:
+  - id: svelte-html-tag
+    languages: [generic]
+    paths:
+      include:
+        - '*.svelte'
+    pattern: '{@html ...}'
+    message: >-
+      {@html} inserta HTML sin escapar y puede abrir un XSS si el contenido viene del usuario o
+      de la API. Usa interpolación normal ({valor}) o sanitiza el HTML antes. Si el contenido es
+      confiable, agrega `<!-- nosemgrep: svelte-html-tag -->` en la línea anterior con el motivo.
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: 'CWE-79: Improper Neutralization of Input During Web Page Generation'
