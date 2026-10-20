@@ -532,42 +532,6 @@ npm run check
 npm test
 ```
 
-## Testing
-
-Component and E2E tests run in Chromium. Install it once:
-
-```bash
-npx playwright install chromium
-# Linux/WSL only, if Chromium fails to start:
-sudo npx playwright install-deps chromium
-```
-
-### Commands
-
-| Command                  | What it runs                             |
-| ------------------------ | ---------------------------------------- |
-| `npm test`               | Unit and component tests, once (Vitest)  |
-| `npm run test:watch`     | Same, re-running on every save           |
-| `npm run test:unit`      | Unit tests only (no browser)             |
-| `npm run test:component` | Component tests only                     |
-| `npm run test:coverage`  | Same as `npm test`, plus coverage report |
-| `npm run test:e2e`       | E2E tests (Playwright), builds the app   |
-
-### Where tests go
-
-| Type      | File                      | Runs in                   |
-| --------- | ------------------------- | ------------------------- |
-| Unit      | `src/**/*.test.ts`        | Node                      |
-| Component | `src/**/*.svelte.test.ts` | Chromium (Vitest)         |
-| E2E       | `e2e/*.spec.ts`           | Chromium, against a build |
-
-Unit and component tests live next to the file they test. See
-`src/lib/utils/api.test.ts`, `src/lib/components/Button.svelte.test.ts`
-and `e2e/home.spec.ts` for an example of each.
-
-CI runs all three on every pull request and fails if unit and component
-test coverage drops below 75%.
-
 ```powershell
 npm run lint
 ```
@@ -591,6 +555,39 @@ Las validaciones automáticas complementan la revisión visual; no sustituyen un
 - Si VS Code no resuelve `$app/tsconfig`, comprobar que utilice TypeScript del proyecto mediante **TypeScript: Select TypeScript Version**. Esa ruta corresponde a SvelteKit 3. Si el diagnóstico persiste después de cambiar la versión, recargar la ventana del editor.
 - `adapter-auto` puede indicar que no detectó una plataforma de producción. El adaptador de despliegue deberá definirse según el destino de la aplicación.
 - El build de Storybook puede advertir sobre archivos grandes y tiempo de generación de documentación. Revisar el resultado final: estos avisos no implican por sí solos que la compilación haya fallado.
+
+## Tests
+
+Los tests de componentes y los E2E corren en Chromium. Hay que instalarlo una vez:
+
+```bash
+npx playwright install chromium
+# Solo en Linux/WSL, si Chromium no logra iniciar:
+sudo npx playwright install-deps chromium
+```
+
+### Comandos
+
+| Comando                  | Qué ejecuta                                        |
+| ------------------------ | -------------------------------------------------- |
+| `npm test`               | Tests unitarios y de componentes, una vez (Vitest) |
+| `npm run test:watch`     | Lo mismo, y vuelve a correr en cada guardado       |
+| `npm run test:unit`      | Solo tests unitarios (sin navegador)               |
+| `npm run test:component` | Solo tests de componentes                          |
+| `npm run test:coverage`  | Igual que `npm test`, más el reporte de cobertura  |
+| `npm run test:e2e`       | Tests E2E (Playwright); compila la app antes       |
+
+### Dónde van los tests
+
+| Tipo       | Archivo                   | Corre en                  |
+| ---------- | ------------------------- | ------------------------- |
+| Unitario   | `src/**/*.test.ts`        | Node                      |
+| Componente | `src/**/*.svelte.test.ts` | Chromium (Vitest)         |
+| E2E        | `e2e/*.spec.ts`           | Chromium, contra el build |
+
+Los tests unitarios y de componentes van junto al archivo que prueban. Hay un ejemplo de cada tipo en `src/lib/utils/api.test.ts`, `src/lib/components/Button.svelte.test.ts` y `e2e/home.spec.ts`.
+
+El CI corre los tres tipos en cada pull request y falla si la cobertura de los tests unitarios y de componentes baja de 75 % (ver [CI y revisión de PRs](#ci-y-revisión-de-prs)).
 
 ## Flujo de trabajo
 
