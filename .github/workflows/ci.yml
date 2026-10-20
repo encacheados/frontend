@@ -30,7 +30,7 @@ jobs:
           if [ -n "$BASE_SHA" ]; then BASELINE="--baseline-commit $BASE_SHA"; fi
           # --error: el job falla si hay hallazgos (y con eso también se bloquea el deploy)
           semgrep scan --metrics=off --error $BASELINE $(printf -- '--config %s ' $SEMGREP_RULES) \
-            --text-output semgrep.txt
+            --text-output semgrep.txt --json-output semgrep.json
       - name: Publicar resumen de Semgrep
         if: ${{ !cancelled() }}
         run: |
@@ -41,6 +41,15 @@ jobs:
             if [ -s semgrep.txt ]; then cat semgrep.txt; else echo 'Sin hallazgos.'; fi
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+      # El bot de PR (job pr-comment) arma la tabla de hallazgos con este archivo
+      - name: Subir resultado de Semgrep
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: semgrep
+          path: semgrep.json
+          if-no-files-found: ignore
+          retention-days: 7
 
   lint:
     name: Lint
