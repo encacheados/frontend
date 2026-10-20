@@ -40,6 +40,19 @@ export default defineConfig({
 			},
 			{
 				extends: true,
+				// Preoptimizar antes de abrir Chromium evita recargas a mitad del test
+				// cuando se incorporan componentes de Bits UI o iconos nuevos.
+				optimizeDeps: {
+					include: [
+						'bits-ui',
+						'cn',
+						'tailwind-variants',
+						'@lucide/svelte/icons/house',
+						'@lucide/svelte/icons/book-open',
+						'@lucide/svelte/icons/panel-left',
+						'@lucide/svelte/icons/x'
+					]
+				},
 				test: {
 					name: 'component',
 					include: ['src/**/*.svelte.test.ts'],
