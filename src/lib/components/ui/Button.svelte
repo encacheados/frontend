@@ -70,8 +70,8 @@
 	}
 
 	.button--primary:not(:disabled):hover {
-    	background: var(--primary-hover);
-    }
+		background: var(--primary-hover);
+	}
 
 	.button--secondary {
 		border-color: var(--outline);
@@ -80,8 +80,8 @@
 	}
 
 	.button--secondary:not(:disabled):hover {
-    	background: var(--control-hover);
-    }
+		background: var(--control-hover);
+	}
 
 	.button--tertiary {
 		background: transparent;
@@ -89,9 +89,9 @@
 	}
 
 	.button--tertiary:not(:disabled):hover {
-    	background: var(--control-hover);
-    	color: var(--primary);
-    }
+		background: var(--control-hover);
+		color: var(--primary);
+	}
 
 	.button--danger {
 		background: var(--error);
