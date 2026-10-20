@@ -5,6 +5,42 @@ on:
   workflow_call:
 
 jobs:
+  # Análisis estático de seguridad. Corre en paralelo y no necesita npm ci.
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    container:
+      image: semgrep/semgrep:1.181.0@sha256:81474464c1f07483ba0682a44787fd93c91397419762a04abe2bafaae396304b
+    env:
+      # .semgrep/ tiene las reglas propias para los .svelte
+      SEMGREP_RULES: >-
+        p/default p/typescript p/javascript p/secrets p/github-actions .semgrep/
+      # Solo existe en PRs; desde cd.yml queda vacío y se escanea todo el repo
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0 # el baseline necesita el commit base del PR
+      - name: Escanear con Semgrep
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          BASELINE=""
+          if [ -n "$BASE_SHA" ]; then BASELINE="--baseline-commit $BASE_SHA"; fi
+          semgrep scan --metrics=off $BASELINE $(printf -- '--config %s ' $SEMGREP_RULES) \
+            --text-output semgrep.txt
+      - name: Publicar resumen de Semgrep
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo '## Semgrep'
+            echo
+            echo '```'
+            if [ -s semgrep.txt ]; then cat semgrep.txt; else echo 'Sin hallazgos.'; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
