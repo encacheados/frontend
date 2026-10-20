@@ -4,6 +4,9 @@ on:
   pull_request:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   # Análisis estático de seguridad. Corre en paralelo y no necesita npm ci.
   semgrep:
