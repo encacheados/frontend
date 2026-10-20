@@ -65,6 +65,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Configurar npm
+        run: npm install --global npm@11.12.1
       - name: Instalar dependencias
         run: npm ci
       - name: Verificar tipos (svelte-check)
@@ -80,6 +82,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Configurar npm
+        run: npm install --global npm@11.12.1
       - name: Instalar dependencias
         run: npm ci
       - name: Instalar Chromium (tests de componentes)
@@ -118,6 +122,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Configurar npm
+        run: npm install --global npm@11.12.1
       - name: Instalar dependencias
         run: npm ci
       - name: Compilar
