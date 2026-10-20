@@ -28,7 +28,8 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           BASELINE=""
           if [ -n "$BASE_SHA" ]; then BASELINE="--baseline-commit $BASE_SHA"; fi
-          semgrep scan --metrics=off $BASELINE $(printf -- '--config %s ' $SEMGREP_RULES) \
+          # --error: el job falla si hay hallazgos (y con eso también se bloquea el deploy)
+          semgrep scan --metrics=off --error $BASELINE $(printf -- '--config %s ' $SEMGREP_RULES) \
             --text-output semgrep.txt
       - name: Publicar resumen de Semgrep
         if: ${{ !cancelled() }}
