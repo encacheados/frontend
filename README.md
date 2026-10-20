@@ -567,6 +567,7 @@ and `e2e/home.spec.ts` for an example of each.
 
 CI runs all three on every pull request and fails if unit and component
 test coverage drops below 75%.
+
 ```powershell
 npm run lint
 ```
