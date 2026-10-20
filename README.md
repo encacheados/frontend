@@ -602,3 +602,63 @@ Las validaciones automáticas complementan la revisión visual; no sustituyen un
 6. Crear commits y pull requests con alcance claro.
 
 Conservar las APIs existentes cuando sea posible. Antes de reemplazar un componente compartido o cambiar sus propiedades, revisar qué vistas lo utilizan y coordinar la migración.
+
+## CI y revisión de PRs
+
+### Jobs del CI
+
+El CI (`.github/workflows/ci.yml`) corre en cada pull request y antes de cada deploy.
+
+| Job                 | Qué revisa                                                      | Depende de |
+| ------------------- | --------------------------------------------------------------- | ---------- |
+| Semgrep             | Análisis estático de seguridad (código, secretos y workflows)   | —          |
+| Lint                | Formato (Prettier) y reglas de ESLint                           | —          |
+| Typecheck           | Tipos con `svelte-check`                                        | —          |
+| Tests               | Tests unitarios y de componentes, con cobertura mínima de 75 %  | Typecheck  |
+| Build               | Que la app compile                                              | Tests      |
+| E2E                 | Tests de Playwright contra el build                             | Build      |
+| Comentario en el PR | Publica el resumen de todo lo anterior en el PR (ver más abajo) | Todos      |
+
+### Bot de PR
+
+En cada PR, el job _Comentario en el PR_ publica un comentario con:
+
+- el estado de cada check;
+- los hallazgos **nuevos** de Semgrep (los que introduce el PR), con link a la línea y el ID de la regla;
+- la cobertura de los tests;
+- el link al run completo.
+
+Hay un solo comentario por PR: en cada push se edita el mismo. Aparece cuando termina E2E, que es el job más largo. Si el bot falla, el CI no falla.
+
+### Semgrep en local
+
+Requiere [Semgrep](https://semgrep.dev/docs/getting-started/) (`pipx install semgrep`). No necesita cuenta.
+
+```bash
+semgrep scan --metrics=off \
+  --config p/default --config p/typescript --config p/javascript \
+  --config p/secrets --config p/github-actions --config .semgrep/
+```
+
+- Semgrep no analiza archivos `.svelte`. Para cubrirlos, `.semgrep/svelte.yml` agrega una regla propia que marca `{@html …}`, que inserta HTML sin escapar (riesgo de XSS).
+- `.semgrepignore` excluye los tests, `e2e/` y lo que ignora git.
+
+### Falsos positivos
+
+Si Semgrep marca algo que no es un problema, se silencia **solo esa regla**, en la línea anterior, con el ID completo y el motivo:
+
+```ts
+// `ruta` sale de una constante, no de input externo.
+// nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal
+const archivo = path.join(base, ruta);
+```
+
+En un `.svelte`:
+
+```svelte
+<!-- El HTML viene de un archivo del repo, no del usuario. -->
+<!-- nosemgrep: svelte-html-tag -->
+{@html contenidoFijo}
+```
+
+No usar `// nosemgrep` sin ID: silencia todas las reglas de esa línea.
