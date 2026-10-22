@@ -4,6 +4,9 @@ on:
   pull_request:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   # Análisis estático de seguridad. Corre en paralelo y no necesita npm ci.
   semgrep:
@@ -14,10 +17,8 @@ jobs:
     container:
       image: semgrep/semgrep:1.181.0@sha256:81474464c1f07483ba0682a44787fd93c91397419762a04abe2bafaae396304b
     env:
-      # .semgrep/ tiene las reglas propias para los .svelte
       SEMGREP_RULES: >-
         p/default p/typescript p/javascript p/secrets p/github-actions .semgrep/
-      # Solo existe en PRs; desde cd.yml queda vacío y se escanea todo el repo
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -30,7 +31,7 @@ jobs:
           if [ -n "$BASE_SHA" ]; then BASELINE="--baseline-commit $BASE_SHA"; fi
           # --error: el job falla si hay hallazgos (y con eso también se bloquea el deploy)
           semgrep scan --metrics=off --error $BASELINE $(printf -- '--config %s ' $SEMGREP_RULES) \
-            --text-output semgrep.txt
+            --text-output semgrep.txt --json-output semgrep.json
       - name: Publicar resumen de Semgrep
         if: ${{ !cancelled() }}
         run: |
@@ -41,6 +42,15 @@ jobs:
             if [ -s semgrep.txt ]; then cat semgrep.txt; else echo 'Sin hallazgos.'; fi
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+      # El bot de PR (job pr-comment) arma la tabla de hallazgos con este archivo
+      - name: Subir resultado de Semgrep
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: semgrep
+          path: semgrep.json
+          if-no-files-found: ignore
+          retention-days: 7
 
   lint:
     name: Lint
@@ -156,3 +166,60 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  # Bot de PR: publica (o actualiza) un comentario con el resultado de los checks
+  pr-comment:
+    name: Comentario en el PR
+    needs: [semgrep, lint, typecheck, test, build, e2e]
+    # Corre aunque algún job falle; desde cd.yml (push a main) se omite
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    # El comentario es informativo: si el bot falla, el CI no falla
+    continue-on-error: true
+    permissions:
+      contents: read
+      pull-requests: write
+    # Evita que dos pushes seguidos creen dos comentarios
+    concurrency:
+      group: pr-comment-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Descargar resultado de Semgrep
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: semgrep
+          path: artifacts/semgrep
+      - name: Descargar cobertura
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: coverage-report
+          path: coverage
+      - name: Armar comentario
+        env:
+          RESULT_SEMGREP: ${{ needs.semgrep.result }}
+          RESULT_LINT: ${{ needs.lint.result }}
+          RESULT_TYPECHECK: ${{ needs.typecheck.result }}
+          RESULT_TEST: ${{ needs.test.result }}
+          RESULT_BUILD: ${{ needs.build.result }}
+          RESULT_E2E: ${{ needs.e2e.result }}
+          SEMGREP_JSON: artifacts/semgrep/semgrep.json
+          COVERAGE_JSON: coverage/coverage-summary.json
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/scripts/pr-comment.js > comment.md
+      - name: Publicar o actualizar comentario
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          # Debe ser idéntico al MARCADOR de .github/scripts/pr-comment.js
+          MARCADOR: '<!-- trace-frontend-pr-bot -->'
+        run: |
+          COMMENT_ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARCADOR))) | .id' \
+            | head -n 1)
+          if [ -n "$COMMENT_ID" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID" -F body=@comment.md > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -F body=@comment.md > /dev/null
+          fi
