@@ -611,7 +611,7 @@ El CI (`.github/workflows/ci.yml`) corre en cada pull request y antes de cada de
 | Semgrep             | Análisis estático de seguridad (código, secretos y workflows)   | —          |
 | Lint                | Formato (Prettier) y reglas de ESLint                           | —          |
 | Typecheck           | Tipos con `svelte-check`                                        | —          |
-| Tests               | Tests unitarios y de componentes, con cobertura mínima de 75 %  | Typecheck  |
+| Tests               | Tests unitarios y de componentes, con reporte de cobertura      | Typecheck  |
 | Build               | Que la app compile                                              | Tests      |
 | E2E                 | Tests de Playwright contra el build                             | Build      |
 | Comentario en el PR | Publica el resumen de todo lo anterior en el PR (ver más abajo) | Todos      |

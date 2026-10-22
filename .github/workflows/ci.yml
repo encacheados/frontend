@@ -108,7 +108,7 @@ jobs:
             exit 0
           fi
           {
-            echo "## Cobertura (mínimo 75%)"
+            echo "## Cobertura (sin umbral mínimo)"
             echo
             echo "| Métrica | Cobertura | Cubierto / Total |"
             echo "| --- | --- | --- |"
