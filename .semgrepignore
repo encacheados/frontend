@@ -1,0 +1,11 @@
+# Archivos que Semgrep no escanea. Este archivo reemplaza la lista por defecto de Semgrep.
+
+# Lo que ya ignora git (node_modules/, coverage/, .svelte-kit/, build/, .env)
+:include .gitignore
+
+# Tests: usan datos de prueba que generan falsos positivos
+*.test.ts
+e2e/
+
+# Reglas propias de Semgrep
+.semgrep/

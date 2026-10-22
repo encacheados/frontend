@@ -532,42 +532,6 @@ npm run check
 npm test
 ```
 
-## Testing
-
-Component and E2E tests run in Chromium. Install it once:
-
-```bash
-npx playwright install chromium
-# Linux/WSL only, if Chromium fails to start:
-sudo npx playwright install-deps chromium
-```
-
-### Commands
-
-| Command                  | What it runs                             |
-| ------------------------ | ---------------------------------------- |
-| `npm test`               | Unit and component tests, once (Vitest)  |
-| `npm run test:watch`     | Same, re-running on every save           |
-| `npm run test:unit`      | Unit tests only (no browser)             |
-| `npm run test:component` | Component tests only                     |
-| `npm run test:coverage`  | Same as `npm test`, plus coverage report |
-| `npm run test:e2e`       | E2E tests (Playwright), builds the app   |
-
-### Where tests go
-
-| Type      | File                      | Runs in                   |
-| --------- | ------------------------- | ------------------------- |
-| Unit      | `src/**/*.test.ts`        | Node                      |
-| Component | `src/**/*.svelte.test.ts` | Chromium (Vitest)         |
-| E2E       | `e2e/*.spec.ts`           | Chromium, against a build |
-
-Unit and component tests live next to the file they test. See
-`src/lib/utils/api.test.ts`, `src/lib/components/Button.svelte.test.ts`
-and `e2e/home.spec.ts` for an example of each.
-
-CI runs all three on every pull request and fails if unit and component
-test coverage drops below 75%.
-
 ```powershell
 npm run lint
 ```
@@ -592,6 +556,39 @@ Las validaciones automáticas complementan la revisión visual; no sustituyen un
 - `adapter-auto` puede indicar que no detectó una plataforma de producción. El adaptador de despliegue deberá definirse según el destino de la aplicación.
 - El build de Storybook puede advertir sobre archivos grandes y tiempo de generación de documentación. Revisar el resultado final: estos avisos no implican por sí solos que la compilación haya fallado.
 
+## Tests
+
+Los tests de componentes y los E2E corren en Chromium. Hay que instalarlo una vez:
+
+```bash
+npx playwright install chromium
+# Solo en Linux/WSL, si Chromium no logra iniciar:
+sudo npx playwright install-deps chromium
+```
+
+### Comandos
+
+| Comando                  | Qué ejecuta                                        |
+| ------------------------ | -------------------------------------------------- |
+| `npm test`               | Tests unitarios y de componentes, una vez (Vitest) |
+| `npm run test:watch`     | Lo mismo, y vuelve a correr en cada guardado       |
+| `npm run test:unit`      | Solo tests unitarios (sin navegador)               |
+| `npm run test:component` | Solo tests de componentes                          |
+| `npm run test:coverage`  | Igual que `npm test`, más el reporte de cobertura  |
+| `npm run test:e2e`       | Tests E2E (Playwright); compila la app antes       |
+
+### Dónde van los tests
+
+| Tipo       | Archivo                   | Corre en                  |
+| ---------- | ------------------------- | ------------------------- |
+| Unitario   | `src/**/*.test.ts`        | Node                      |
+| Componente | `src/**/*.svelte.test.ts` | Chromium (Vitest)         |
+| E2E        | `e2e/*.spec.ts`           | Chromium, contra el build |
+
+Los tests unitarios y de componentes van junto al archivo que prueban. Hay un ejemplo de cada tipo en `src/lib/utils/api.test.ts`, `src/lib/components/Button.svelte.test.ts` y `e2e/home.spec.ts`.
+
+El CI corre los tres tipos en cada pull request y falla si la cobertura de los tests unitarios y de componentes baja de 75 % (ver [CI y revisión de PRs](#ci-y-revisión-de-prs)).
+
 ## Flujo de trabajo
 
 1. Trabajar en una rama de funcionalidad y revisar los cambios existentes.
@@ -602,3 +599,63 @@ Las validaciones automáticas complementan la revisión visual; no sustituyen un
 6. Crear commits y pull requests con alcance claro.
 
 Conservar las APIs existentes cuando sea posible. Antes de reemplazar un componente compartido o cambiar sus propiedades, revisar qué vistas lo utilizan y coordinar la migración.
+
+## CI y revisión de PRs
+
+### Jobs del CI
+
+El CI (`.github/workflows/ci.yml`) corre en cada pull request y antes de cada deploy.
+
+| Job                 | Qué revisa                                                      | Depende de |
+| ------------------- | --------------------------------------------------------------- | ---------- |
+| Semgrep             | Análisis estático de seguridad (código, secretos y workflows)   | —          |
+| Lint                | Formato (Prettier) y reglas de ESLint                           | —          |
+| Typecheck           | Tipos con `svelte-check`                                        | —          |
+| Tests               | Tests unitarios y de componentes, con reporte de cobertura      | Typecheck  |
+| Build               | Que la app compile                                              | Tests      |
+| E2E                 | Tests de Playwright contra el build                             | Build      |
+| Comentario en el PR | Publica el resumen de todo lo anterior en el PR (ver más abajo) | Todos      |
+
+### Bot de PR
+
+En cada PR, el job _Comentario en el PR_ publica un comentario con:
+
+- el estado de cada check;
+- los hallazgos **nuevos** de Semgrep (los que introduce el PR), con link a la línea y el ID de la regla;
+- la cobertura de los tests;
+- el link al run completo.
+
+Hay un solo comentario por PR: en cada push se edita el mismo. Aparece cuando termina E2E, que es el job más largo. Si el bot falla, el CI no falla.
+
+### Semgrep en local
+
+Requiere [Semgrep](https://semgrep.dev/docs/getting-started/) (`pipx install semgrep`). No necesita cuenta.
+
+```bash
+semgrep scan --metrics=off \
+  --config p/default --config p/typescript --config p/javascript \
+  --config p/secrets --config p/github-actions --config .semgrep/
+```
+
+- Semgrep no analiza archivos `.svelte`. Para cubrirlos, `.semgrep/svelte.yml` agrega una regla propia que marca `{@html …}`, que inserta HTML sin escapar (riesgo de XSS).
+- `.semgrepignore` excluye los tests, `e2e/` y lo que ignora git.
+
+### Falsos positivos
+
+Si Semgrep marca algo que no es un problema, se silencia **solo esa regla**, en la línea anterior, con el ID completo y el motivo:
+
+```ts
+// `ruta` sale de una constante, no de input externo.
+// nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal
+const archivo = path.join(base, ruta);
+```
+
+En un `.svelte`:
+
+```svelte
+<!-- El HTML viene de un archivo del repo, no del usuario. -->
+<!-- nosemgrep: svelte-html-tag -->
+{@html contenidoFijo}
+```
+
+No usar `// nosemgrep` sin ID: silencia todas las reglas de esa línea.

@@ -18,6 +18,9 @@ jobs:
   ci:
     name: CI
     uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      pull-requests: write
 
   deploy:
     name: Deploy (Render)
@@ -59,9 +62,12 @@ jobs:
 
       - name: Esperar a que el deploy termine
         timeout-minutes: 15
+        # El ID va por env y no con ${{ }} dentro de run, para no interpolarlo en el script
+        env:
+          DEPLOY_ID: ${{ steps.deploy.outputs.id }}
         run: |
           while true; do
-            STATUS=$(curl --fail --silent --show-error "$RENDER_API/${{ steps.deploy.outputs.id }}" \
+            STATUS=$(curl --fail --silent --show-error "$RENDER_API/$DEPLOY_ID" \
               -H "Authorization: Bearer $RENDER_API_KEY" | jq -r '.status')
             echo "Estado: $STATUS"
             case "$STATUS" in
