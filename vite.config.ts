@@ -39,6 +39,23 @@ export default defineConfig({
 			},
 			{
 				extends: true,
+				// Evita recargas del navegador al descubrir dependencias durante los tests.
+				optimizeDeps: {
+					include: [
+						'@internationalized/date',
+						'bits-ui',
+						'cn',
+						'layerchart',
+						'tailwind-variants',
+						'@lucide/svelte/icons/book-open',
+						'@lucide/svelte/icons/chevron-down',
+						'@lucide/svelte/icons/chevron-left',
+						'@lucide/svelte/icons/chevron-right',
+						'@lucide/svelte/icons/circle-check',
+						'@lucide/svelte/icons/file-pen-line',
+						'@lucide/svelte/icons/users'
+					]
+				},
 				test: {
 					name: 'component',
 					include: ['src/**/*.svelte.test.ts'],
