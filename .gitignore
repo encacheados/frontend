@@ -1,6 +1,9 @@
 node_modules/
 dist/
 coverage/
+**/__screenshots__/
+test-results/
+playwright-report/
 
 
 # Output
