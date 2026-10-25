@@ -10,7 +10,8 @@ export const load: PageServerLoad = () => {
         description: "Curso de prueba para mostrar las tarjetas",
         members: 10,
         version: "1.0",
-        published_at: "19/10/2026"
+        published_at: "19/10/2026",
+        role: "Administrador"
       },
       {
         name: "Workspace 2",
@@ -18,7 +19,8 @@ export const load: PageServerLoad = () => {
         description: "Curso de prueba para mostrar las tarjetas",
         members: 8,
         version: "1.1",
-        published_at: "23/04/2025"
+        published_at: "23/04/2025",
+        role: "Colaborador"
       }
     ]
   }
