@@ -90,6 +90,13 @@ describe('login action', () => {
 		expect(cookies.set).not.toHaveBeenCalled();
 	});
 
+	it('throws an HTTP error for other backend failures', async () => {
+		fetchMock.mockResolvedValue(jsonResponse({}, 500));
+		const { event } = makeEvent(credentials, fetchMock);
+
+		await expect(actions.default(event)).rejects.toMatchObject({ status: 500 });
+	});
+
 	it('does not swallow network errors from the backend', async () => {
 		fetchMock.mockRejectedValue(new Error('connection refused'));
 		const { event, cookies } = makeEvent(credentials, fetchMock);
