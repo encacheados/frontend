@@ -6,7 +6,6 @@ const TOKEN_TTL = 60 * 60 * 24 * 7;
 export const actions = {
 	default: async ({ request, fetch, cookies }) => {
 		const form = await request.formData();
-		console.log(form);
 		const res = await fetch(`${API_URL}/api/auth/login`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
