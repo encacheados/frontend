@@ -36,8 +36,8 @@ const items: NavigationItem[] = [
 	}
 ];
 
-describe('Layout compartido', () => {
-	it('muestra el workspace y el contenido de la página', async () => {
+describe('Shared workspace layout', () => {
+	it('renders the workspace name and page content', async () => {
 		await page.viewport(1280, 800);
 
 		const screen = await render(WorkspaceShell, {
@@ -50,7 +50,7 @@ describe('Layout compartido', () => {
 		await expect.element(screen.getByText('Contenido del área')).toBeVisible();
 	});
 
-	it('identifica el acceso actual y deshabilita los pendientes', async () => {
+	it('marks the current link and disables unavailable navigation items', async () => {
 		await page.viewport(1280, 800);
 
 		const screen = await render(WorkspaceShell, {
@@ -69,7 +69,7 @@ describe('Layout compartido', () => {
 			.toBeDisabled();
 	});
 
-	it('permite abrir el panel móvil y cerrarlo con teclado', async () => {
+	it('opens the mobile panel and closes it with the keyboard', async () => {
 		await page.viewport(390, 844);
 
 		const screen = await render(WorkspaceShell, {
@@ -85,7 +85,7 @@ describe('Layout compartido', () => {
 		await expect.element(page.getByRole('dialog')).toBeVisible();
 		await expect.element(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
 
-		// Salir del enlace también cierra su tooltip de foco antes de probar el panel.
+		// Move focus away from the link to close its tooltip before testing the panel.
 		await userEvent.tab();
 		await userEvent.keyboard('{Escape}');
 
@@ -98,7 +98,7 @@ describe('Layout compartido', () => {
 			.toBe(true);
 	});
 
-	it('cierra el panel móvil al seleccionar un acceso', async () => {
+	it('closes the mobile panel when a navigation link is selected', async () => {
 		await page.viewport(390, 844);
 		const screen = await render(WorkspaceShell, {
 			items,
@@ -108,9 +108,6 @@ describe('Layout compartido', () => {
 		await screen.getByRole('button', { name: 'Toggle Sidebar' }).click();
 		const home = page.getByRole('link', { name: 'Inicio' });
 		await expect.element(home).toBeVisible();
-		// Conservamos el clic real, pero sustituimos el destino por un fragmento
-		// para no abandonar la página de Vitest. No cancelamos el evento: Bits UI
-		// omite los handlers combinados cuando defaultPrevented ya es true.
 		home.element().setAttribute('href', '#workspace-navigation-test');
 		await home.click();
 		await expect
@@ -121,7 +118,7 @@ describe('Layout compartido', () => {
 			.toBe(true);
 	});
 
-	it('permite contraer y expandir la navegación de escritorio', async () => {
+	it('collapses and expands desktop navigation', async () => {
 		await page.viewport(1280, 800);
 		const screen = await render(WorkspaceShell, {
 			items,

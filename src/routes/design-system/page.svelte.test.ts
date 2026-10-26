@@ -4,8 +4,8 @@ import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import DesignSystem from './+page.svelte';
 
-describe('Formulario de demostración', () => {
-	it('rechaza un nombre corto y permite corregirlo para completar la prueba', async () => {
+describe('Demo form', () => {
+	it('rejects a short name and allows correcting it to submit successfully', async () => {
 		await page.viewport(1280, 900);
 		const screen = await render(DesignSystem);
 		const form = page.elementLocator(document.getElementById('demo-course-form')!);
@@ -34,7 +34,7 @@ describe('Formulario de demostración', () => {
 		await expect.element(name).toHaveAttribute('aria-describedby', 'demo-form-course-help');
 	});
 
-	it('no acepta espacios como un nombre válido y limpia el resultado al editar', async () => {
+	it('rejects whitespace-only names and clears the result when editing', async () => {
 		await page.viewport(1280, 900);
 		const screen = await render(DesignSystem);
 		const form = page.elementLocator(document.getElementById('demo-course-form')!);

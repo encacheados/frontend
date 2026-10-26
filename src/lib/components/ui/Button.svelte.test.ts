@@ -7,8 +7,8 @@ const children = createRawSnippet(() => ({
 	render: () => '<span>Guardar</span>'
 }));
 
-describe('Botón de Trace', () => {
-	it('muestra su contenido y evita enviar formularios por defecto', async () => {
+describe('Trace button', () => {
+	it('renders its content and defaults to a non-submit button', async () => {
 		const screen = await render(Button, { children });
 		const button = screen.getByRole('button', { name: 'Guardar' });
 
@@ -16,7 +16,7 @@ describe('Botón de Trace', () => {
 		await expect.element(button).toHaveAttribute('type', 'button');
 	});
 
-	it('ejecuta la acción al pulsarlo', async () => {
+	it('calls the action when clicked', async () => {
 		const onclick = vi.fn();
 		const screen = await render(Button, { children, onclick });
 
@@ -28,7 +28,7 @@ describe('Botón de Trace', () => {
 	it.each([
 		{ disabled: true, loading: false },
 		{ disabled: false, loading: true }
-	])('bloquea la acción con %o', async ({ disabled, loading }) => {
+	])('blocks the action with %o', async ({ disabled, loading }) => {
 		const onclick = vi.fn();
 		const screen = await render(Button, {
 			children,

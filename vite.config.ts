@@ -39,8 +39,8 @@ export default defineConfig({
 			},
 			{
 				extends: true,
-				// Preoptimizar antes de abrir Chromium evita recargas a mitad del test
-				// cuando se incorporan componentes de Bits UI o iconos nuevos.
+				// Preoptimize dependencies before launching Chromium to avoid mid-test
+				// reloads when Bits UI components or new icons are imported.
 				optimizeDeps: {
 					include: [
 						'bits-ui',
