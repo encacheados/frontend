@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { RequestEvent } from './$types';
 
 vi.mock('$app/env/private', () => ({
 	API_URL: 'https://api.test'
@@ -21,7 +22,8 @@ function makeEvent(fields: Fields, fetchMock: ReturnType<typeof vi.fn>) {
 
 	const cookies = { set: vi.fn() };
 
-	return { event: { request, fetch: fetchMock, cookies }, cookies };
+	const event = { request, fetch: fetchMock, cookies } as unknown as RequestEvent;
+	return { event, cookies }
 }
 
 function jsonResponse(body: unknown, status = 200) {
