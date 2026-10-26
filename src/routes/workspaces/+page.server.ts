@@ -1,27 +1,11 @@
 import type { PageServerLoad } from './$types';
+import type { Workspace } from '#lib/types/api.ts';
+import { error } from '@sveltejs/kit';
+import { API_URL } from '$app/env/private';
 
-export const load: PageServerLoad = () => {
-  // TODO: Conectar con el backend
-  return {
-    workspaces: [
-      {
-        name: "Workspace 1",
-        id: "uuid1",
-        description: "Curso de prueba para mostrar las tarjetas",
-        members: 10,
-        version: "1.0",
-        published_at: "19/10/2026",
-        role: "Administrador"
-      },
-      {
-        name: "Workspace 2",
-        id: "uuid2",
-        description: "Curso de prueba para mostrar las tarjetas",
-        members: 8,
-        version: "1.1",
-        published_at: "23/04/2025",
-        role: "Colaborador"
-      }
-    ]
-  }
-}
+export const load: PageServerLoad = async ({ fetch }) => {
+	const res = await fetch(`${API_URL}/api/me/workspaces`);
+	if (!res.ok) error(res.status, 'Failed to load workspaces');
+	const workspaces: Workspace[] = await res.json();
+	return { workspaces };
+};
