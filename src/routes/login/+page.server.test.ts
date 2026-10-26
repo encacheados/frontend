@@ -23,7 +23,7 @@ function makeEvent(fields: Fields, fetchMock: ReturnType<typeof vi.fn>) {
 	const cookies = { set: vi.fn() };
 
 	const event = { request, fetch: fetchMock, cookies } as unknown as RequestEvent;
-	return { event, cookies }
+	return { event, cookies };
 }
 
 function jsonResponse(body: unknown, status = 200) {
