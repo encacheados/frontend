@@ -39,6 +39,19 @@ export default defineConfig({
 			},
 			{
 				extends: true,
+				// Preoptimize dependencies before launching Chromium to avoid mid-test
+				// reloads when Bits UI components or new icons are imported.
+				optimizeDeps: {
+					include: [
+						'bits-ui',
+						'cn',
+						'tailwind-variants',
+						'@lucide/svelte/icons/house',
+						'@lucide/svelte/icons/book-open',
+						'@lucide/svelte/icons/panel-left',
+						'@lucide/svelte/icons/x'
+					]
+				},
 				test: {
 					name: 'component',
 					include: ['src/**/*.svelte.test.ts'],
