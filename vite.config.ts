@@ -39,7 +39,7 @@ export default defineConfig({
 			},
 			{
 				extends: true,
-				// Evita recargas del navegador al descubrir dependencias durante los tests.
+				// Preoptimize dependencies before launching Chromium to avoid mid-test reloads.
 				optimizeDeps: {
 					include: [
 						'@internationalized/date',
@@ -47,7 +47,10 @@ export default defineConfig({
 						'cn',
 						'layerchart',
 						'tailwind-variants',
+						'@lucide/svelte/icons/house',
 						'@lucide/svelte/icons/book-open',
+						'@lucide/svelte/icons/panel-left',
+						'@lucide/svelte/icons/x',
 						'@lucide/svelte/icons/chevron-down',
 						'@lucide/svelte/icons/chevron-left',
 						'@lucide/svelte/icons/chevron-right',
