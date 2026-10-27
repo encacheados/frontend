@@ -1,18 +1,11 @@
-import '../../../../../app.css';
+import '../../../app.css';
+import type { ComponentProps } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import Page from './+page.svelte';
-import type { PageData } from './$types';
+import AdminHome from './AdminHome.svelte';
 
-const data: PageData = {
-	workspaceContext: {
-		user: { id: 'user-test', name: 'Ana Pérez' },
-		workspace: {
-			id: 'workspace-test',
-			name: 'Equipo de prueba',
-			organization: { id: 'org-test', name: 'Empresa de prueba' }
-		}
-	},
+const props: ComponentProps<typeof AdminHome> = {
+	userName: 'Ana Pérez',
 	summary: { activeCourses: 7, draftCourses: 2, enrolledPeople: 35, compliancePercentage: 64 },
 	deadlines: [
 		{ id: 'a', courseId: 'course-a', courseName: 'Curso inicial', dueDate: '2026-10-20' },
@@ -22,9 +15,9 @@ const data: PageData = {
 	teamCompliance: [{ teamId: 'team-test', teamName: 'Ventas', compliancePercentage: 64 }]
 };
 
-describe('Home de administrador', () => {
-	it('presenta el saludo y las métricas recibidas', async () => {
-		const screen = await render(Page, { data, params: { workspaceId: 'workspace-test' } });
+describe('Admin home', () => {
+	it('renders the greeting and provided metrics', async () => {
+		const screen = await render(AdminHome, props);
 
 		await expect
 			.element(screen.getByRole('heading', { name: 'Bienvenido, Ana Pérez' }))
@@ -42,8 +35,8 @@ describe('Home de administrador', () => {
 		}
 	});
 
-	it('reemplaza los vencimientos al seleccionar otra fecha', async () => {
-		const screen = await render(Page, { data, params: { workspaceId: 'workspace-test' } });
+	it('replaces the deadlines when another date is selected', async () => {
+		const screen = await render(AdminHome, props);
 		await expect.element(screen.getByText('Curso inicial', { exact: true })).toBeVisible();
 		await expect.element(screen.getByText('Segundo curso', { exact: true })).toBeVisible();
 		await expect
@@ -61,8 +54,8 @@ describe('Home de administrador', () => {
 			.not.toBeInTheDocument();
 	});
 
-	it('distingue una fecha sin vencimientos de no tener fecha seleccionada', async () => {
-		const screen = await render(Page, { data, params: { workspaceId: 'workspace-test' } });
+	it('distinguishes a date without deadlines from having no selected date', async () => {
+		const screen = await render(AdminHome, props);
 		const emptyDay = screen.getByRole('button', { name: /22 de octubre de 2026/ });
 		await emptyDay.click();
 		await expect.element(screen.getByText('No hay vencimientos para esta fecha.')).toBeVisible();

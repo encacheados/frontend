@@ -1,3 +1,4 @@
+export type WorkspaceRole = 'admin' | 'collaborator' | 'instructor';
 export type WorkspaceContext = {
 	user: {
 		id: string;

@@ -1,4 +1,4 @@
-import type { WorkspaceContext } from '#lib/types/workspace-context.js';
+import type { WorkspaceContext, WorkspaceRole } from '#lib/types/workspace-context.js';
 
 export const workspaceContextMock: WorkspaceContext = {
 	user: {
@@ -14,3 +14,5 @@ export const workspaceContextMock: WorkspaceContext = {
 		}
 	}
 };
+
+export const workspaceRoleMock: WorkspaceRole = 'collaborator';

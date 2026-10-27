@@ -1,5 +1,5 @@
-import type { WorkspaceContext } from '#lib/types/workspace-context.js';
-import { workspaceContextMock } from '#lib/mocks/workspace-context.js';
+import type { WorkspaceContext, WorkspaceRole } from '#lib/types/workspace-context.js';
+import { workspaceContextMock, workspaceRoleMock } from '#lib/mocks/workspace-context.js';
 
 export async function getWorkspaceContext(): Promise<WorkspaceContext> {
 	return {
@@ -11,4 +11,10 @@ export async function getWorkspaceContext(): Promise<WorkspaceContext> {
 			}
 		}
 	};
+}
+
+export async function getWorkspaceRole(workspaceId: string): Promise<WorkspaceRole | null> {
+	if (workspaceId !== workspaceContextMock.workspace.id) return null;
+
+	return workspaceRoleMock;
 }

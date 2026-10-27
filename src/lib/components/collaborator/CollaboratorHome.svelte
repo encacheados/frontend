@@ -1,10 +1,16 @@
 <script lang="ts">
-	import type { PageProps } from './$types';
+	import type { AssignedCourse } from '#lib/types/collaborator-home.js';
 	import AssignedCourseCard from '#lib/components/collaborator/AssignedCourseCard.svelte';
-	let { data }: PageProps = $props();
+	let {
+		userName,
+		courses
+	}: {
+		userName: string;
+		courses: AssignedCourse[];
+	} = $props();
 </script>
 
-<h1 class="text-2xl">Bienvenido, {data.workspaceContext.user.name}</h1>
+<h1 class="text-2xl">Bienvenido, {userName}</h1>
 <p class="mt-2 text-muted-foreground">Este es tu espacio de capacitación.</p>
 
 <section class="mt-8" aria-labelledby="assigned-courses-title">
@@ -14,13 +20,13 @@
 		Revisa el avance y los plazos de tus cursos asignados.
 	</p>
 
-	{#if data.courses.length === 0}
+	{#if courses.length === 0}
 		<p class="mt-6 text-muted-foreground">
 			Aún no tienes cursos asignados en este espacio de trabajo.
 		</p>
 	{:else}
 		<div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-			{#each data.courses as course (course.assignmentId)}
+			{#each courses as course (course.assignmentId)}
 				<AssignedCourseCard {course} />
 			{/each}
 		</div>

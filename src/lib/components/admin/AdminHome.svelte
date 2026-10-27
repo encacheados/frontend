@@ -1,5 +1,4 @@
 <script lang="ts">
-	import type { PageProps } from './$types';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import BookOpenIcon from '@lucide/svelte/icons/book-open';
 	import FilePenLineIcon from '@lucide/svelte/icons/file-pen-line';
@@ -9,17 +8,33 @@
 	import { CalendarDate } from '@internationalized/date';
 	import type { DateValue } from '@internationalized/date';
 	import TeamComplianceChart from '#lib/components/admin/TeamComplianceChart.svelte';
-	let { data }: PageProps = $props();
+	import type {
+		AdminDashboardSummary,
+		CourseDeadline,
+		TeamCompliance
+	} from '#lib/types/admin-dashboard.js';
+
+	let {
+		userName,
+		summary,
+		deadlines,
+		teamCompliance
+	}: {
+		userName: string;
+		summary: AdminDashboardSummary;
+		deadlines: CourseDeadline[];
+		teamCompliance: TeamCompliance[];
+	} = $props();
 
 	let selectedDate = $state<DateValue | undefined>(new CalendarDate(2026, 10, 20));
 
 	const selectedDeadlines = $derived(
-		data.deadlines.filter((deadline) => deadline.dueDate === selectedDate?.toString())
+		deadlines.filter((deadline) => deadline.dueDate === selectedDate?.toString())
 	);
 </script>
 
 <h1 class="text-2xl">
-	Bienvenido, {data.workspaceContext.user.name}
+	Bienvenido, {userName}
 </h1>
 
 <p class="mt-2 text-muted-foreground">Este es el resumen de tu workspace.</p>
@@ -39,7 +54,7 @@
 
 		<Card.Content class="mt-auto">
 			<p class="text-3xl font-bold">
-				{data.summary.activeCourses}
+				{summary.activeCourses}
 			</p>
 		</Card.Content>
 	</Card.Root>
@@ -58,7 +73,7 @@
 		</Card.Header>
 
 		<Card.Content class="mt-auto">
-			<p class="text-3xl font-bold">{data.summary.draftCourses}</p>
+			<p class="text-3xl font-bold">{summary.draftCourses}</p>
 		</Card.Content>
 	</Card.Root>
 
@@ -77,7 +92,7 @@
 		</Card.Header>
 
 		<Card.Content class="mt-auto">
-			<p class="text-3xl font-bold">{data.summary.enrolledPeople}</p>
+			<p class="text-3xl font-bold">{summary.enrolledPeople}</p>
 		</Card.Content>
 	</Card.Root>
 
@@ -96,7 +111,7 @@
 		</Card.Header>
 
 		<Card.Content class="mt-auto">
-			<p class="text-3xl font-bold">{data.summary.compliancePercentage}%</p>
+			<p class="text-3xl font-bold">{summary.compliancePercentage}%</p>
 		</Card.Content>
 	</Card.Root>
 </div>
@@ -107,7 +122,7 @@
 			<Card.Description>Hasta cinco equipos con menor cumplimiento de plazos.</Card.Description>
 		</Card.Header>
 		<Card.Content class="flex min-h-72 flex-1">
-			<TeamComplianceChart teams={data.teamCompliance} />
+			<TeamComplianceChart teams={teamCompliance} />
 		</Card.Content>
 	</Card.Root>
 	<Card.Root class="mt-6">
@@ -125,7 +140,7 @@
 				class="mx-auto w-fit"
 			>
 				{#snippet day({ day })}
-					{@const deadlineCount = data.deadlines.filter(
+					{@const deadlineCount = deadlines.filter(
 						(deadline) => deadline.dueDate === day.toString()
 					).length}
 

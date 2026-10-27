@@ -10,7 +10,7 @@ export function getAdminNavigation(workspaceId: string): NavigationItem[] {
 		{
 			id: 'home',
 			label: 'Inicio',
-			href: `workspaces/${encodeURIComponent(workspaceId)}/admin`,
+			href: `workspaces/${encodeURIComponent(workspaceId)}`,
 			icon: HouseIcon
 		},
 		{
