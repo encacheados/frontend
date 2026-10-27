@@ -1,4 +1,4 @@
-import '../../../app.css';
+import '../../../../../app.css';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Page from './+page.svelte';
@@ -24,7 +24,7 @@ const data: PageData = {
 
 describe('Home de administrador', () => {
 	it('presenta el saludo y las métricas recibidas', async () => {
-		const screen = await render(Page, { data, params: {} });
+		const screen = await render(Page, { data, params: { workspaceId: 'workspace-test' } });
 
 		await expect
 			.element(screen.getByRole('heading', { name: 'Bienvenido, Ana Pérez' }))
@@ -43,7 +43,7 @@ describe('Home de administrador', () => {
 	});
 
 	it('reemplaza los vencimientos al seleccionar otra fecha', async () => {
-		const screen = await render(Page, { data, params: {} });
+		const screen = await render(Page, { data, params: { workspaceId: 'workspace-test' } });
 		await expect.element(screen.getByText('Curso inicial', { exact: true })).toBeVisible();
 		await expect.element(screen.getByText('Segundo curso', { exact: true })).toBeVisible();
 		await expect
@@ -62,7 +62,7 @@ describe('Home de administrador', () => {
 	});
 
 	it('distingue una fecha sin vencimientos de no tener fecha seleccionada', async () => {
-		const screen = await render(Page, { data, params: {} });
+		const screen = await render(Page, { data, params: { workspaceId: 'workspace-test' } });
 		const emptyDay = screen.getByRole('button', { name: /22 de octubre de 2026/ });
 		await emptyDay.click();
 		await expect.element(screen.getByText('No hay vencimientos para esta fecha.')).toBeVisible();

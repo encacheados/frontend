@@ -10,7 +10,7 @@ import type { NavigationItem } from './navigation.js';
 
 vi.mock('$app/state', () => ({
 	page: {
-		url: new URL('http://localhost/admin')
+		url: new URL('http://localhost/workspaces/workspace-demo/admin')
 	}
 }));
 
@@ -26,7 +26,7 @@ const items: NavigationItem[] = [
 	{
 		id: 'home',
 		label: 'Inicio',
-		href: 'admin',
+		href: 'workspaces/workspace-demo/admin',
 		icon: HouseIcon
 	},
 	{
@@ -61,7 +61,7 @@ describe('Shared workspace layout', () => {
 
 		const home = screen.getByRole('link', { name: 'Inicio' });
 
-		await expect.element(home).toHaveAttribute('href', '/admin');
+		await expect.element(home).toHaveAttribute('href', '/workspaces/workspace-demo/admin');
 		await expect.element(home).toHaveAttribute('aria-current', 'page');
 
 		await expect
