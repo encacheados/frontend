@@ -8,10 +8,7 @@
 	const isPublished = $derived(course.status === 'published');
 </script>
 
-<Card.Root
-	class="h-full gap-4 border-t-8"
-	style="border-top-color: var(--primary-container)"
->
+<Card.Root class="h-full gap-4 border-t-8" style="border-top-color: var(--primary-container)">
 	<Card.Header>
 		<p class="text-sm text-muted-foreground">
 			{isPublished ? 'Publicado' : 'En preparación'}
