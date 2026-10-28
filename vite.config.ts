@@ -39,17 +39,24 @@ export default defineConfig({
 			},
 			{
 				extends: true,
-				// Preoptimize dependencies before launching Chromium to avoid mid-test
-				// reloads when Bits UI components or new icons are imported.
+				// Preoptimize dependencies before launching Chromium to avoid mid-test reloads.
 				optimizeDeps: {
 					include: [
+						'@internationalized/date',
 						'bits-ui',
 						'cn',
+						'layerchart',
 						'tailwind-variants',
 						'@lucide/svelte/icons/house',
 						'@lucide/svelte/icons/book-open',
 						'@lucide/svelte/icons/panel-left',
-						'@lucide/svelte/icons/x'
+						'@lucide/svelte/icons/x',
+						'@lucide/svelte/icons/chevron-down',
+						'@lucide/svelte/icons/chevron-left',
+						'@lucide/svelte/icons/chevron-right',
+						'@lucide/svelte/icons/circle-check',
+						'@lucide/svelte/icons/file-pen-line',
+						'@lucide/svelte/icons/users'
 					]
 				},
 				test: {
