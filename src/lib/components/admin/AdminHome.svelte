@@ -30,7 +30,6 @@
 	const selectedDeadlines = $derived(
 		deadlines.filter((deadline) => deadline.dueDate === selectedDate?.toString())
 	);
-
 </script>
 
 <h1 class="text-2xl">

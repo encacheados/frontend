@@ -7,8 +7,9 @@
 
 	const visibleTeams = $derived(
 		teams
-			.filter((team): team is TeamCompliance & { compliancePercentage: number } =>
-				typeof team.compliancePercentage === 'number'
+			.filter(
+				(team): team is TeamCompliance & { compliancePercentage: number } =>
+					typeof team.compliancePercentage === 'number'
 			)
 			.sort((a, b) => a.compliancePercentage - b.compliancePercentage)
 			.slice(0, 5)

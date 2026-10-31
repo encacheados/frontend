@@ -12,8 +12,10 @@ export async function getWorkspaceContext(
 		fetch(`${apiUrl}/api/me/workspaces`)
 	]);
 
-	if (!contextResponse.ok) error(contextResponse.status, 'No se pudo cargar el espacio de trabajo.');
-	if (!workspacesResponse.ok) error(workspacesResponse.status, 'No se pudieron cargar tus espacios de trabajo.');
+	if (!contextResponse.ok)
+		error(contextResponse.status, 'No se pudo cargar el espacio de trabajo.');
+	if (!workspacesResponse.ok)
+		error(workspacesResponse.status, 'No se pudieron cargar tus espacios de trabajo.');
 
 	const context = (await contextResponse.json()) as WorkspaceContext;
 	const workspaces = (await workspacesResponse.json()) as Workspace[];
