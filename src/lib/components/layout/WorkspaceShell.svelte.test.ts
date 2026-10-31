@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import WorkspaceShell from './WorkspaceShell.svelte';
-import type { NavigationItem } from './navigation.js';
+import type { NavigationItem } from './navigation.ts';
 
 vi.mock('$app/state', () => ({
 	page: {

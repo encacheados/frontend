@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { InstructorCourse } from '#lib/types/instructor-home.js';
+	import type { InstructorCourse } from '#lib/types/instructor-home.ts';
 	import InstructorCourseCard from '#lib/components/instructor/InstructorCourseCard.svelte';
 
 	let {

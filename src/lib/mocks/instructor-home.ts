@@ -1,4 +1,4 @@
-import type { InstructorHomeData } from '#lib/types/instructor-home.js';
+import type { InstructorHomeData } from '#lib/types/instructor-home.ts';
 
 export const instructorHomeMock: InstructorHomeData = {
 	user: {

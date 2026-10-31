@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import Button from '#lib/components/ui/Button.svelte';
-	import type { InstructorCourse } from '#lib/types/instructor-home.js';
+	import type { InstructorCourse } from '#lib/types/instructor-home.ts';
 
 	let { course }: { course: InstructorCourse } = $props();
 

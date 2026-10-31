@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { AssignedCourse } from '#lib/types/collaborator-home.js';
+	import type { AssignedCourse } from '#lib/types/collaborator-home.ts';
 	import AssignedCourseCard from '#lib/components/collaborator/AssignedCourseCard.svelte';
 	let {
 		userName,

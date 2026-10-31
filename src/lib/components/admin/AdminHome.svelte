@@ -1,10 +1,10 @@
 <script lang="ts">
-	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import BookOpenIcon from '@lucide/svelte/icons/book-open';
 	import FilePenLineIcon from '@lucide/svelte/icons/file-pen-line';
 	import UsersIcon from '@lucide/svelte/icons/users';
 	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
-	import { Calendar, Day } from '#lib/components/ui/calendar/index.js';
+	import { Calendar, Day } from '#lib/components/ui/calendar/index.ts';
 	import { CalendarDate } from '@internationalized/date';
 	import type { DateValue } from '@internationalized/date';
 	import TeamComplianceChart from '#lib/components/admin/TeamComplianceChart.svelte';
@@ -12,7 +12,7 @@
 		AdminDashboardSummary,
 		CourseDeadline,
 		TeamCompliance
-	} from '#lib/types/admin-dashboard.js';
+	} from '#lib/types/admin-dashboard.ts';
 
 	let {
 		userName,
@@ -27,17 +27,17 @@
 	} = $props();
 
 	let selectedDate = $state<DateValue | undefined>(new CalendarDate(2026, 10, 20));
-
 	const selectedDeadlines = $derived(
 		deadlines.filter((deadline) => deadline.dueDate === selectedDate?.toString())
 	);
+
 </script>
 
 <h1 class="text-2xl">
-	Bienvenido, {userName}
+	Hola, {userName}
 </h1>
 
-<p class="mt-2 text-muted-foreground">Este es el resumen de tu workspace.</p>
+<p class="mt-2 text-muted-foreground">Este es el resumen de tu espacio de trabajo.</p>
 <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 	<Card.Root>
 		<Card.Header>
@@ -111,7 +111,9 @@
 		</Card.Header>
 
 		<Card.Content class="mt-auto">
-			<p class="text-3xl font-bold">{summary.compliancePercentage}%</p>
+			<p class="text-3xl font-bold">
+				{summary.compliancePercentage === null ? 'Sin datos' : `${summary.compliancePercentage}%`}
+			</p>
 		</Card.Content>
 	</Card.Root>
 </div>
@@ -130,7 +132,6 @@
 			<Card.Title>Vencimientos de cursos</Card.Title>
 			<Card.Description>Selecciona una fecha para consultar sus vencimientos.</Card.Description>
 		</Card.Header>
-
 		<Card.Content>
 			<Calendar
 				type="single"
@@ -143,7 +144,6 @@
 					{@const deadlineCount = deadlines.filter(
 						(deadline) => deadline.dueDate === day.toString()
 					).length}
-
 					<Day
 						class={deadlineCount > 0
 							? "relative pb-1 after:absolute after:bottom-0.5 after:size-1 after:rounded-full after:bg-current after:content-['']"
@@ -156,7 +156,6 @@
 			</Calendar>
 			<div class="mt-6" aria-live="polite">
 				<h4 class="font-bold">Vencimientos de la fecha seleccionada</h4>
-
 				{#if !selectedDate}
 					<p class="mt-2 text-muted-foreground">Selecciona una fecha en el calendario.</p>
 				{:else if selectedDeadlines.length === 0}
@@ -164,9 +163,7 @@
 				{:else}
 					<ul class="mt-3 space-y-2">
 						{#each selectedDeadlines as deadline (deadline.id)}
-							<li class="rounded-lg border border-border p-3">
-								{deadline.courseName}
-							</li>
+							<li class="rounded-lg border border-border p-3">{deadline.courseName}</li>
 						{/each}
 					</ul>
 				{/if}

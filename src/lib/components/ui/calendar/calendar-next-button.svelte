@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Calendar as CalendarPrimitive } from 'bits-ui';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-	import { buttonVariants, type ButtonVariant } from '#lib/components/ui/button/index.js';
-	import { cn } from '#lib/utils/index.js';
+	import { buttonVariants, type ButtonVariant } from '#lib/components/ui/button/index.ts';
+	import { cn } from '#lib/utils/index.ts';
 
 	let {
 		ref = $bindable(null),

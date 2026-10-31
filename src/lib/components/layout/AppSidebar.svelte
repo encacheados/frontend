@@ -1,6 +1,6 @@
 <script lang="ts">
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
-	import type { NavigationItem } from './navigation.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
+	import type { NavigationItem } from './navigation.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 

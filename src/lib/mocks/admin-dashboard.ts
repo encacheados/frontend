@@ -2,7 +2,7 @@ import type {
 	AdminDashboardSummary,
 	CourseDeadline,
 	TeamCompliance
-} from '#lib/types/admin-dashboard.js';
+} from '#lib/types/admin-dashboard.ts';
 
 export const adminDashboardSummaryMock: AdminDashboardSummary = {
 	activeCourses: 12,
