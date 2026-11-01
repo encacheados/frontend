@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$app/env/private', () => ({ API_URL: 'https://api.test' }));
-
 import { getCourseEditorData, publishCourse, saveCourse } from './course-editor';
+
+const API_URL = 'https://api.test';
 
 function jsonResponse(body: unknown, status = 200) {
 	return new Response(JSON.stringify(body), {
@@ -37,7 +37,7 @@ describe('course editor service', () => {
 				])
 			);
 
-		const result = await getCourseEditorData(fetchMock, 'course-id');
+		const result = await getCourseEditorData(fetchMock, API_URL, 'course-id');
 
 		expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
 			'https://api.test/api/courses/course-id',
@@ -58,7 +58,7 @@ describe('course editor service', () => {
 		fetchMock.mockResolvedValueOnce(jsonResponse({ message: 'Curso no encontrado' }, 404));
 		fetchMock.mockResolvedValue(jsonResponse([]));
 
-		await expect(getCourseEditorData(fetchMock, 'missing')).resolves.toMatchObject({
+		await expect(getCourseEditorData(fetchMock, API_URL, 'missing')).resolves.toMatchObject({
 			ok: false,
 			error: { status: 404, message: 'Curso no encontrado' }
 		});
@@ -67,7 +67,10 @@ describe('course editor service', () => {
 	it('sends course changes as JSON and leaves authentication to handleFetch', async () => {
 		fetchMock.mockResolvedValue(jsonResponse({}));
 
-		await saveCourse(fetchMock, 'course-id', { name: 'Nuevo nombre', passingScore: 70 });
+		await saveCourse(fetchMock, API_URL, 'course-id', {
+			name: 'Nuevo nombre',
+			passingScore: 70
+		});
 
 		expect(fetchMock).toHaveBeenCalledWith('https://api.test/api/courses/course-id', {
 			method: 'PATCH',
@@ -79,7 +82,7 @@ describe('course editor service', () => {
 	it('publishes with a bodyless POST request', async () => {
 		fetchMock.mockResolvedValue(jsonResponse({ id: 'course-id', status: 'published' }));
 
-		await publishCourse(fetchMock, 'course-id');
+		await publishCourse(fetchMock, API_URL, 'course-id');
 
 		expect(fetchMock).toHaveBeenCalledWith('https://api.test/api/courses/course-id/publish', {
 			method: 'POST'

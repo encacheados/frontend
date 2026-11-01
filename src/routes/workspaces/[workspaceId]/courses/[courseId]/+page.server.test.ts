@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('$app/env/private', () => ({ API_URL: 'https://api.test' }));
+
 const service = vi.hoisted(() => ({
 	getCourseEditorData: vi.fn(),
 	publishCourse: vi.fn(),
@@ -61,7 +63,11 @@ describe('course editor page', () => {
 			section: 'publish',
 			success: 'El curso quedó listo para asignar.'
 		});
-		expect(service.publishCourse).toHaveBeenCalledWith(expect.any(Function), 'course-id');
+		expect(service.publishCourse).toHaveBeenCalledWith(
+			expect.any(Function),
+			'https://api.test',
+			'course-id'
+		);
 	});
 
 	it('returns readiness errors from publishing in the publish section', async () => {

@@ -9,13 +9,14 @@ import {
 	updateCourseModule,
 	publishCourse
 } from '#lib/services/course-editor.ts';
+import { API_URL } from '$app/env/private';
 
 export const load: PageServerLoad = async ({ fetch, params, parent }) => {
 	const { workspaceContext } = await parent();
 	if (workspaceContext.role !== 'instructor')
 		error(403, 'Solo los instructores pueden editar cursos.');
 
-	const result = await getCourseEditorData(fetch, params.courseId);
+	const result = await getCourseEditorData(fetch, API_URL, params.courseId);
 	if (!result.ok) error(result.error.status, result.error.message);
 	return { ...result.data, workspaceId: params.workspaceId };
 };
@@ -31,7 +32,7 @@ export const actions: Actions = {
 				section: 'details',
 				message: 'La descripción no puede superar 2000 caracteres.'
 			});
-		const result = await saveCourse(fetch, params.courseId, {
+		const result = await saveCourse(fetch, API_URL, params.courseId, {
 			name,
 			description: description || null
 		});
@@ -56,7 +57,7 @@ export const actions: Actions = {
 				message: 'Revisa los intentos y el puntaje mínimo.'
 			});
 		}
-		const result = await saveCourse(fetch, params.courseId, { maxAttempts, passingScore });
+		const result = await saveCourse(fetch, API_URL, params.courseId, { maxAttempts, passingScore });
 		if (!result.ok)
 			return fail(result.error.status, { section: 'evaluation', message: result.error.message });
 		return { section: 'evaluation', success: 'Evaluación guardada.' };
@@ -72,7 +73,7 @@ export const actions: Actions = {
 				section: `module-${moduleId}`,
 				message: 'El nombre no puede superar 200 caracteres.'
 			});
-		const result = await updateCourseModule(fetch, params.courseId, moduleId, { name });
+		const result = await updateCourseModule(fetch, API_URL, params.courseId, moduleId, { name });
 		if (!result.ok)
 			return fail(result.error.status, {
 				section: `module-${moduleId}`,
@@ -85,7 +86,7 @@ export const actions: Actions = {
 		const moduleId = String(form.get('moduleId') ?? '');
 		if (!moduleId)
 			return fail(400, { section: 'module-delete', message: 'No se encontró el módulo.' });
-		const result = await deleteCourseModule(fetch, params.courseId, moduleId);
+		const result = await deleteCourseModule(fetch, API_URL, params.courseId, moduleId);
 		if (!result.ok)
 			return fail(result.error.status, {
 				section: `module-${moduleId}`,
@@ -119,7 +120,7 @@ export const actions: Actions = {
 				message: 'Ingresa la pregunta, al menos dos opciones y marca la respuesta correcta.'
 			});
 		}
-		const result = await addCourseQuestion(fetch, params.courseId, { prompt, options });
+		const result = await addCourseQuestion(fetch, API_URL, params.courseId, { prompt, options });
 		if (!result.ok)
 			return fail(result.error.status, { section: 'question-add', message: result.error.message });
 		return { section: 'question-add', success: 'Pregunta agregada.' };
@@ -129,7 +130,7 @@ export const actions: Actions = {
 		const questionId = String(form.get('questionId') ?? '');
 		if (!questionId)
 			return fail(400, { section: 'question-delete', message: 'No se encontró la pregunta.' });
-		const result = await deleteCourseQuestion(fetch, params.courseId, questionId);
+		const result = await deleteCourseQuestion(fetch, API_URL, params.courseId, questionId);
 		if (!result.ok)
 			return fail(result.error.status, {
 				section: `question-${questionId}`,
@@ -138,7 +139,7 @@ export const actions: Actions = {
 		return { section: `question-${questionId}`, success: 'Pregunta eliminada.' };
 	},
 	publish: async ({ fetch, params }) => {
-		const result = await publishCourse(fetch, params.courseId);
+		const result = await publishCourse(fetch, API_URL, params.courseId);
 
 		if (!result.ok) {
 			return fail(result.error.status, {
