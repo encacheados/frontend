@@ -4,14 +4,16 @@
 
 	let {
 		userName,
+		workspaceId,
 		courses
 	}: {
 		userName: string;
+		workspaceId: string;
 		courses: InstructorCourse[];
 	} = $props();
 </script>
 
-<h1 class="text-2xl">Bienvenido, {userName}</h1>
+<h1 class="text-2xl">Hola, {userName}</h1>
 <p class="mt-2 text-muted-foreground">Este es tu espacio de creación de cursos.</p>
 
 <section class="mt-8" aria-labelledby="instructor-courses-title">
@@ -28,7 +30,7 @@
 	{:else}
 		<div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
 			{#each courses as course (course.courseId)}
-				<InstructorCourseCard {course} />
+				<InstructorCourseCard {course} {workspaceId} />
 			{/each}
 		</div>
 	{/if}

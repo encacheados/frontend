@@ -17,5 +17,9 @@
 {:else if data.home.role === 'collaborator'}
 	<CollaboratorHome userName={data.workspaceContext.user.name} courses={data.home.courses} />
 {:else if data.home.role === 'instructor'}
-	<InstructorHome userName={data.workspaceContext.user.name} courses={data.home.courses} />
+	<InstructorHome
+		userName={data.workspaceContext.user.name}
+		workspaceId={data.workspaceContext.workspace.id}
+		courses={data.home.courses}
+	/>
 {/if}

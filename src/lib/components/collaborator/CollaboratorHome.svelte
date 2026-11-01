@@ -10,7 +10,7 @@
 	} = $props();
 </script>
 
-<h1 class="text-2xl">Bienvenido, {userName}</h1>
+<h1 class="text-2xl">Hola, {userName}</h1>
 <p class="mt-2 text-muted-foreground">Este es tu espacio de capacitación.</p>
 
 <section class="mt-8" aria-labelledby="assigned-courses-title">

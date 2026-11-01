@@ -1,9 +1,11 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import Button from '#lib/components/ui/Button.svelte';
 	import type { InstructorCourse } from '#lib/types/instructor-home.ts';
 
-	let { course }: { course: InstructorCourse } = $props();
+	let { course, workspaceId }: { course: InstructorCourse; workspaceId: string } = $props();
 
 	const isPublished = $derived(course.status === 'published');
 </script>
@@ -25,9 +27,20 @@
 		</p>
 
 		<div class="mt-auto">
-			<Button disabled class="w-full">
-				{isPublished ? 'Curso publicado' : 'Preparar curso'}
-			</Button>
+			{#if isPublished}
+				<Button disabled class="w-full">Curso publicado</Button>
+			{:else}
+				<Button
+					class="w-full"
+					onclick={() =>
+						goto(resolve('/workspaces/[workspaceId]/courses/[courseId]', {
+						workspaceId,
+						courseId: course.courseId
+						}))}
+				>
+					Preparar curso
+				</Button>
+			{/if}
 		</div>
 	</Card.Content>
 </Card.Root>
