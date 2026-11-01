@@ -587,7 +587,7 @@ sudo npx playwright install-deps chromium
 
 Los tests unitarios y de componentes van junto al archivo que prueban. Hay un ejemplo de cada tipo en `src/lib/utils/api.test.ts`, `src/lib/components/Button.svelte.test.ts` y `e2e/home.spec.ts`.
 
-El CI corre los tres tipos en cada pull request y falla si la cobertura de los tests unitarios y de componentes baja de 75 % (ver [CI y revisión de PRs](#ci-y-revisión-de-prs)).
+El CI corre los tests unitarios y de componentes en cada pull request, y los E2E solo antes de cada deploy. Falla si la cobertura de los tests unitarios y de componentes baja de 75 % (ver [CI y revisión de PRs](#ci-y-revisión-de-prs)).
 
 ## Flujo de trabajo
 
@@ -614,7 +614,7 @@ El CI (`.github/workflows/ci.yml`) corre en cada pull request y antes de cada de
 | Typecheck           | Tipos con `svelte-check`                                                                                                                                                     | —          |
 | Tests               | Tests unitarios y de componentes, con reporte de cobertura                                                                                                                   | Typecheck  |
 | Build               | Que la app compile                                                                                                                                                           | Tests      |
-| E2E                 | Tests de Playwright contra el build                                                                                                                                          | Build      |
+| E2E                 | Tests de Playwright contra el build (solo antes del deploy, no en PR)                                                                                                        | Build      |
 | SonarQube           | Calidad de código y cobertura, con un SonarQube temporal dentro del runner (sin servidor externo). Falla si el Quality Gate no da OK. Reportes: artifact `sonarqube-reports` | Tests      |
 | Comentario en el PR | Publica el resumen de todo lo anterior en el PR (ver más abajo)                                                                                                              | Todos      |
 
@@ -648,7 +648,7 @@ En cada PR, el job _Comentario en el PR_ publica un comentario con:
 - la cobertura de los tests;
 - el link al run completo.
 
-Hay un solo comentario por PR: en cada push se edita el mismo. Aparece cuando termina E2E, que es el job más largo. Si el bot falla, el CI no falla.
+Hay un solo comentario por PR: en cada push se edita el mismo. Aparece cuando terminan todos los jobs. En los PR, E2E aparece como omitido. Si el bot falla, el CI no falla.
 
 ### Semgrep en local
 
