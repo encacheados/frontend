@@ -3,6 +3,8 @@
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import type { WorkspaceMember } from '#lib/types/workspace-members.ts';
 	import AddWorkspaceMemberDialog from '#lib/components/admin/AddWorkspaceMemberDialog.svelte';
+	import * as Tabs from '#lib/components/ui/tabs/index.ts';
+	import WorkspaceTeamsPanel from '#lib/components/admin/WorkspaceTeamsPanel.svelte';
 
 	let { data }: PageProps = $props();
 
@@ -41,70 +43,100 @@
 				Consulta las personas que forman parte de este espacio de trabajo.
 			</p>
 		</div>
-
-		<AddWorkspaceMemberDialog
-			workspaceName={data.workspaceContext.workspace.name}
-			{members}
-			onassigned={handleMemberAssigned}
-		/>
 	</header>
 
-	<div role="status" aria-live="polite" aria-atomic="true">
-		{#if successMessage}
-			<p class="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
-				{successMessage}
-			</p>
-		{/if}
-	</div>
+	<Tabs.Root value="people" orientation="horizontal" class="flex-col gap-6">
+		<Tabs.List
+			aria-label="Gestión de usuarios"
+			class="h-auto! w-full justify-start gap-6 rounded-none border-b border-border bg-transparent p-0"
+		>
+			<Tabs.Trigger
+				value="people"
+				class="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-2 py-4 text-sm font-medium shadow-none! hover:text-primary aria-selected:border-primary! aria-selected:bg-transparent! aria-selected:text-primary!"
+			>
+				Personas
+			</Tabs.Trigger>
 
-	<Card.Root>
-		<Card.Header>
-			<Card.Title>Miembros activos</Card.Title>
-			<Card.Description>
-				{activeMembers.length}
-				{activeMembers.length === 1 ? 'persona en este workspace' : 'personas en este workspace'}
-			</Card.Description>
-		</Card.Header>
+			<Tabs.Trigger
+				value="teams"
+				class="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-2 py-4 text-sm font-medium shadow-none! hover:text-primary aria-selected:border-primary! aria-selected:bg-transparent! aria-selected:text-primary!"
+			>
+				Equipos
+			</Tabs.Trigger>
+		</Tabs.List>
 
-		<Card.Content>
-			{#if activeMembers.length === 0}
-				<div class="rounded-lg border border-dashed border-border px-6 py-10 text-center">
-					<p class="font-semibold">Todavía no hay miembros activos</p>
-					<p class="mt-2 text-sm text-muted-foreground">
-						Agrega personas registradas en Trace mediante su RUT.
+		<Tabs.Content value="people" class="space-y-4">
+			<div class="flex justify-end">
+				<AddWorkspaceMemberDialog
+					workspaceName={data.workspaceContext.workspace.name}
+					{members}
+					onassigned={handleMemberAssigned}
+				/>
+			</div>
+
+			<div role="status" aria-live="polite" aria-atomic="true">
+				{#if successMessage}
+					<p class="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
+						{successMessage}
 					</p>
-				</div>
-			{:else}
-				<div class="overflow-x-auto">
-					<table class="w-full text-left text-sm">
-						<caption class="sr-only"> Miembros activos del workspace y sus roles </caption>
-						<thead class="border-b border-border bg-muted/80">
-							<tr>
-								<th scope="col" class="px-4 py-3 font-semibold">Nombre</th>
-								<th scope="col" class="px-4 py-3 font-semibold">RUT</th>
-								<th scope="col" class="px-4 py-3 font-semibold">Rol</th>
-							</tr>
-						</thead>
-						<tbody class="divide-y divide-border">
-							{#each activeMembers as member (member.id)}
-								<tr class="transition-colors hover:bg-muted/30">
-									<td class="px-4 py-4 font-medium">{member.name}</td>
-									<td class="whitespace-nowrap px-4 py-4 text-muted-foreground">
-										{member.rut}
-									</td>
-									<td class="px-4 py-4">
-										<span
-											class="inline-flex whitespace-nowrap rounded-full bg-muted px-3 py-1 text-xs font-medium"
-										>
-											{roleLabels[member.role]}
-										</span>
-									</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
-			{/if}
-		</Card.Content>
-	</Card.Root>
+				{/if}
+			</div>
+			<Card.Root>
+				<Card.Header>
+					<Card.Title>Miembros activos</Card.Title>
+					<Card.Description>
+						{activeMembers.length}
+						{activeMembers.length === 1
+							? 'persona en este workspace'
+							: 'personas en este workspace'}
+					</Card.Description>
+				</Card.Header>
+
+				<Card.Content>
+					{#if activeMembers.length === 0}
+						<div class="rounded-lg border border-dashed border-border px-6 py-10 text-center">
+							<p class="font-semibold">Todavía no hay miembros activos</p>
+							<p class="mt-2 text-sm text-muted-foreground">
+								Agrega personas registradas en Trace mediante su RUT.
+							</p>
+						</div>
+					{:else}
+						<div class="overflow-x-auto">
+							<table class="w-full text-left text-sm">
+								<caption class="sr-only"> Miembros activos del workspace y sus roles </caption>
+								<thead class="border-b border-border bg-muted/80">
+									<tr>
+										<th scope="col" class="px-4 py-3 font-semibold">Nombre</th>
+										<th scope="col" class="px-4 py-3 font-semibold">RUT</th>
+										<th scope="col" class="px-4 py-3 font-semibold">Rol</th>
+									</tr>
+								</thead>
+								<tbody class="divide-y divide-border">
+									{#each activeMembers as member (member.id)}
+										<tr class="transition-colors hover:bg-muted/30">
+											<td class="px-4 py-4 font-medium">{member.name}</td>
+											<td class="whitespace-nowrap px-4 py-4 text-muted-foreground">
+												{member.rut}
+											</td>
+											<td class="px-4 py-4">
+												<span
+													class="inline-flex whitespace-nowrap rounded-full bg-muted px-3 py-1 text-xs font-medium"
+												>
+													{roleLabels[member.role]}
+												</span>
+											</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+					{/if}
+				</Card.Content>
+			</Card.Root>
+		</Tabs.Content>
+
+		<Tabs.Content value="teams">
+			<WorkspaceTeamsPanel initialTeams={data.teamList.teams} {members} />
+		</Tabs.Content>
+	</Tabs.Root>
 </section>

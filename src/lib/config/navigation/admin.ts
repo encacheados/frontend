@@ -20,8 +20,9 @@ export function getAdminNavigation(workspaceId: string): NavigationItem[] {
 			icon: UsersIcon
 		},
 		{
-			id: 'instructors',
-			label: 'Instructores',
+			id: 'courses',
+			label: 'Cursos',
+			href: `workspaces/${encodeURIComponent(workspaceId)}/courses`,
 			icon: GraduationCapIcon
 		},
 		{
