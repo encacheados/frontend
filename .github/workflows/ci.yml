@@ -3,6 +3,7 @@ name: CI
 on:
   pull_request:
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -51,6 +52,44 @@ jobs:
           path: semgrep.json
           if-no-files-found: ignore
           retention-days: 7
+
+  trivy:
+    name: Trivy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Analizar dependencias
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_INCLUDE_DEV_DEPS: 'true'
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          format: json
+          output: trivy-report.json
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '0'
+
+      - name: Publicar reporte
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: trivy-report
+          path: trivy-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+      # Falla con HIGH o CRITICAL, después de publicar el reporte
+      - name: Resumir resultados y evaluar vulnerabilidades
+        run: python3 .github/scripts/trivy-summary.py
 
   lint:
     name: Lint
@@ -143,9 +182,11 @@ jobs:
         env:
           API_URL: http://localhost:8080
 
+  # Solo antes del deploy (cd.yml); en los PR se omite para que el CI termine antes
   e2e:
     name: E2E
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -171,10 +212,81 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  # SonarQube temporal dentro del runner; usa la cobertura del job test
+  sonarqube:
+    name: SonarQube
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      SONAR_HOST_URL: http://127.0.0.1:9000
+      SONAR_PROJECT_KEY: ci-project
+      SONAR_IMAGE: sonarqube:26.10.0.133078-community
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Iniciar SonarQube local
+        run: bash .github/scripts/sonar-server.sh start
+
+      - name: Descargar cobertura
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: coverage-report
+          path: coverage
+
+      - name: Esperar servidor y crear proyecto y token temporales
+        run: python3 .github/scripts/sonar-bootstrap.py
+
+      - name: Verificar cobertura
+        run: test -f coverage/lcov.info || { echo "::error::Falta coverage/lcov.info"; exit 1; }
+
+      # SonarQube Community no analiza .svelte: solo .ts y .js (los .svelte del lcov se ignoran)
+      - name: Ejecutar análisis SonarQube
+        uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
+        with:
+          args: >
+            -Dsonar.projectKey=ci-project
+            -Dsonar.host.url=http://127.0.0.1:9000
+            -Dsonar.scanner.metadataFilePath=${{ runner.temp }}/sonar-report-task.txt
+            -Dsonar.sources=src
+            -Dsonar.tests=src,e2e
+            -Dsonar.test.inclusions=**/*.test.ts,**/*.spec.ts
+            -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**,**/.svelte-kit/**,**/coverage/**,**/storybook-static/**,**/*.test.ts
+            -Dsonar.coverage.exclusions=src/stories/**,src/lib/mocks/**,**/*.d.ts
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.typescript.tsconfigPaths=tsconfig.json
+            -Dsonar.sourceEncoding=UTF-8
+
+      - name: Esperar análisis y generar reportes
+        run: python3 .github/scripts/sonar-report.py
+
+      - name: Recopilar diagnóstico del servidor
+        if: always()
+        run: bash .github/scripts/sonar-server.sh diagnose
+
+      - name: Publicar reportes
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: sonarqube-reports
+          path: ${{ runner.temp }}/sonar-reports/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Eliminar instancia temporal
+        if: always()
+        run: bash .github/scripts/sonar-server.sh cleanup
+
   # Bot de PR: publica (o actualiza) un comentario con el resultado de los checks
   pr-comment:
     name: Comentario en el PR
-    needs: [semgrep, lint, typecheck, test, build, e2e]
+    needs: [semgrep, trivy, lint, typecheck, test, build, e2e, sonarqube]
     # Corre aunque algún job falle; desde cd.yml (push a main) se omite
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
@@ -194,6 +306,18 @@ jobs:
         with:
           name: semgrep
           path: artifacts/semgrep
+      - name: Descargar reporte de Trivy
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: trivy-report
+          path: artifacts/trivy
+      - name: Descargar reportes de SonarQube
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: sonarqube-reports
+          path: artifacts/sonarqube
       - name: Descargar cobertura
         continue-on-error: true
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
@@ -203,12 +327,16 @@ jobs:
       - name: Armar comentario
         env:
           RESULT_SEMGREP: ${{ needs.semgrep.result }}
+          RESULT_TRIVY: ${{ needs.trivy.result }}
           RESULT_LINT: ${{ needs.lint.result }}
           RESULT_TYPECHECK: ${{ needs.typecheck.result }}
           RESULT_TEST: ${{ needs.test.result }}
           RESULT_BUILD: ${{ needs.build.result }}
           RESULT_E2E: ${{ needs.e2e.result }}
+          RESULT_SONARQUBE: ${{ needs.sonarqube.result }}
           SEMGREP_JSON: artifacts/semgrep/semgrep.json
+          TRIVY_JSON: artifacts/trivy/trivy-report.json
+          SONAR_DIR: artifacts/sonarqube
           COVERAGE_JSON: coverage/coverage-summary.json
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node .github/scripts/pr-comment.js > comment.md
