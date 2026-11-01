@@ -210,6 +210,77 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  # SonarQube temporal dentro del runner; usa la cobertura del job test
+  sonarqube:
+    name: SonarQube
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      SONAR_HOST_URL: http://127.0.0.1:9000
+      SONAR_PROJECT_KEY: ci-project
+      SONAR_IMAGE: sonarqube:26.10.0.133078-community
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Iniciar SonarQube local
+        run: bash .github/scripts/sonar-server.sh start
+
+      - name: Descargar cobertura
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: coverage-report
+          path: coverage
+
+      - name: Esperar servidor y crear proyecto y token temporales
+        run: python3 .github/scripts/sonar-bootstrap.py
+
+      - name: Verificar cobertura
+        run: test -f coverage/lcov.info || { echo "::error::Falta coverage/lcov.info"; exit 1; }
+
+      # SonarQube Community no analiza .svelte: solo .ts y .js (los .svelte del lcov se ignoran)
+      - name: Ejecutar análisis SonarQube
+        uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
+        with:
+          args: >
+            -Dsonar.projectKey=ci-project
+            -Dsonar.host.url=http://127.0.0.1:9000
+            -Dsonar.scanner.metadataFilePath=${{ runner.temp }}/sonar-report-task.txt
+            -Dsonar.sources=src
+            -Dsonar.tests=src,e2e
+            -Dsonar.test.inclusions=**/*.test.ts,**/*.spec.ts
+            -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**,**/.svelte-kit/**,**/coverage/**,**/storybook-static/**,**/*.test.ts
+            -Dsonar.coverage.exclusions=src/stories/**,src/lib/mocks/**,**/*.d.ts
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.typescript.tsconfigPaths=tsconfig.json
+            -Dsonar.sourceEncoding=UTF-8
+
+      - name: Esperar análisis y generar reportes
+        run: python3 .github/scripts/sonar-report.py
+
+      - name: Recopilar diagnóstico del servidor
+        if: always()
+        run: bash .github/scripts/sonar-server.sh diagnose
+
+      - name: Publicar reportes
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: sonarqube-reports
+          path: ${{ runner.temp }}/sonar-reports/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Eliminar instancia temporal
+        if: always()
+        run: bash .github/scripts/sonar-server.sh cleanup
+
   # Bot de PR: publica (o actualiza) un comentario con el resultado de los checks
   pr-comment:
     name: Comentario en el PR
