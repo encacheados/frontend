@@ -24,7 +24,7 @@ export const load: PageServerLoad = async ({ fetch, parent }) => {
 			};
 		case 'instructor':
 			return {
-				home: { role: 'instructor' as const, courses: await getInstructorCourses() }
+				home: { role: 'instructor' as const, courses: await getInstructorCourses(fetch, API_URL) }
 			};
 	}
 };
