@@ -1,0 +1,141 @@
+# Revisión de código con IA (Gemini) en cada PR.
+# Las instrucciones están en .github/ai-review/prompt.md.
+# Requiere el secret de repositorio GEMINI_API_KEY (Google AI Studio, capa gratis).
+# Sin el secret, o en PRs desde forks, el job termina en verde con un aviso.
+# Si el modelo no responde (por ejemplo HTTP 503 por alta demanda), se reintenta con flash-lite.
+name: Revisión con IA
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  revision:
+    name: Revisión con IA (Gemini)
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write # comentario con la revisión en el PR
+    env:
+      # Los secrets no se pueden usar en un if: se traduce a una variable del job
+      HAS_GEMINI_KEY: ${{ secrets.GEMINI_API_KEY != '' }}
+    steps:
+      - name: Aviso si no hay API key
+        if: env.HAS_GEMINI_KEY != 'true'
+        run: |
+          {
+            echo "### Revisión con IA omitida"
+            echo ""
+            echo "No existe el secret GEMINI_API_KEY (o el PR viene de un fork)."
+            echo "Para activarla, créalo en Settings, Secrets and variables, Actions."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice::Revisión con IA omitida: falta el secret GEMINI_API_KEY."
+
+      - name: Descargar repositorio
+        if: env.HAS_GEMINI_KEY == 'true'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0 # el diff necesita el commit base del PR
+          persist-credentials: false
+
+      - name: Guardar diff del PR
+        if: env.HAS_GEMINI_KEY == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mkdir -p .gemini-review
+          git diff "$BASE_SHA"..."$HEAD_SHA" -- . ':!package-lock.json' | head -c 200000 > .gemini-review/pr.diff
+          echo "Diff: $(wc -c < .gemini-review/pr.diff) bytes"
+
+      - name: Revisar con Gemini
+        id: gemini
+        if: env.HAS_GEMINI_KEY == 'true'
+        continue-on-error: true
+        env:
+          # Sin esto la CLI se niega a correr en modo headless (carpeta no confiable)
+          GEMINI_CLI_TRUST_WORKSPACE: 'true'
+        uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0.1.22
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          # Se puede cambiar sin commit con la variable de repositorio GEMINI_MODEL
+          gemini_model: ${{ vars.GEMINI_MODEL || 'flash' }}
+          # La acción corre con --yolo: solo se habilitan herramientas de archivos
+          settings: |
+            {
+              "tools": {
+                "core": ["read_file", "write_file", "glob"],
+                "exclude": ["run_shell_command", "web_fetch", "google_web_search"]
+              },
+              "telemetry": { "enabled": false }
+            }
+          prompt: |
+            Lee .github/ai-review/prompt.md y sigue sus instrucciones al pie de la letra.
+
+      - name: Reintentar con un modelo más liviano (flash-lite)
+        id: gemini_lite
+        if: env.HAS_GEMINI_KEY == 'true' && steps.gemini.outcome == 'failure'
+        continue-on-error: true
+        env:
+          GEMINI_CLI_TRUST_WORKSPACE: 'true'
+        uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0.1.22
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          gemini_model: flash-lite
+          settings: |
+            {
+              "tools": {
+                "core": ["read_file", "write_file", "glob"],
+                "exclude": ["run_shell_command", "web_fetch", "google_web_search"]
+              },
+              "telemetry": { "enabled": false }
+            }
+          prompt: |
+            Lee .github/ai-review/prompt.md y sigue sus instrucciones al pie de la letra.
+
+      - name: Publicar revisión en el PR
+        if: env.HAS_GEMINI_KEY == 'true' && (hashFiles('.gemini-review/revision.md') != '' || steps.gemini.outputs.summary != '' || steps.gemini_lite.outputs.summary != '')
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GEMINI_SUMMARY: ${{ steps.gemini.outputs.summary || steps.gemini_lite.outputs.summary }}
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- gemini-review -->';
+            const file = '.gemini-review/revision.md';
+            const review = fs.existsSync(file)
+              ? fs.readFileSync(file, 'utf8')
+              : process.env.GEMINI_SUMMARY;
+            const sha = context.payload.pull_request.head.sha.slice(0, 7);
+            const body = `${marker}\n## Revisión con IA (Gemini)\n\n${review.slice(0, 60000)}\n\n---\n_Generada automáticamente para el commit ${sha}. Puede contener errores._`;
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+            });
+            const previous = comments.find(
+              (c) => c.user.login === 'github-actions[bot]' && c.body.startsWith(marker),
+            );
+            if (previous) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+      - name: Aviso si Gemini no generó revisión
+        if: env.HAS_GEMINI_KEY == 'true' && hashFiles('.gemini-review/revision.md') == '' && steps.gemini.outputs.summary == '' && steps.gemini_lite.outputs.summary == ''
+        run: |
+          echo "### Revisión con IA sin resultado" >> "$GITHUB_STEP_SUMMARY"
+          echo "Gemini no generó revisión (cuota, modelo o error). Revisa el log de los steps de Gemini." >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::Gemini no generó revisión; revisa el log de los steps de Gemini."
