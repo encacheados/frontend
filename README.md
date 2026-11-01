@@ -606,15 +606,36 @@ Conservar las APIs existentes cuando sea posible. Antes de reemplazar un compone
 
 El CI (`.github/workflows/ci.yml`) corre en cada pull request y antes de cada deploy.
 
-| Job                 | Qué revisa                                                      | Depende de |
-| ------------------- | --------------------------------------------------------------- | ---------- |
-| Semgrep             | Análisis estático de seguridad (código, secretos y workflows)   | —          |
-| Lint                | Formato (Prettier) y reglas de ESLint                           | —          |
-| Typecheck           | Tipos con `svelte-check`                                        | —          |
-| Tests               | Tests unitarios y de componentes, con reporte de cobertura      | Typecheck  |
-| Build               | Que la app compile                                              | Tests      |
-| E2E                 | Tests de Playwright contra el build                             | Build      |
-| Comentario en el PR | Publica el resumen de todo lo anterior en el PR (ver más abajo) | Todos      |
+| Job                 | Qué revisa                                                                                                                                                                   | Depende de |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Semgrep             | Análisis estático de seguridad (código, secretos y workflows)                                                                                                                | —          |
+| Trivy               | Vulnerabilidades en las dependencias de `package-lock.json`, incluidas las `devDependencies`. Falla con hallazgos HIGH o CRITICAL. Reporte: artifact `trivy-report`          | —          |
+| Lint                | Formato (Prettier) y reglas de ESLint                                                                                                                                        | —          |
+| Typecheck           | Tipos con `svelte-check`                                                                                                                                                     | —          |
+| Tests               | Tests unitarios y de componentes, con reporte de cobertura                                                                                                                   | Typecheck  |
+| Build               | Que la app compile                                                                                                                                                           | Tests      |
+| E2E                 | Tests de Playwright contra el build                                                                                                                                          | Build      |
+| SonarQube           | Calidad de código y cobertura, con un SonarQube temporal dentro del runner (sin servidor externo). Falla si el Quality Gate no da OK. Reportes: artifact `sonarqube-reports` | Tests      |
+| Comentario en el PR | Publica el resumen de todo lo anterior en el PR (ver más abajo)                                                                                                              | Todos      |
+
+Los scripts de Trivy y SonarQube están en `.github/scripts/`. El resumen de cada uno aparece en la página del run.
+
+Trivy incluye las `devDependencies` porque todas las dependencias del frontend están declaradas así: SvelteKit las empaqueta en el build.
+
+SonarQube Community no analiza archivos `.svelte`, solo `.ts` y `.js`, así que su cobertura y sus issues corresponden a esos archivos. Los `.svelte` los cubren Semgrep (con la regla propia para `{@html}`) y la revisión con IA.
+
+### Revisión con IA
+
+`.github/workflows/ai-review.yml` revisa cada PR con Gemini y publica un comentario con el marcador `<!-- gemini-review -->`, que se actualiza en cada push. Las instrucciones están en `.github/ai-review/prompt.md`. Revisa el diff contra este README y las convenciones de Svelte 5:
+
+- componentes que llaman `fetch` directo en vez de pasar por `+page.server.ts` o `src/lib/services`;
+- secretos o `API_URL` usados fuera de archivos `.server.ts`, y tokens expuestos al cliente;
+- XSS con `{@html}`;
+- validación de entrada en form actions y `load`;
+- runes de Svelte 5 en vez de stores legacy o `export let`;
+- calidad de los tests.
+
+Necesita el secret de repositorio `GEMINI_API_KEY` (key gratis de Google AI Studio). Sin el secret, el job termina en verde con un aviso. El modelo se cambia con la variable de repositorio `GEMINI_MODEL` (por defecto `flash`). Si el modelo no responde, se reintenta con `flash-lite`. La revisión es una sugerencia: una persona decide qué cambios aplicar.
 
 ### Bot de PR
 
@@ -622,6 +643,8 @@ En cada PR, el job _Comentario en el PR_ publica un comentario con:
 
 - el estado de cada check;
 - los hallazgos **nuevos** de Semgrep (los que introduce el PR), con link a la línea y el ID de la regla;
+- las vulnerabilidades HIGH o CRITICAL de Trivy y el conteo por severidad;
+- el Quality Gate de SonarQube, sus métricas y los issues principales, con link a la línea;
 - la cobertura de los tests;
 - el link al run completo.
 
