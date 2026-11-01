@@ -7,18 +7,19 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import type { CourseModule, CourseQuestion } from '#lib/types/course-editor.js';
+	import { SvelteSet } from 'svelte/reactivity';
 
 	let { data, form }: PageProps = $props();
-	let savingSections = $state(new Set<string>());
+	let savingSections: SvelteSet<string> = new SvelteSet();
 
 	function submitFor(section: string): SubmitFunction {
 		return () => {
-			savingSections = new Set(savingSections).add(section);
+			savingSections = new SvelteSet(savingSections).add(section);
 			return async ({ update }) => {
 				try {
 					await update();
 				} finally {
-					const next = new Set(savingSections);
+					const next = new SvelteSet(savingSections);
 					next.delete(section);
 					savingSections = next;
 				}
@@ -31,7 +32,7 @@
 	}
 
 	function messageFor(section: string) {
-		return form?.section === section ? form.message ?? form.success : undefined;
+		return form?.section === section ? (form.message ?? form.success) : undefined;
 	}
 
 	function feedbackClass(section: string) {
@@ -72,7 +73,12 @@
 				<Card.Description>Edita el nombre y la descripción.</Card.Description>
 			</Card.Header>
 			<Card.Content>
-				<form method="POST" action="?/saveDetails" use:enhance={submitFor('details')} class="grid gap-4">
+				<form
+					method="POST"
+					action="?/saveDetails"
+					use:enhance={submitFor('details')}
+					class="grid gap-4"
+				>
 					<div class="grid gap-2">
 						<Label for="course-name">Nombre</Label>
 						<Input id="course-name" name="name" value={data.course.name} required />
@@ -84,33 +90,59 @@
 							name="description"
 							rows="4"
 							class="min-h-28 w-full rounded-lg border border-input bg-card px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-							value={data.course.description}
-						></textarea>
+							value={data.course.description}></textarea>
 					</div>
 					<Button type="submit" loading={isSaving('details')}>Guardar</Button>
 				</form>
-				{#if messageFor('details')}<p class={feedbackClass('details')} role="status">{messageFor('details')}</p>{/if}
+				{#if messageFor('details')}<p class={feedbackClass('details')} role="status">
+						{messageFor('details')}
+					</p>{/if}
 			</Card.Content>
 		</Card.Root>
 
 		<Card.Root>
 			<Card.Header>
 				<Card.Title>Evaluación</Card.Title>
-				<Card.Description>Define los intentos y el porcentaje mínimo de aprobación.</Card.Description>
+				<Card.Description
+					>Define los intentos y el porcentaje mínimo de aprobación.</Card.Description
+				>
 			</Card.Header>
 			<Card.Content>
-				<form method="POST" action="?/saveEvaluation" use:enhance={submitFor('evaluation')} class="grid gap-4">
+				<form
+					method="POST"
+					action="?/saveEvaluation"
+					use:enhance={submitFor('evaluation')}
+					class="grid gap-4"
+				>
 					<div class="grid gap-2">
 						<Label for="max-attempts">Intentos máximos</Label>
-						<Input id="max-attempts" name="maxAttempts" type="number" min="1" step="1" value={data.evaluation.maxAttempts} required />
+						<Input
+							id="max-attempts"
+							name="maxAttempts"
+							type="number"
+							min="1"
+							step="1"
+							value={data.evaluation.maxAttempts}
+							required
+						/>
 					</div>
 					<div class="grid gap-2">
 						<Label for="passing-score">Puntaje mínimo de aprobación (%)</Label>
-						<Input id="passing-score" name="passingScore" type="number" min="0" max="100" value={data.evaluation.passingScore} required />
+						<Input
+							id="passing-score"
+							name="passingScore"
+							type="number"
+							min="0"
+							max="100"
+							value={data.evaluation.passingScore}
+							required
+						/>
 					</div>
 					<Button type="submit" loading={isSaving('evaluation')}>Guardar</Button>
 				</form>
-				{#if messageFor('evaluation')}<p class={feedbackClass('evaluation')} role="status">{messageFor('evaluation')}</p>{/if}
+				{#if messageFor('evaluation')}<p class={feedbackClass('evaluation')} role="status">
+						{messageFor('evaluation')}
+					</p>{/if}
 			</Card.Content>
 		</Card.Root>
 	</div>
@@ -120,7 +152,8 @@
 			<h2 id="modules-title" class="text-2xl font-bold">Módulos</h2>
 			<p class="mt-1 text-muted-foreground">Cada módulo incluye un archivo PDF o video.</p>
 			<p class="mt-1 text-sm text-muted-foreground">
-				Puedes cambiar el nombre del archivo existente; para reemplazarlo, el backend debe definir el formato del PATCH.
+				Puedes cambiar el nombre del archivo existente; para reemplazarlo, el backend debe definir
+				el formato del PATCH.
 			</p>
 		</div>
 		{#each data.modules as module (module.id)}
@@ -128,7 +161,12 @@
 			{@const deleteKey = moduleDeleteKey(module)}
 			<Card.Root>
 				<Card.Content class="grid gap-4 pt-6 md:grid-cols-[1fr_auto] md:items-end">
-					<form method="POST" action="?/updateModule" use:enhance={submitFor(saveKey)} class="grid gap-4 sm:grid-cols-2 sm:items-end">
+					<form
+						method="POST"
+						action="?/updateModule"
+						use:enhance={submitFor(saveKey)}
+						class="grid gap-4 sm:grid-cols-2 sm:items-end"
+					>
 						<input type="hidden" name="moduleId" value={module.id} />
 						<div class="grid gap-2">
 							<Label for={`module-name-${module.id}`}>Nombre del módulo</Label>
@@ -141,9 +179,16 @@
 					</form>
 					<form method="POST" action="?/deleteModule" use:enhance={submitFor(deleteKey)}>
 						<input type="hidden" name="moduleId" value={module.id} />
-						<Button type="submit" variant="danger" loading={isSaving(deleteKey)}>Eliminar módulo</Button>
+						<Button type="submit" variant="danger" loading={isSaving(deleteKey)}
+							>Eliminar módulo</Button
+						>
 					</form>
-					{#if messageFor(`module-${module.id}`)}<p class={feedbackClass(`module-${module.id}`)} role="status">{messageFor(`module-${module.id}`)}</p>{/if}
+					{#if messageFor(`module-${module.id}`)}<p
+							class={feedbackClass(`module-${module.id}`)}
+							role="status"
+						>
+							{messageFor(`module-${module.id}`)}
+						</p>{/if}
 				</Card.Content>
 			</Card.Root>
 		{/each}
@@ -153,18 +198,34 @@
 				<Card.Description>Sube un archivo por módulo.</Card.Description>
 			</Card.Header>
 			<Card.Content>
-				<form method="POST" action="?/addModule" enctype="multipart/form-data" use:enhance={submitFor('module-add')} class="grid gap-4 sm:grid-cols-2">
+				<form
+					method="POST"
+					action="?/addModule"
+					enctype="multipart/form-data"
+					use:enhance={submitFor('module-add')}
+					class="grid gap-4 sm:grid-cols-2"
+				>
 					<div class="grid gap-2">
 						<Label for="new-module-name">Nombre</Label>
 						<Input id="new-module-name" name="name" required />
 					</div>
 					<div class="grid gap-2">
 						<Label for="new-module-file">Archivo (PDF o video)</Label>
-						<Input id="new-module-file" name="file" type="file" accept="application/pdf,video/*" required />
+						<Input
+							id="new-module-file"
+							name="file"
+							type="file"
+							accept="application/pdf,video/*"
+							required
+						/>
 					</div>
-					<Button type="submit" loading={isSaving('module-add')} class="sm:col-span-2">Agregar módulo</Button>
+					<Button type="submit" loading={isSaving('module-add')} class="sm:col-span-2"
+						>Agregar módulo</Button
+					>
 				</form>
-				{#if messageFor('module-add')}<p class={feedbackClass('module-add')} role="status">{messageFor('module-add')}</p>{/if}
+				{#if messageFor('module-add')}<p class={feedbackClass('module-add')} role="status">
+						{messageFor('module-add')}
+					</p>{/if}
 			</Card.Content>
 		</Card.Root>
 	</section>
@@ -172,7 +233,9 @@
 	<section class="grid gap-4" aria-labelledby="questions-title">
 		<div>
 			<h2 id="questions-title" class="text-2xl font-bold">Preguntas</h2>
-			<p class="mt-1 text-muted-foreground">Agrega preguntas de selección múltiple y marca una respuesta correcta.</p>
+			<p class="mt-1 text-muted-foreground">
+				Agrega preguntas de selección múltiple y marca una respuesta correcta.
+			</p>
 		</div>
 		{#each data.questions as question (question.id)}
 			{@const deleteKey = questionDeleteKey(question)}
@@ -184,17 +247,25 @@
 							<ul class="mt-3 grid gap-2">
 								{#each question.options as option (option.id)}
 									<li class="text-sm text-muted-foreground">
-										{option.isCorrect ? '✓' : '•'} {option.content}
+										{option.isCorrect ? '✓' : '•'}
+										{option.content}
 									</li>
 								{/each}
 							</ul>
 						</div>
 						<form method="POST" action="?/deleteQuestion" use:enhance={submitFor(deleteKey)}>
 							<input type="hidden" name="questionId" value={question.id} />
-							<Button type="submit" variant="danger" loading={isSaving(deleteKey)}>Eliminar pregunta</Button>
+							<Button type="submit" variant="danger" loading={isSaving(deleteKey)}
+								>Eliminar pregunta</Button
+							>
 						</form>
 					</div>
-					{#if messageFor(`question-${question.id}`)}<p class={feedbackClass(`question-${question.id}`)} role="status">{messageFor(`question-${question.id}`)}</p>{/if}
+					{#if messageFor(`question-${question.id}`)}<p
+							class={feedbackClass(`question-${question.id}`)}
+							role="status"
+						>
+							{messageFor(`question-${question.id}`)}
+						</p>{/if}
 				</Card.Content>
 			</Card.Root>
 		{/each}
@@ -204,20 +275,36 @@
 				<Card.Description>Incluye al menos dos opciones y una respuesta correcta.</Card.Description>
 			</Card.Header>
 			<Card.Content>
-				<form method="POST" action="?/addQuestion" use:enhance={submitFor('question-add')} class="grid gap-4">
+				<form
+					method="POST"
+					action="?/addQuestion"
+					use:enhance={submitFor('question-add')}
+					class="grid gap-4"
+				>
 					<div class="grid gap-2">
 						<Label for="question-prompt">Pregunta</Label>
 						<Input id="question-prompt" name="prompt" required />
 					</div>
-					{#each [0, 1, 2, 3] as index}
+					{#each [0, 1, 2, 3] as index (index)}
 						<div class="grid gap-2">
-							<Label for={`question-option-${index}`}>Opción {index + 1}{index < 2 ? ' (obligatoria)' : ''}</Label>
-							<Input id={`question-option-${index}`} name={`option-${index}`} required={index < 2} />
+							<Label for={`question-option-${index}`}>
+								Opción {index + 1}{index < 2 ? ' (obligatoria)' : ''}
+							</Label>
+							<Input
+								id={`question-option-${index}`}
+								name={`option-${index}`}
+								required={index < 2}
+							/>
 						</div>
 					{/each}
 					<div class="grid gap-2">
 						<Label for="correct-option">Respuesta correcta</Label>
-						<select id="correct-option" name="correctOption" required class="min-h-11 rounded-lg border border-input bg-card px-4 py-2 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
+						<select
+							id="correct-option"
+							name="correctOption"
+							required
+							class="min-h-11 rounded-lg border border-input bg-card px-4 py-2 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+						>
 							<option value="0">Opción 1</option>
 							<option value="1">Opción 2</option>
 							<option value="2">Opción 3</option>
@@ -226,7 +313,9 @@
 					</div>
 					<Button type="submit" loading={isSaving('question-add')}>Agregar pregunta</Button>
 				</form>
-				{#if messageFor('question-add')}<p class={feedbackClass('question-add')} role="status">{messageFor('question-add')}</p>{/if}
+				{#if messageFor('question-add')}<p class={feedbackClass('question-add')} role="status">
+						{messageFor('question-add')}
+					</p>{/if}
 			</Card.Content>
 		</Card.Root>
 	</section>

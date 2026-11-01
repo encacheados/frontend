@@ -33,10 +33,12 @@
 				<Button
 					class="w-full"
 					onclick={() =>
-						goto(resolve('/workspaces/[workspaceId]/courses/[courseId]', {
-						workspaceId,
-						courseId: course.courseId
-						}))}
+						goto(
+							resolve('/workspaces/[workspaceId]/courses/[courseId]', {
+								workspaceId,
+								courseId: course.courseId
+							})
+						)}
 				>
 					Preparar curso
 				</Button>
