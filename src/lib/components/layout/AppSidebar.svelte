@@ -3,6 +3,8 @@
 	import type { NavigationItem } from './navigation.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import { Sun, Moon, LogOut } from '@lucide/svelte';
+	import { onMount } from 'svelte';
 
 	let { items }: { items: NavigationItem[] } = $props();
 
@@ -12,6 +14,27 @@
 		if (sidebar.isMobile) {
 			sidebar.setOpenMobile(false);
 		}
+	}
+
+	let theme = $state<'light' | 'dark'>('light');
+
+	onMount(() => {
+		const storedTheme = localStorage.getItem('trace-theme');
+		theme =
+			storedTheme === 'dark' || storedTheme === 'light'
+				? storedTheme
+				: window.matchMedia('(prefers-color-scheme: dark)').matches
+					? 'dark'
+					: 'light';
+		if (storedTheme === 'dark' || storedTheme === 'light') {
+			document.documentElement.dataset.traceTheme = storedTheme;
+		}
+	});
+
+	function toggleTheme() {
+		theme = theme === 'dark' ? 'light' : 'dark';
+		document.documentElement.dataset.traceTheme = theme;
+		localStorage.setItem('trace-theme', theme);
 	}
 </script>
 
@@ -75,4 +98,36 @@
 			</Sidebar.Group>
 		</nav>
 	</Sidebar.Content>
+	<Sidebar.Footer>
+		<Sidebar.Menu>
+			<Sidebar.MenuItem>
+				<Sidebar.MenuButton
+					tooltipContent={theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+					aria-label={theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+					onclick={toggleTheme}
+				>
+					{#if theme === 'dark'}<Sun aria-hidden="true" />{:else}<Moon aria-hidden="true" />{/if}
+					<span class="group-data-[collapsible=icon]:hidden">
+						{theme === 'dark' ? 'Tema claro' : 'Tema oscuro'}
+					</span>
+				</Sidebar.MenuButton>
+			</Sidebar.MenuItem>
+			<Sidebar.MenuItem>
+				<Sidebar.MenuButton
+					tooltipContent="Cerrar sesión"
+					aria-label="Cerrar sesión"
+					onclick={closeMobileNavigation}
+				>
+					{#snippet child({ props })}
+						<form method="POST" action={resolve('/logout')} class="w-full">
+							<button {...props} type="submit" aria-label="Cerrar sesión">
+								<LogOut aria-hidden="true" />
+								<span class="group-data-[collapsible=icon]:hidden">Cerrar sesión</span>
+							</button>
+						</form>
+					{/snippet}
+				</Sidebar.MenuButton>
+			</Sidebar.MenuItem>
+		</Sidebar.Menu>
+	</Sidebar.Footer>
 </Sidebar.Root>

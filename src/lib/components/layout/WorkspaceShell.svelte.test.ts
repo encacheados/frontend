@@ -87,6 +87,8 @@ describe('Shared workspace layout', () => {
 
 		// Move focus away from the link to close its tooltip before testing the panel.
 		await userEvent.tab();
+		await userEvent.tab();
+		await userEvent.tab();
 		await userEvent.keyboard('{Escape}');
 
 		await expect

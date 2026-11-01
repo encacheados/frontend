@@ -19,7 +19,11 @@ export async function getCourseEditorData(fetch: typeof globalThis.fetch, course
 		fetch(`${path}/questions`)
 	]);
 	const failed = responses.find((response) => !response.ok);
-	if (failed) return { ok: false as const, error: { status: failed.status, message: await errorMessage(failed) } };
+	if (failed)
+		return {
+			ok: false as const,
+			error: { status: failed.status, message: await errorMessage(failed) }
+		};
 
 	const [course, modules, evaluationResponse, questions] = await Promise.all(
 		responses.map((response) => response.json())
@@ -66,7 +70,12 @@ export async function updateCourseModule(
 	moduleId: string,
 	body: Record<string, string>
 ) {
-	return send(fetch, `${coursePath(courseId)}/modules/${encodeURIComponent(moduleId)}`, 'PATCH', body);
+	return send(
+		fetch,
+		`${coursePath(courseId)}/modules/${encodeURIComponent(moduleId)}`,
+		'PATCH',
+		body
+	);
 }
 
 export async function deleteCourseModule(
@@ -90,7 +99,11 @@ export async function deleteCourseQuestion(
 	courseId: string,
 	questionId: string
 ) {
-	return send(fetch, `${coursePath(courseId)}/questions/${encodeURIComponent(questionId)}`, 'DELETE');
+	return send(
+		fetch,
+		`${coursePath(courseId)}/questions/${encodeURIComponent(questionId)}`,
+		'DELETE'
+	);
 }
 
 async function send(
@@ -109,7 +122,10 @@ async function send(
 				: { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 	});
 	if (!response.ok) {
-		return { ok: false as const, error: { status: response.status, message: await errorMessage(response) } };
+		return {
+			ok: false as const,
+			error: { status: response.status, message: await errorMessage(response) }
+		};
 	}
 	return { ok: true as const };
 }
@@ -117,7 +133,9 @@ async function send(
 async function errorMessage(response: Response) {
 	try {
 		const body = (await response.json()) as { message?: string | string[] };
-		return Array.isArray(body.message) ? body.message.join(', ') : body.message ?? response.statusText;
+		return Array.isArray(body.message)
+			? body.message.join(', ')
+			: (body.message ?? response.statusText);
 	} catch {
 		return response.statusText || 'No se pudo completar la solicitud.';
 	}
