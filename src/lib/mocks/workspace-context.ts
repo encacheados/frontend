@@ -15,4 +15,4 @@ export const workspaceContextMock: WorkspaceContext = {
 	}
 };
 
-export const workspaceRoleMock: WorkspaceRole = 'collaborator';
+export const workspaceRoleMock: WorkspaceRole = 'admin';

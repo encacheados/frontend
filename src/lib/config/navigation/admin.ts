@@ -15,7 +15,8 @@ export function getAdminNavigation(workspaceId: string): NavigationItem[] {
 		},
 		{
 			id: 'people',
-			label: 'Personas',
+			label: 'Gestión de usuarios',
+			href: `workspaces/${encodeURIComponent(workspaceId)}/members`,
 			icon: UsersIcon
 		},
 		{
