@@ -21,7 +21,8 @@ export const POST: RequestHandler = async ({ request, fetch, params }) => {
 	let module: unknown;
 
 	if (!moduleId) {
-		if (!body.name?.trim()) return json({ message: 'El nombre del módulo es obligatorio.' }, { status: 400 });
+		if (!body.name?.trim())
+			return json({ message: 'El nombre del módulo es obligatorio.' }, { status: 400 });
 		const createResponse = await fetch(`${courseUrl}/modules`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },

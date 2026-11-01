@@ -67,7 +67,10 @@
 		const file = formData.get('file');
 		const key = moduleId ? `module-file-${moduleId}` : 'module-add';
 		if (!file || !(file instanceof File) || file.size === 0 || (!moduleId && !name)) {
-			uploadFeedback = { ...uploadFeedback, [key]: { error: true, message: 'Ingresa un nombre y selecciona un archivo.' } };
+			uploadFeedback = {
+				...uploadFeedback,
+				[key]: { error: true, message: 'Ingresa un nombre y selecciona un archivo.' }
+			};
 			return;
 		}
 
@@ -79,7 +82,10 @@
 
 		savingSections = new SvelteSet(savingSections).add(key);
 		uploadProgress = { ...uploadProgress, [key]: 0 };
-		uploadFeedback = { ...uploadFeedback, [key]: { error: false, message: 'Preparando la subida…' } };
+		uploadFeedback = {
+			...uploadFeedback,
+			[key]: { error: false, message: 'Preparando la subida…' }
+		};
 
 		try {
 			let activeModuleId = moduleId;
@@ -100,9 +106,15 @@
 				if (!activeModuleId) throw new Error('No se recibió el identificador del módulo.');
 
 				try {
-					uploadFeedback = { ...uploadFeedback, [key]: { error: false, message: 'Subiendo archivo…' } };
+					uploadFeedback = {
+						...uploadFeedback,
+						[key]: { error: false, message: 'Subiendo archivo…' }
+					};
 					await uploadToSignedUrl(prepared.upload, file, key);
-					uploadFeedback = { ...uploadFeedback, [key]: { error: false, message: 'Confirmando archivo…' } };
+					uploadFeedback = {
+						...uploadFeedback,
+						[key]: { error: false, message: 'Confirmando archivo…' }
+					};
 					const confirmResponse = await fetch(
 						`${window.location.pathname}/module-upload/${encodeURIComponent(activeModuleId)}/confirm`,
 						{ method: 'POST' }
@@ -112,7 +124,10 @@
 					break;
 				} catch (uploadError) {
 					if (attempt === 1) throw uploadError;
-					uploadFeedback = { ...uploadFeedback, [key]: { error: false, message: 'Renovando la URL de subida…' } };
+					uploadFeedback = {
+						...uploadFeedback,
+						[key]: { error: false, message: 'Renovando la URL de subida…' }
+					};
 				}
 			}
 
@@ -122,7 +137,10 @@
 		} catch (error) {
 			uploadFeedback = {
 				...uploadFeedback,
-				[key]: { error: true, message: error instanceof Error ? error.message : 'No se pudo subir el archivo.' }
+				[key]: {
+					error: true,
+					message: error instanceof Error ? error.message : 'No se pudo subir el archivo.'
+				}
 			};
 		} finally {
 			const next = new SvelteSet(savingSections);
@@ -144,7 +162,8 @@
 		};
 		const maximumMegabytes = limits[file.type];
 		if (!maximumMegabytes) return 'El archivo debe ser PDF, Office, PNG, JPG, MP4 o WebM.';
-		if (file.size > maximumMegabytes * 1024 * 1024) return `El archivo supera el máximo de ${maximumMegabytes} MB.`;
+		if (file.size > maximumMegabytes * 1024 * 1024)
+			return `El archivo supera el máximo de ${maximumMegabytes} MB.`;
 	}
 
 	function addOption() {
@@ -166,11 +185,19 @@
 		return new Promise<void>((resolve, reject) => {
 			const xhr = new XMLHttpRequest();
 			xhr.open(upload.method, upload.url);
-			for (const [header, value] of Object.entries(upload.headers)) xhr.setRequestHeader(header, value);
+			for (const [header, value] of Object.entries(upload.headers))
+				xhr.setRequestHeader(header, value);
 			xhr.upload.onprogress = (event) => {
-				if (event.lengthComputable) uploadProgress = { ...uploadProgress, [key]: Math.round((event.loaded / event.total) * 100) };
+				if (event.lengthComputable)
+					uploadProgress = {
+						...uploadProgress,
+						[key]: Math.round((event.loaded / event.total) * 100)
+					};
 			};
-			xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('No se pudo subir el archivo. Inténtalo nuevamente.'));
+			xhr.onload = () =>
+				xhr.status >= 200 && xhr.status < 300
+					? resolve()
+					: reject(new Error('No se pudo subir el archivo. Inténtalo nuevamente.'));
 			xhr.onerror = () => reject(new Error('No se pudo conectar con el almacenamiento.'));
 			xhr.send(file);
 		});
@@ -179,7 +206,12 @@
 	async function readResponse(response: Response) {
 		try {
 			const data = await response.json();
-			return { ...data, message: Array.isArray(data.message) ? data.message.join(', ') : data.message ?? response.statusText };
+			return {
+				...data,
+				message: Array.isArray(data.message)
+					? data.message.join(', ')
+					: (data.message ?? response.statusText)
+			};
 		} catch {
 			return { message: response.statusText || 'No se pudo completar la solicitud.' };
 		}
@@ -202,7 +234,9 @@
 		<Card.Header>
 			<Card.Title>Estado del curso</Card.Title>
 			<Card.Description>
-				{isPublished ? 'Este curso ya está publicado.' : 'Completa los requisitos antes de asignarlo.'}
+				{isPublished
+					? 'Este curso ya está publicado.'
+					: 'Completa los requisitos antes de asignarlo.'}
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
@@ -213,18 +247,24 @@
 					<p class="text-sm font-semibold text-primary">El curso está listo para asignar.</p>
 				{:else}
 					<ul class="grid gap-2 text-sm text-muted-foreground">
-						{#each data.course.readiness.missing as missing}
+						{#each data.course.readiness.missing as missing (missing)}
 							<li>• {missing}</li>
 						{/each}
 					</ul>
 				{/if}
 				<form method="POST" action="?/publish" use:enhance={submitFor('publish')} class="mt-4">
-					<Button type="submit" disabled={!data.course.readiness.ready} loading={isSaving('publish')}>
+					<Button
+						type="submit"
+						disabled={!data.course.readiness.ready}
+						loading={isSaving('publish')}
+					>
 						Listo para asignar
 					</Button>
 				</form>
 			{/if}
-			{#if messageFor('publish')}<p class={feedbackClass('publish')} role="status">{messageFor('publish')}</p>{/if}
+			{#if messageFor('publish')}<p class={feedbackClass('publish')} role="status">
+					{messageFor('publish')}
+				</p>{/if}
 		</Card.Content>
 	</Card.Root>
 
@@ -305,7 +345,9 @@
 							required
 						/>
 					</div>
-					<Button type="submit" disabled={isPublished} loading={isSaving('evaluation')}>Guardar</Button>
+					<Button type="submit" disabled={isPublished} loading={isSaving('evaluation')}
+						>Guardar</Button
+					>
 				</form>
 				{#if messageFor('evaluation')}<p class={feedbackClass('evaluation')} role="status">
 						{messageFor('evaluation')}
@@ -326,39 +368,77 @@
 				<Card.Content class="grid gap-4 pt-6">
 					<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
 						<form
-						method="POST"
-						action="?/updateModule"
-						use:enhance={submitFor(saveKey)}
-						class="grid gap-4 sm:grid-cols-2 sm:items-end"
-					>
-						<input type="hidden" name="moduleId" value={module.id} />
-						<div class="grid gap-2">
-							<Label for={`module-name-${module.id}`}>Nombre del módulo</Label>
-							<Input id={`module-name-${module.id}`} name="name" value={module.name} maxlength={200} disabled={isPublished} required />
-						</div>
-						<p class="text-sm text-muted-foreground sm:pb-3">
-							{module.file ? `${module.file.name} · ${module.file.mimeType}` : 'Archivo pendiente'}
-						</p>
-						<Button type="submit" disabled={isPublished} loading={isSaving(saveKey)}>Guardar</Button>
-					</form>
-						<form method="POST" action="?/deleteModule" use:enhance={submitFor(deleteKey)}>
-						<input type="hidden" name="moduleId" value={module.id} />
-						<Button type="submit" variant="danger" disabled={isPublished} loading={isSaving(deleteKey)}
-							>Eliminar módulo</Button
+							method="POST"
+							action="?/updateModule"
+							use:enhance={submitFor(saveKey)}
+							class="grid gap-4 sm:grid-cols-2 sm:items-end"
 						>
+							<input type="hidden" name="moduleId" value={module.id} />
+							<div class="grid gap-2">
+								<Label for={`module-name-${module.id}`}>Nombre del módulo</Label>
+								<Input
+									id={`module-name-${module.id}`}
+									name="name"
+									value={module.name}
+									maxlength={200}
+									disabled={isPublished}
+									required
+								/>
+							</div>
+							<p class="text-sm text-muted-foreground sm:pb-3">
+								{module.file
+									? `${module.file.name} · ${module.file.mimeType}`
+									: 'Archivo pendiente'}
+							</p>
+							<Button type="submit" disabled={isPublished} loading={isSaving(saveKey)}
+								>Guardar</Button
+							>
+						</form>
+						<form method="POST" action="?/deleteModule" use:enhance={submitFor(deleteKey)}>
+							<input type="hidden" name="moduleId" value={module.id} />
+							<Button
+								type="submit"
+								variant="danger"
+								disabled={isPublished}
+								loading={isSaving(deleteKey)}>Eliminar módulo</Button
+							>
 						</form>
 					</div>
-					<form onsubmit={(event) => uploadModule(event, module.id)} class="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+					<form
+						onsubmit={(event) => uploadModule(event, module.id)}
+						class="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
+					>
 						<div class="grid gap-2">
 							<Label for={`module-file-${module.id}`}>Reemplazar archivo</Label>
-							<Input id={`module-file-${module.id}`} name="file" type="file" accept=".pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.mp4,.webm" disabled={isPublished} />
+							<Input
+								id={`module-file-${module.id}`}
+								name="file"
+								type="file"
+								accept=".pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.mp4,.webm"
+								disabled={isPublished}
+							/>
 						</div>
-						<Button type="submit" disabled={isPublished} loading={isSaving(`module-file-${module.id}`)}>Guardar archivo</Button>
+						<Button
+							type="submit"
+							disabled={isPublished}
+							loading={isSaving(`module-file-${module.id}`)}>Guardar archivo</Button
+						>
 					</form>
 					{#if isSaving(`module-file-${module.id}`)}
-						<progress class="h-2 w-full accent-primary" value={uploadProgress[`module-file-${module.id}`] ?? 0} max="100">{uploadProgress[`module-file-${module.id}`] ?? 0}%</progress>
+						<progress
+							class="h-2 w-full accent-primary"
+							value={uploadProgress[`module-file-${module.id}`] ?? 0}
+							max="100">{uploadProgress[`module-file-${module.id}`] ?? 0}%</progress
+						>
 					{/if}
-					{#if uploadFeedback[`module-file-${module.id}`]}<p class={uploadFeedback[`module-file-${module.id}`].error ? 'text-sm text-destructive' : 'text-sm text-primary'} role="status">{uploadFeedback[`module-file-${module.id}`].message}</p>{/if}
+					{#if uploadFeedback[`module-file-${module.id}`]}<p
+							class={uploadFeedback[`module-file-${module.id}`].error
+								? 'text-sm text-destructive'
+								: 'text-sm text-primary'}
+							role="status"
+						>
+							{uploadFeedback[`module-file-${module.id}`].message}
+						</p>{/if}
 					{#if messageFor(`module-${module.id}`)}<p
 							class={feedbackClass(`module-${module.id}`)}
 							role="status"
@@ -377,7 +457,13 @@
 				<form onsubmit={(event) => uploadModule(event)} class="grid gap-4 sm:grid-cols-2">
 					<div class="grid gap-2">
 						<Label for="new-module-name">Nombre</Label>
-						<Input id="new-module-name" name="name" maxlength={200} disabled={isPublished} required />
+						<Input
+							id="new-module-name"
+							name="name"
+							maxlength={200}
+							disabled={isPublished}
+							required
+						/>
 					</div>
 					<div class="grid gap-2">
 						<Label for="new-module-file">Archivo</Label>
@@ -390,14 +476,28 @@
 							required
 						/>
 					</div>
-					<Button type="submit" disabled={isPublished} loading={isSaving('module-add')} class="sm:col-span-2"
-						>Agregar módulo</Button
+					<Button
+						type="submit"
+						disabled={isPublished}
+						loading={isSaving('module-add')}
+						class="sm:col-span-2">Agregar módulo</Button
 					>
 				</form>
 				{#if isSaving('module-add')}
-					<progress class="mt-3 h-2 w-full accent-primary" value={uploadProgress['module-add'] ?? 0} max="100">{uploadProgress['module-add'] ?? 0}%</progress>
+					<progress
+						class="mt-3 h-2 w-full accent-primary"
+						value={uploadProgress['module-add'] ?? 0}
+						max="100">{uploadProgress['module-add'] ?? 0}%</progress
+					>
 				{/if}
-				{#if uploadFeedback['module-add']}<p class={uploadFeedback['module-add'].error ? 'mt-3 text-sm text-destructive' : 'mt-3 text-sm text-primary'} role="status">{uploadFeedback['module-add'].message}</p>{/if}
+				{#if uploadFeedback['module-add']}<p
+						class={uploadFeedback['module-add'].error
+							? 'mt-3 text-sm text-destructive'
+							: 'mt-3 text-sm text-primary'}
+						role="status"
+					>
+						{uploadFeedback['module-add'].message}
+					</p>{/if}
 			</Card.Content>
 		</Card.Root>
 	</section>
@@ -427,8 +527,11 @@
 						</div>
 						<form method="POST" action="?/deleteQuestion" use:enhance={submitFor(deleteKey)}>
 							<input type="hidden" name="questionId" value={question.id} />
-							<Button type="submit" variant="danger" disabled={isPublished} loading={isSaving(deleteKey)}
-								>Eliminar pregunta</Button
+							<Button
+								type="submit"
+								variant="danger"
+								disabled={isPublished}
+								loading={isSaving(deleteKey)}>Eliminar pregunta</Button
 							>
 						</form>
 					</div>
@@ -455,7 +558,13 @@
 				>
 					<div class="grid gap-2">
 						<Label for="question-prompt">Pregunta</Label>
-					<Input id="question-prompt" name="prompt" maxlength={1000} disabled={isPublished} required />
+						<Input
+							id="question-prompt"
+							name="prompt"
+							maxlength={1000}
+							disabled={isPublished}
+							required
+						/>
 					</div>
 					{#each Array.from({ length: optionCount }, (_, index) => index) as index (index)}
 						<div class="grid gap-2">
@@ -472,8 +581,18 @@
 						</div>
 					{/each}
 					<div class="flex flex-wrap gap-2">
-						<Button type="button" variant="secondary" disabled={isPublished || optionCount === 10} onclick={addOption}>Agregar alternativa</Button>
-						<Button type="button" variant="tertiary" disabled={isPublished || optionCount === 2} onclick={removeOption}>Quitar alternativa</Button>
+						<Button
+							type="button"
+							variant="secondary"
+							disabled={isPublished || optionCount === 10}
+							onclick={addOption}>Agregar alternativa</Button
+						>
+						<Button
+							type="button"
+							variant="tertiary"
+							disabled={isPublished || optionCount === 2}
+							onclick={removeOption}>Quitar alternativa</Button
+						>
 					</div>
 					<div class="grid gap-2">
 						<Label for="correct-option">Respuesta correcta</Label>
@@ -485,12 +604,14 @@
 							bind:value={correctOption}
 							class="min-h-11 rounded-lg border border-input bg-card px-4 py-2 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 						>
-							{#each Array.from({ length: optionCount }, (_, index) => index) as index}
+							{#each Array.from({ length: optionCount }, (_, index) => index) as index (index)}
 								<option value={index}>Opción {index + 1}</option>
 							{/each}
 						</select>
 					</div>
-					<Button type="submit" disabled={isPublished} loading={isSaving('question-add')}>Agregar pregunta</Button>
+					<Button type="submit" disabled={isPublished} loading={isSaving('question-add')}
+						>Agregar pregunta</Button
+					>
 				</form>
 				{#if messageFor('question-add')}<p class={feedbackClass('question-add')} role="status">
 						{messageFor('question-add')}

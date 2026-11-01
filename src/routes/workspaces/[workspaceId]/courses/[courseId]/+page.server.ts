@@ -27,8 +27,14 @@ export const actions: Actions = {
 		const description = String(form.get('description') ?? '').trim();
 		if (!name) return fail(400, { section: 'details', message: 'El nombre es obligatorio.' });
 		if (description.length > 2000)
-			return fail(400, { section: 'details', message: 'La descripción no puede superar 2000 caracteres.' });
-		const result = await saveCourse(fetch, params.courseId, { name, description: description || null });
+			return fail(400, {
+				section: 'details',
+				message: 'La descripción no puede superar 2000 caracteres.'
+			});
+		const result = await saveCourse(fetch, params.courseId, {
+			name,
+			description: description || null
+		});
 		if (!result.ok)
 			return fail(result.error.status, { section: 'details', message: result.error.message });
 		return { section: 'details', success: 'Información del curso guardada.' };
@@ -40,8 +46,7 @@ export const actions: Actions = {
 		const passingScore = Number(form.get('passingScore'));
 
 		if (
-			(maxAttempts !== null &&
-				(!Number.isInteger(maxAttempts) || maxAttempts < 1)) ||
+			(maxAttempts !== null && (!Number.isInteger(maxAttempts) || maxAttempts < 1)) ||
 			!Number.isFinite(passingScore) ||
 			passingScore < 0 ||
 			passingScore > 100
@@ -63,7 +68,10 @@ export const actions: Actions = {
 		if (!moduleId || !name)
 			return fail(400, { section: `module-${moduleId}`, message: 'El nombre es obligatorio.' });
 		if (name.length > 200)
-			return fail(400, { section: `module-${moduleId}`, message: 'El nombre no puede superar 200 caracteres.' });
+			return fail(400, {
+				section: `module-${moduleId}`,
+				message: 'El nombre no puede superar 200 caracteres.'
+			});
 		const result = await updateCourseModule(fetch, params.courseId, moduleId, { name });
 		if (!result.ok)
 			return fail(result.error.status, {
