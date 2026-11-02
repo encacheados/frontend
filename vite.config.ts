@@ -48,6 +48,7 @@ export default defineConfig({
 						'layerchart',
 						'tailwind-variants',
 						'@lucide/svelte/icons/house',
+						'@lucide/svelte/icons/arrow-left',
 						'@lucide/svelte/icons/book-open',
 						'@lucide/svelte/icons/panel-left',
 						'@lucide/svelte/icons/x',

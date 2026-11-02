@@ -68,6 +68,7 @@
 								placeholder="nombre@empresa.com"
 								autocomplete="email"
 								required
+								value={form?.email ?? ''}
 								aria-invalid={form?.invalidCredentials ? 'true' : undefined}
 							/>
 						</div>

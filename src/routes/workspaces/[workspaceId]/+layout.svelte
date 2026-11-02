@@ -19,5 +19,7 @@
 </script>
 
 <WorkspaceShell items={navigation} workspaceName={data.workspaceContext.workspace.name}>
-	{@render children()}
+	{#key data.workspaceContext.workspace.id}
+		{@render children()}
+	{/key}
 </WorkspaceShell>

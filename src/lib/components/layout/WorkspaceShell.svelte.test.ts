@@ -85,10 +85,11 @@ describe('Shared workspace layout', () => {
 		await expect.element(page.getByRole('dialog')).toBeVisible();
 		await expect.element(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
 
-		// Move focus away from the link to close its tooltip before testing the panel.
-		await userEvent.tab();
-		await userEvent.tab();
-		await userEvent.tab();
+		// Focus the dialog and wait for the link tooltip to close before sending Escape.
+		const dialog = page.getByRole('dialog');
+		dialog.element().focus();
+		await expect.element(dialog).toHaveFocus();
+		await expect.element(page.getByRole('tooltip')).not.toBeInTheDocument();
 		await userEvent.keyboard('{Escape}');
 
 		await expect

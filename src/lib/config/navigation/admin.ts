@@ -15,12 +15,14 @@ export function getAdminNavigation(workspaceId: string): NavigationItem[] {
 		},
 		{
 			id: 'people',
-			label: 'Personas',
+			label: 'Gestión de usuarios',
+			href: `workspaces/${encodeURIComponent(workspaceId)}/members`,
 			icon: UsersIcon
 		},
 		{
-			id: 'instructors',
-			label: 'Instructores',
+			id: 'courses',
+			label: 'Cursos',
+			href: `workspaces/${encodeURIComponent(workspaceId)}/courses`,
 			icon: GraduationCapIcon
 		},
 		{
