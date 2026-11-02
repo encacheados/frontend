@@ -25,7 +25,7 @@ export default defineConfig({
 			provider: 'v8',
 			include: ['src/**/*.{ts,svelte}'],
 			exclude: ['src/**/*.test.ts', 'src/**/*.d.ts'],
-			reporter: ['text', 'html', 'json-summary']
+			reporter: ['text', 'html', 'json-summary', 'lcov']
 		},
 		projects: [
 			{

@@ -1,12 +1,18 @@
 <script lang="ts">
 	import { BarChart } from 'layerchart';
-	import * as Chart from '#lib/components/ui/chart/index.js';
-	import type { TeamCompliance } from '#lib/types/admin-dashboard.js';
+	import * as Chart from '#lib/components/ui/chart/index.ts';
+	import type { TeamCompliance } from '#lib/types/admin-dashboard.ts';
 
 	let { teams }: { teams: TeamCompliance[] } = $props();
 
 	const visibleTeams = $derived(
-		[...teams].sort((a, b) => a.compliancePercentage - b.compliancePercentage).slice(0, 5)
+		teams
+			.filter(
+				(team): team is TeamCompliance & { compliancePercentage: number } =>
+					typeof team.compliancePercentage === 'number'
+			)
+			.sort((a, b) => a.compliancePercentage - b.compliancePercentage)
+			.slice(0, 5)
 	);
 
 	let chartWidth = $state(0);

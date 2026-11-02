@@ -1,7 +1,7 @@
 import HouseIcon from '@lucide/svelte/icons/house';
 import ChartIcon from '@lucide/svelte/icons/chart-no-axes-column';
 import GraduationCapIcon from '@lucide/svelte/icons/graduation-cap';
-import type { NavigationItem } from '#lib/components/layout/navigation.js';
+import type { NavigationItem } from '#lib/components/layout/navigation.ts';
 
 export function getCollaboratorNavigation(workspaceId: string): NavigationItem[] {
 	return [

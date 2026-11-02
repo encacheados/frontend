@@ -1,4 +1,4 @@
-import type { AssignedCourse, CollaboratorHomeContext } from '#lib/types/collaborator-home.js';
+import type { AssignedCourse, CollaboratorHomeContext } from '#lib/types/collaborator-home.ts';
 
 export const collaboratorHomeContextMock: CollaboratorHomeContext = {
 	user: { id: 'user-demo', name: 'Catalina Morales' },
