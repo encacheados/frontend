@@ -1,34 +1,203 @@
-:root {
-  --bg: #f5f7fa;
-  --text: #1c2733;
-  --muted: #5b6b7c;
-  --ok: #1f7a4d;
-  --error: #b42318;
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Honor an explicit theme, or follow the system when none is selected. */
+@custom-variant dark {
+	&:where(:root[data-trace-theme='dark'], :root[data-trace-theme='dark'] *) {
+		@slot;
+	}
+	@media (prefers-color-scheme: dark) {
+		&:where(:root:not([data-trace-theme='light']), :root:not([data-trace-theme='light']) *) {
+			@slot;
+		}
+	}
 }
 
-* { box-sizing: border-box; }
+/* Keep Trace tokens as the source of truth for shadcn and Tailwind utilities. */
+@theme inline {
+	--font-sans: var(--font-body);
+	--font-heading: var(--font-title);
+
+	--color-background: var(--background);
+	--color-foreground: var(--on-surface);
+	--color-card: var(--surface-container-lowest);
+	--color-card-foreground: var(--on-surface);
+	--color-popover: var(--surface-container-lowest);
+	--color-popover-foreground: var(--on-surface);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--on-primary);
+	--color-primary-hover: var(--primary-hover);
+	--color-secondary: var(--secondary-container);
+	--color-secondary-foreground: var(--on-secondary-container);
+	--color-muted: var(--surface-container-low);
+	--color-muted-foreground: var(--on-surface-variant);
+	--color-accent: var(--control-hover);
+	--color-accent-foreground: var(--on-surface);
+	--color-destructive: var(--error);
+	--color-destructive-foreground: var(--on-error);
+	--color-border: var(--outline-variant);
+	--color-input: var(--outline);
+	--color-ring: var(--primary);
+	--color-success: var(--success);
+	--color-success-container: var(--success-container);
+	--color-on-success-container: var(--on-success-container);
+	--color-warning: var(--warning);
+	--color-warning-container: var(--warning-container);
+	--color-on-warning-container: var(--on-warning-container);
+
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--on-sidebar);
+	--color-sidebar-primary: var(--primary);
+	--color-sidebar-primary-foreground: var(--on-primary);
+	--color-sidebar-accent: var(--sidebar-active);
+	--color-sidebar-accent-foreground: var(--on-sidebar);
+	--color-sidebar-border: var(--outline-variant);
+	--color-sidebar-ring: var(--primary);
+
+	--radius-sm: calc(var(--radius-control) - 0.25rem);
+	--radius-md: calc(var(--radius-control) - 0.125rem);
+	--radius-lg: var(--radius-control);
+	--radius-xl: var(--radius-card);
+	--radius-2xl: calc(var(--radius-card) + 0.25rem);
+	--radius-3xl: calc(var(--radius-card) + 0.5rem);
+	--radius-4xl: calc(var(--radius-card) + 0.75rem);
+	--radius-pill: 999px;
+}
+
+@font-face {
+	font-family: 'Bricolage Grotesque';
+	src: url('./lib/assets/fonts/bricolage-grotesque-regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Bricolage Grotesque';
+	src: url('./lib/assets/fonts/bricolage-grotesque-bold.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Lato';
+	src: url('./lib/assets/fonts/lato-regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Lato';
+	src: url('./lib/assets/fonts/lato-bold.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Lato';
+	src: url('./lib/assets/fonts/lato-italic.woff2') format('woff2');
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+
+:root {
+	--font-title: 'Bricolage Grotesque', sans-serif;
+	--font-body: 'Lato', sans-serif;
+
+	--primary: light-dark(#206580, #92cfec);
+	--on-primary: light-dark(#ffffff, #003546);
+	--primary-container: light-dark(#bee9ff, #004d64);
+	--on-primary-container: light-dark(#004d64, #bee9ff);
+
+	--secondary: light-dark(#4e616a, #b5cad4);
+	--on-secondary: light-dark(#ffffff, #21333b);
+	--secondary-container: light-dark(#d1e6f1, #374952);
+	--on-secondary-container: light-dark(#374952, #d1e6f1);
+
+	--error: light-dark(#be0a21, #ffb4a9);
+	--on-error: light-dark(#ffffff, #68000b);
+	--error-container: light-dark(#ffdad5, #930016);
+	--on-error-container: light-dark(#930016, #ffdad5);
+
+	--success: light-dark(#306949, #97d4ae);
+	--success-container: light-dark(#b3f0c9, #155132);
+	--on-success-container: light-dark(#155132, #b3f0c9);
+
+	--warning: light-dark(#7a5815, #ecbf79);
+	--warning-container: light-dark(#ffdeae, #5e4100);
+	--on-warning-container: light-dark(#5e4100, #ffdeae);
+
+	--surface: light-dark(#f4fafe, #0e1417);
+	--surface-container-lowest: light-dark(#ffffff, #0b1215);
+	--surface-container-low: light-dark(#eef5f8, #171c1f);
+	--surface-container: light-dark(#e8eff3, #1b2023);
+	--surface-container-high: light-dark(#e2e9ed, #252b2d);
+	--surface-container-highest: light-dark(#dde3e7, #303638);
+
+	--on-surface: light-dark(#171c1f, #dde3e7);
+	--on-surface-variant: light-dark(#3b4950, #b9c9d1);
+	--outline: light-dark(#6b7981, #84939b);
+	--outline-variant: light-dark(#b9c9d1, #3b4950);
+
+	--primary-hover: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+	--error-hover: color-mix(in srgb, var(--error) 88%, var(--on-surface));
+	--control-hover: var(--surface-container-high);
+
+	--sidebar: light-dark(#427185, #171c1f);
+	--on-sidebar: light-dark(#ffffff, #dde3e7);
+	--sidebar-active: light-dark(#2d5d71, #004d64);
+	--accent: light-dark(#7bb4c3, #6099a7);
+
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-12: 3rem;
+
+	--radius-control: 0.5rem;
+	--radius-card: 0.75rem;
+	--radius-pill: 999px;
+
+	--background: var(--surface);
+	--text: var(--on-surface);
+	--container-primary: var(--primary-container);
+	--container-secondary: var(--secondary-container);
+	--container-error: var(--error-container);
+
+	color-scheme: light dark;
+}
+
+:root[data-trace-theme='light'] {
+	color-scheme: light;
+}
+
+:root[data-trace-theme='dark'] {
+	color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
 
 body {
-  margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+	margin: 0;
+	background: var(--background);
+	color: var(--text);
+	font-family: var(--font-body);
 }
 
-main { width: min(32rem, 100% - 2rem); }
-
-h1 { font-size: 1.75rem; margin: 0 0 1rem; }
-
-.result { border-left: 4px solid; padding: 0.5rem 1rem; }
-.result.ok { border-color: var(--ok); }
-.result.error { border-color: var(--error); color: var(--error); }
-
-.message { font-size: 1.25rem; font-weight: 600; margin: 0 0 0.5rem; }
-
-dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 0; }
-dt { color: var(--muted); }
-dd { margin: 0; }
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--font-title);
+	font-weight: 700;
+}
