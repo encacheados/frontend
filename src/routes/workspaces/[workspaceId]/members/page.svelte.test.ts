@@ -9,6 +9,7 @@ import { registeredPeopleMock, workspaceMembersMock } from '#lib/mocks/workspace
 
 const realFetch = globalThis.fetch;
 beforeEach(() => {
+	const teamNames = new Set<string>();
 	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
 		const url = String(input);
 		if (url.includes('/members/lookup?')) {
@@ -28,6 +29,17 @@ beforeEach(() => {
 			const person = registeredPeopleMock.find((item) => item.rut === body.rut);
 			return Response.json({ ...person, role: body.role, active: true }, { status: 201 });
 		}
+		if (url.endsWith('/courses/manage')) {
+			const body = JSON.parse(String(init?.body));
+			if (teamNames.has(body.name))
+				return Response.json({ message: 'Duplicate name' }, { status: 409 });
+			teamNames.add(body.name);
+			return Response.json({
+				id: '66666666-aaaa-4666-8666-666666666666',
+				name: body.name,
+				members: body.membersIds
+			});
+		}
 		return realFetch(input, init);
 	});
 });
@@ -38,6 +50,7 @@ async function openForm() {
 	const props: ComponentProps<typeof MembersPage> = {
 		form: null,
 		data: {
+			teamList: { teams: [] },
 			workspaceContext: { ...structuredClone(workspaceContextMock), role: 'admin' },
 			members: structuredClone(workspaceMembersMock)
 		},
@@ -53,6 +66,34 @@ function tableRows() {
 }
 
 describe('Workspace member assignment', () => {
+	it('creates a team from active collaborators and rejects a duplicate team name', async () => {
+		await openForm();
+		await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
+		await page.getByRole('tab', { name: 'Equipos', exact: true }).click();
+		await page.getByRole('button', { name: 'Crear equipo', exact: true }).click();
+		const dialog = page.getByRole('dialog');
+		await expect
+			.element(dialog.getByRole('checkbox', { name: /Diego Soto/ }))
+			.not.toBeInTheDocument();
+		await dialog.getByRole('textbox', { name: 'Nombre del equipo' }).fill('Equipo de ventas');
+		await dialog.getByRole('button', { name: 'Crear equipo', exact: true }).click();
+		await expect
+			.element(page.getByRole('alert'))
+			.toHaveTextContent('Selecciona al menos un colaborador para este equipo.');
+		await dialog.getByRole('checkbox', { name: /Catalina Morales/ }).click();
+		await dialog.getByRole('button', { name: 'Crear equipo', exact: true }).click();
+		await expect.element(dialog).not.toBeInTheDocument();
+		await expect
+			.element(page.getByRole('heading', { name: 'Equipo de ventas', exact: true }))
+			.toBeVisible();
+		await page.getByRole('button', { name: 'Crear equipo', exact: true }).click();
+		await dialog.getByRole('textbox', { name: 'Nombre del equipo' }).fill('Equipo de ventas');
+		await dialog.getByRole('checkbox', { name: /Catalina Morales/ }).click();
+		await dialog.getByRole('button', { name: 'Crear equipo', exact: true }).click();
+		await expect
+			.element(page.getByRole('alert'))
+			.toHaveTextContent('Ya existe un equipo con ese nombre en el workspace.');
+	});
 	it('rejects invalid input and distinguishes an unregistered person from an existing member', async () => {
 		await openForm();
 		const rut = page.getByRole('textbox', { name: 'RUT de la persona' });
