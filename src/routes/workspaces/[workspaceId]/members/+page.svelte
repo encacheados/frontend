@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import type { WorkspaceMember } from '#lib/types/workspace-members.ts';
@@ -7,12 +8,17 @@
 	import WorkspaceTeamsPanel from '#lib/components/admin/WorkspaceTeamsPanel.svelte';
 
 	let { data, params }: PageProps = $props();
+	const managementEndpoint = $derived(
+		resolve('/workspaces/[workspaceId]/courses/manage', { workspaceId: params.workspaceId })
+	);
 
 	let addedMembers = $state<WorkspaceMember[]>([]);
 	let successMessage = $state('');
 
 	const members = $derived([
-		...data.members,
+		...data.members.map(
+			(existing) => addedMembers.find((added) => added.id === existing.id) ?? existing
+		),
 		...addedMembers.filter((added) => !data.members.some((existing) => existing.id === added.id))
 	]);
 
@@ -137,7 +143,11 @@
 		</Tabs.Content>
 
 		<Tabs.Content value="teams">
-			<WorkspaceTeamsPanel initialTeams={data.teamList.teams} {members} />
+			<WorkspaceTeamsPanel
+				endpoint={managementEndpoint}
+				initialTeams={data.teamList.teams}
+				{members}
+			/>
 		</Tabs.Content>
 	</Tabs.Root>
 </section>

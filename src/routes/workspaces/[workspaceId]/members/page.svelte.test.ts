@@ -9,6 +9,7 @@ import { registeredPeopleMock, workspaceMembersMock } from '#lib/mocks/workspace
 
 const realFetch = globalThis.fetch;
 beforeEach(() => {
+	const teamNames = new Set<string>();
 	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
 		const url = String(input);
 		if (url.includes('/members/lookup?')) {
@@ -27,6 +28,17 @@ beforeEach(() => {
 			const body = JSON.parse(String(init?.body));
 			const person = registeredPeopleMock.find((item) => item.rut === body.rut);
 			return Response.json({ ...person, role: body.role, active: true }, { status: 201 });
+		}
+		if (url.endsWith('/courses/manage')) {
+			const body = JSON.parse(String(init?.body));
+			if (teamNames.has(body.name))
+				return Response.json({ message: 'Duplicate name' }, { status: 409 });
+			teamNames.add(body.name);
+			return Response.json({
+				id: '66666666-aaaa-4666-8666-666666666666',
+				name: body.name,
+				members: body.membersIds
+			});
 		}
 		return realFetch(input, init);
 	});

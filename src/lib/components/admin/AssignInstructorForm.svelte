@@ -7,10 +7,12 @@
 	import type { WorkspaceMember } from '#lib/types/workspace-members.ts';
 
 	let {
+		endpoint,
 		courses,
 		members,
 		onassigned
 	}: {
+		endpoint: string;
 		courses: WorkspaceCourse[];
 		members: WorkspaceMember[];
 		onassigned: (assignment: AssignInstructorResponse) => void;
@@ -57,8 +59,7 @@
 			const result = await assignCourseInstructor(
 				selectedCourse.id,
 				{ instructorRut: selectedInstructor.rut },
-				courses,
-				members
+				endpoint
 			);
 
 			if (result.status !== 'assigned') {

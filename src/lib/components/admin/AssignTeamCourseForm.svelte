@@ -2,27 +2,24 @@
 	import Button from '#lib/components/ui/Button.svelte';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import {
-		assignCourseToTeam,
-		type MockCourseAssignment
-	} from '#lib/services/course-assignment.ts';
+	import { assignCourseToTeam } from '#lib/services/course-assignment.ts';
 	import type { AssignCourseToTeamResponse } from '#lib/types/course-assignment.ts';
 	import type { WorkspaceCourse } from '#lib/types/course-management.ts';
 	import type { WorkspaceMember } from '#lib/types/workspace-members.ts';
 	import type { WorkspaceTeam } from '#lib/types/team-management.ts';
 
 	let {
+		endpoint,
 		courses,
 		teams,
 		members,
-		previousAssignments,
 		onassigned
 	}: {
+		endpoint: string;
 		courses: WorkspaceCourse[];
 		teams: WorkspaceTeam[];
 		members: WorkspaceMember[];
-		previousAssignments: MockCourseAssignment[];
-		onassigned: (assignment: AssignCourseToTeamResponse, createdUserIds: string[]) => void;
+		onassigned: (assignment: AssignCourseToTeamResponse) => void;
 	} = $props();
 
 	let courseId = $state('');
@@ -91,10 +88,7 @@
 					teamId,
 					...(dueAt ? { dueAt } : {})
 				},
-				courses,
-				teams,
-				members,
-				previousAssignments
+				endpoint
 			);
 
 			if (result.status !== 'assigned') {
@@ -108,7 +102,7 @@
 			deadline = '';
 			reviewing = false;
 
-			onassigned(result.assignment, result.createdUserIds);
+			onassigned(result.assignment);
 		} catch {
 			feedback = 'No pudimos asignar el curso. Inténtalo nuevamente.';
 		} finally {

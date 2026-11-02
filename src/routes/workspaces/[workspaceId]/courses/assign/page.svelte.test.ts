@@ -1,5 +1,5 @@
 import '../../../../../app.css';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import AssignmentPage from './+page.svelte';
@@ -8,8 +8,32 @@ import { workspaceCoursesMock } from '#lib/mocks/course-management.ts';
 import { workspaceMembersMock } from '#lib/mocks/workspace-members.ts';
 import { workspaceTeamsMock } from '#lib/mocks/team-management.ts';
 
+const realFetch = globalThis.fetch;
+beforeEach(() => {
+	let assignments = 0;
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		if (!String(input).endsWith('/courses/manage')) return realFetch(input, init);
+		const body = JSON.parse(String(init?.body));
+		if (body.operation === 'assign-instructor')
+			return Response.json({
+				courseId: body.courseId,
+				instructor: { id: workspaceMembersMock[1].id, name: workspaceMembersMock[1].name }
+			});
+		const first = assignments++ === 0;
+		return Response.json({
+			courseId: body.courseId,
+			teamId: body.teamId,
+			dueAt: body.dueAt ?? null,
+			createdAssignmentsCount: first ? 1 : 0,
+			skippedAssignmentsCount: first ? 0 : 1
+		});
+	});
+});
+afterEach(() => vi.restoreAllMocks());
+
 async function renderPage() {
 	await render(AssignmentPage, {
+		form: null,
 		data: {
 			workspaceContext: { ...structuredClone(workspaceContextMock), role: 'admin' },
 			courseList: {

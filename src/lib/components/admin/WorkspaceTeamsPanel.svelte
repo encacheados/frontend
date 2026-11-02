@@ -5,9 +5,11 @@
 	import type { CreateTeamResponse, WorkspaceTeam } from '#lib/types/team-management.ts';
 
 	let {
+		endpoint,
 		initialTeams,
 		members
 	}: {
+		endpoint: string;
 		initialTeams: WorkspaceTeam[];
 		members: WorkspaceMember[];
 	} = $props();
@@ -39,7 +41,7 @@
 		<p class="text-sm text-muted-foreground">
 			Organiza a los colaboradores para asignarles cursos por equipo.
 		</p>
-		<CreateTeamDialog {teams} {members} oncreated={handleTeamCreated} />
+		<CreateTeamDialog {endpoint} {members} oncreated={handleTeamCreated} />
 	</div>
 
 	<div role="status" aria-live="polite" aria-atomic="true">

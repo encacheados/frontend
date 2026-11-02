@@ -7,23 +7,16 @@
 	import type { AssignInstructorResponse } from '#lib/types/course-assignment.ts';
 	import AssignTeamCourseForm from '#lib/components/admin/AssignTeamCourseForm.svelte';
 	import type { AssignCourseToTeamResponse } from '#lib/types/course-assignment.ts';
-	import type { MockCourseAssignment } from '#lib/services/course-assignment.ts';
 	import type { PageProps } from './$types';
 
 	let { data, params }: PageProps = $props();
+	const managementEndpoint = $derived(
+		resolve('/workspaces/[workspaceId]/courses/manage', { workspaceId: params.workspaceId })
+	);
 
-	let previousAssignments = $state<MockCourseAssignment[]>([]);
 	let teamSuccess = $state('');
 
-	function handleTeamAssigned(assignment: AssignCourseToTeamResponse, createdUserIds: string[]) {
-		previousAssignments = [
-			...previousAssignments,
-			...createdUserIds.map((userId) => ({
-				courseId: assignment.courseId,
-				userId
-			}))
-		];
-
+	function handleTeamAssigned(assignment: AssignCourseToTeamResponse) {
 		teamSuccess =
 			`Asignaciones creadas: ${assignment.createdAssignmentsCount}. ` +
 			`Personas que ya tenían el curso: ${assignment.skippedAssignmentsCount}.`;
@@ -131,6 +124,7 @@
 						</p>
 					{:else}
 						<AssignInstructorForm
+							endpoint={managementEndpoint}
 							{courses}
 							members={data.members}
 							onassigned={handleInstructorAssigned}
@@ -167,10 +161,10 @@
 						</p>
 					{:else}
 						<AssignTeamCourseForm
+							endpoint={managementEndpoint}
 							{courses}
 							teams={data.teamList.teams}
 							members={data.members}
-							{previousAssignments}
 							onassigned={handleTeamAssigned}
 						/>
 					{/if}

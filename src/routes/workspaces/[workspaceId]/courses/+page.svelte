@@ -10,6 +10,9 @@
 	} from '#lib/types/course-management.ts';
 
 	let { data, params }: PageProps = $props();
+	const managementEndpoint = $derived(
+		resolve('/workspaces/[workspaceId]/courses/manage', { workspaceId: params.workspaceId })
+	);
 
 	let createdCourses = $state<WorkspaceCourse[]>([]);
 	let successMessage = $state('');
@@ -58,7 +61,7 @@
 				Asignar curso
 			</a>
 
-			<CreateCourseDialog {courses} oncreated={handleCourseCreated} />
+			<CreateCourseDialog endpoint={managementEndpoint} oncreated={handleCourseCreated} />
 		</div>
 	</header>
 

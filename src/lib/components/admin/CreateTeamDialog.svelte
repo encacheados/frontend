@@ -5,14 +5,14 @@
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { createWorkspaceTeam } from '#lib/services/team-management.ts';
 	import type { WorkspaceMember } from '#lib/types/workspace-members.ts';
-	import type { CreateTeamResponse, WorkspaceTeam } from '#lib/types/team-management.ts';
+	import type { CreateTeamResponse } from '#lib/types/team-management.ts';
 
 	let {
-		teams,
+		endpoint,
 		members,
 		oncreated
 	}: {
-		teams: WorkspaceTeam[];
+		endpoint: string;
 		members: WorkspaceMember[];
 		oncreated: (team: CreateTeamResponse) => void;
 	} = $props();
@@ -50,7 +50,7 @@
 		submitting = true;
 
 		try {
-			const result = await createWorkspaceTeam({ name, membersIds: selectedIds }, teams, members);
+			const result = await createWorkspaceTeam({ name, membersIds: selectedIds }, endpoint);
 
 			if (result.status === 'duplicate_name') {
 				feedback = 'Ya existe un equipo con ese nombre en el workspace.';

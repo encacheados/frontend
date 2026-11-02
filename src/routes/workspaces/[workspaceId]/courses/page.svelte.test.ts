@@ -1,14 +1,30 @@
 import '../../../../app.css';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import CoursesPage from './+page.svelte';
 import { workspaceContextMock } from '#lib/mocks/workspace-context.ts';
 import { workspaceCoursesMock } from '#lib/mocks/course-management.ts';
 
+const realFetch = globalThis.fetch;
+beforeEach(() => {
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		if (!String(input).endsWith('/courses/manage')) return realFetch(input, init);
+		const body = JSON.parse(String(init?.body));
+		if (workspaceCoursesMock.some((course) => course.title === body.title))
+			return Response.json({ message: 'Duplicate title' }, { status: 409 });
+		return Response.json(
+			{ id: '55555555-aaaa-4555-8555-555555555555', title: body.title },
+			{ status: 201 }
+		);
+	});
+});
+afterEach(() => vi.restoreAllMocks());
+
 describe('Course management', () => {
 	it('hides retired courses, rejects duplicate titles and adds a new draft to the list', async () => {
 		await render(CoursesPage, {
+			form: null,
 			data: {
 				workspaceContext: { ...structuredClone(workspaceContextMock), role: 'admin' },
 				courseList: {

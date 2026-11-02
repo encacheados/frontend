@@ -4,13 +4,13 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { createWorkspaceCourse } from '#lib/services/course-management.ts';
-	import type { CreateCourseResponse, WorkspaceCourse } from '#lib/types/course-management.ts';
+	import type { CreateCourseResponse } from '#lib/types/course-management.ts';
 
 	let {
-		courses,
+		endpoint,
 		oncreated
 	}: {
-		courses: WorkspaceCourse[];
+		endpoint: string;
 		oncreated: (course: CreateCourseResponse) => void;
 	} = $props();
 
@@ -56,7 +56,7 @@
 					passingScore,
 					...(unlimitedAttempts ? {} : { maxAttempts })
 				},
-				courses
+				endpoint
 			);
 
 			if (result.status === 'duplicate_title') {
