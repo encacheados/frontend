@@ -10,7 +10,9 @@
 	let successMessage = $state('');
 
 	const members = $derived([
-		...data.members,
+		...data.members.map(
+			(existing) => addedMembers.find((added) => added.id === existing.id) ?? existing
+		),
 		...addedMembers.filter((added) => !data.members.some((existing) => existing.id === added.id))
 	]);
 

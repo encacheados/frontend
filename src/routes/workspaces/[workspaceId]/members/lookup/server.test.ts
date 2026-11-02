@@ -12,7 +12,7 @@ describe('Workspace member lookup', () => {
 		} as never);
 		expect(await response.json()).toEqual(person);
 		expect(fetch).toHaveBeenCalledExactlyOnceWith(
-			'https://api.test/api/workspaces/members/lookup?rut=12.345.678-5',
+			'https://api.test/api/workspaces/members/lookup?rut=12345678-5',
 			undefined
 		);
 	});
