@@ -125,7 +125,7 @@
 		></div>
 
 		<div class="relative z-10 max-w-140 text-text">
-			<h4 class="mt-3 text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-tight">
+			<h4 class="text-white mt-3 text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-tight">
 				Aprendizaje y colaboración, unificados
 			</h4>
 		</div>
