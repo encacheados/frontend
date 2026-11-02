@@ -79,8 +79,13 @@ jobs:
 
       - name: Smoke test
         run: |
-          # Un sitio estático responde 200 casi siempre; además se verifica que sirva esta app.
-          curl --fail --silent --show-error "$FRONTEND_URL" | grep -q '<title>Trace'
+          # Verifica que el servidor Node (SSR) responda correctamente (HTTP 200) y entregue la app.
+          HTTP_STATUS=$(curl --fail --silent --show-error -o /tmp/response.html -w "%{http_code}" "$FRONTEND_URL")
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            echo "El humo falló: Se obtuvo código HTTP $HTTP_STATUS"
+            exit 1
+          fi
+          grep -q '<title>Trace' /tmp/response.html
 
   release:
     name: Release
