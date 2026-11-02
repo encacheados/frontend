@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import type { Workspace } from '#lib/types/api.ts';
+import type { Workspace } from '#lib/types/workspace.ts';
 import { error } from '@sveltejs/kit';
 import { API_URL } from '$app/env/private';
 

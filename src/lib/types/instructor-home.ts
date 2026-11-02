@@ -1,5 +1,5 @@
 export type InstructorCourse = {
-	courseId: string;
+	id: string;
 	title: string;
 	status: 'draft' | 'published';
 };

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { isEqualMonth, type DateValue } from '@internationalized/date';
 	import { Calendar as CalendarPrimitive } from 'bits-ui';
-	import { cn, type WithoutChildrenOrChild } from '#lib/utils/index.js';
-	import * as Calendar from './index.js';
+	import { cn, type WithoutChildrenOrChild } from '#lib/utils/index.ts';
+	import * as Calendar from './index.ts';
 	import type { ButtonVariant } from '../button/button.svelte';
 	import type { Snippet } from 'svelte';
 
