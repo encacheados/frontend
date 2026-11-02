@@ -36,7 +36,7 @@
 		>
 			{#each data.workspaces as workspace (workspace.id)}
 				<a
-					href={resolve(`workspaces/${encodeURIComponent(workspace.id)}`)}
+					href={resolve('/workspaces/[workspaceId]', { workspaceId: workspace.id })}
 					class="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
 				>
 					<Card.Root

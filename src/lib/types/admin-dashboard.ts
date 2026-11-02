@@ -2,7 +2,7 @@ export type AdminDashboardSummary = {
 	activeCourses: number;
 	draftCourses: number;
 	enrolledPeople: number;
-	compliancePercentage: number;
+	compliancePercentage: number | null;
 };
 
 export type CourseDeadline = {
@@ -15,5 +15,5 @@ export type CourseDeadline = {
 export type TeamCompliance = {
 	teamId: string;
 	teamName: string;
-	compliancePercentage: number;
+	compliancePercentage: number | null;
 };

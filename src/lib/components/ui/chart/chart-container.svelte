@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { cn, type WithElementRef } from '#lib/utils/index.js';
+	import { cn, type WithElementRef } from '#lib/utils/index.ts';
 	import ChartStyle from './chart-style.svelte';
-	import { setChartContext, type ChartConfig } from './chart-utils.js';
+	import { setChartContext, type ChartConfig } from './chart-utils.ts';
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	const uid = $props.id();

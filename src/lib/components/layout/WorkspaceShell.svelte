@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
 	import AppSidebar from './AppSidebar.svelte';
-	import type { NavigationItem } from './navigation.js';
+	import type { NavigationItem } from './navigation.ts';
 
 	let {
 		items,
