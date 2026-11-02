@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
@@ -16,10 +17,12 @@
 	} from '#lib/services/workspace-members.ts';
 
 	let {
+		workspaceId,
 		workspaceName,
 		members,
 		onassigned
 	}: {
+		workspaceId: string;
 		workspaceName: string;
 		members: WorkspaceMember[];
 		onassigned: (member: WorkspaceMember) => void;
@@ -87,7 +90,11 @@
 		searching = true;
 
 		try {
-			const result = await lookupWorkspacePerson(rut, members);
+			const result = await lookupWorkspacePerson(
+				rut,
+				members,
+				resolve('/workspaces/[workspaceId]/members/lookup', { workspaceId })
+			);
 
 			if (result.status === 'not_found') {
 				feedback =
@@ -102,6 +109,10 @@
 				return;
 			}
 
+			if (result.status === 'error') {
+				feedback = result.message;
+				return;
+			}
 			person = result.person;
 		} catch {
 			feedback = 'No pudimos consultar a la persona. Inténtalo nuevamente.';
@@ -122,19 +133,12 @@
 		feedback = '';
 
 		try {
-			const result = await assignWorkspaceMember({ rut: person.rut, role }, members);
-
-			if (result.status === 'already_member') {
-				person = null;
-				feedback =
-					`Esta persona ya pertenece al workspace como ${roleLabels[result.member.role].toLowerCase()}. ` +
-					'No puedes agregarla nuevamente.';
-				return;
-			}
-
-			if (result.status === 'not_found') {
-				person = null;
-				feedback = 'La persona ya no está disponible para asignar. Vuelve a consultar su RUT.';
+			const result = await assignWorkspaceMember(
+				{ rut: person.rut, role },
+				resolve('/workspaces/[workspaceId]/members/assign', { workspaceId })
+			);
+			if (result.status === 'error') {
+				feedback = result.message;
 				return;
 			}
 

@@ -6,7 +6,7 @@
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import WorkspaceTeamsPanel from '#lib/components/admin/WorkspaceTeamsPanel.svelte';
 
-	let { data }: PageProps = $props();
+	let { data, params }: PageProps = $props();
 
 	let addedMembers = $state<WorkspaceMember[]>([]);
 	let successMessage = $state('');
@@ -68,6 +68,7 @@
 		<Tabs.Content value="people" class="space-y-4">
 			<div class="flex justify-end">
 				<AddWorkspaceMemberDialog
+					workspaceId={params.workspaceId}
 					workspaceName={data.workspaceContext.workspace.name}
 					{members}
 					onassigned={handleMemberAssigned}

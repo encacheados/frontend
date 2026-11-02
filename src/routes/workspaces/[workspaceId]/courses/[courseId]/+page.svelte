@@ -11,7 +11,7 @@
 	import { SvelteSet } from 'svelte/reactivity';
 
 	let { data, form }: PageProps = $props();
-	let savingSections: SvelteSet<string> = new SvelteSet();
+	const savingSections = new SvelteSet<string>();
 	let uploadProgress = $state<Record<string, number>>({});
 	let uploadFeedback = $state<Record<string, { message: string; error: boolean }>>({});
 	let optionCount = $state(2);
@@ -20,14 +20,12 @@
 
 	function submitFor(section: string): SubmitFunction {
 		return () => {
-			savingSections = new SvelteSet(savingSections).add(section);
+			savingSections.add(section);
 			return async ({ update }) => {
 				try {
 					await update();
 				} finally {
-					const next = new SvelteSet(savingSections);
-					next.delete(section);
-					savingSections = next;
+					savingSections.delete(section);
 				}
 			};
 		};
@@ -80,7 +78,7 @@
 			return;
 		}
 
-		savingSections = new SvelteSet(savingSections).add(key);
+		savingSections.add(key);
 		uploadProgress = { ...uploadProgress, [key]: 0 };
 		uploadFeedback = {
 			...uploadFeedback,
@@ -143,9 +141,7 @@
 				}
 			};
 		} finally {
-			const next = new SvelteSet(savingSections);
-			next.delete(key);
-			savingSections = next;
+			savingSections.delete(key);
 		}
 	}
 
