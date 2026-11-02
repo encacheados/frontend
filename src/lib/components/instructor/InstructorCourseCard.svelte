@@ -36,7 +36,7 @@
 						goto(
 							resolve('/workspaces/[workspaceId]/courses/[courseId]', {
 								workspaceId,
-								courseId: course.courseId
+								courseId: course.id
 							})
 						)}
 				>

@@ -1,13 +1,18 @@
 export type CourseDetails = {
 	id: string;
 	name: string;
-	description: string;
+	description: string | null;
+	status: 'draft' | 'published';
 	updatedAt: string;
+	readiness: {
+		ready: boolean;
+		missing: string[];
+	} | null;
 };
 
 export type CourseEvaluation = {
 	courseId: string;
-	maxAttempts: number;
+	maxAttempts: number | null;
 	passingScore: number;
 };
 
@@ -16,7 +21,7 @@ export type CourseModule = {
 	courseId: string;
 	name: string;
 	position: number;
-	file: { name: string; mimeType: string; size: number; url: string };
+	file: { name: string; mimeType: string; size: number; url: string } | null;
 };
 
 export type CourseQuestion = {

@@ -1,17 +1,20 @@
-import { API_URL } from '$app/env/private';
 import type {
 	CourseDetails,
 	CourseEvaluation,
 	CourseModule,
 	CourseQuestion
-} from '#lib/types/course-editor.js';
+} from '#lib/types/course-editor.ts';
 
-function coursePath(courseId: string) {
-	return `${API_URL}/api/courses/${encodeURIComponent(courseId)}`;
+function coursePath(apiUrl: string, courseId: string) {
+	return `${apiUrl}/api/courses/${encodeURIComponent(courseId)}`;
 }
 
-export async function getCourseEditorData(fetch: typeof globalThis.fetch, courseId: string) {
-	const path = coursePath(courseId);
+export async function getCourseEditorData(
+	fetch: typeof globalThis.fetch,
+	apiUrl: string,
+	courseId: string
+) {
+	const path = coursePath(apiUrl, courseId);
 	const responses = await Promise.all([
 		fetch(path),
 		fetch(`${path}/modules`),
@@ -25,54 +28,39 @@ export async function getCourseEditorData(fetch: typeof globalThis.fetch, course
 			error: { status: failed.status, message: await errorMessage(failed) }
 		};
 
-	const [course, modules, evaluationResponse, questions] = await Promise.all(
+	const [course, modules, evaluation, questions] = await Promise.all(
 		responses.map((response) => response.json())
 	);
-	const evaluation = evaluationResponse as {
-		courseId: string;
-		maxAttempts: number;
-		minApprovePercentage: number;
-	};
 	return {
 		ok: true as const,
 		data: {
 			course: course as CourseDetails,
-			modules: modules as CourseModule[],
-			evaluation: {
-				courseId: evaluation.courseId,
-				maxAttempts: evaluation.maxAttempts,
-				passingScore: evaluation.minApprovePercentage
-			},
-			questions: questions as CourseQuestion[]
+			modules: (modules as CourseModule[]).sort((a, b) => a.position - b.position),
+			evaluation: evaluation as CourseEvaluation,
+			questions: (questions as CourseQuestion[]).sort((a, b) => a.position - b.position)
 		}
 	};
 }
 
 export async function saveCourse(
 	fetch: typeof globalThis.fetch,
+	apiUrl: string,
 	courseId: string,
-	body: Record<string, string | number>
+	body: Record<string, string | number | null>
 ) {
-	return send(fetch, coursePath(courseId), 'PATCH', body);
-}
-
-export async function addCourseModule(
-	fetch: typeof globalThis.fetch,
-	courseId: string,
-	body: FormData
-) {
-	return send(fetch, `${coursePath(courseId)}/modules`, 'POST', body);
+	return send(fetch, coursePath(apiUrl, courseId), 'PATCH', body);
 }
 
 export async function updateCourseModule(
 	fetch: typeof globalThis.fetch,
+	apiUrl: string,
 	courseId: string,
 	moduleId: string,
 	body: Record<string, string>
 ) {
 	return send(
 		fetch,
-		`${coursePath(courseId)}/modules/${encodeURIComponent(moduleId)}`,
+		`${coursePath(apiUrl, courseId)}/modules/${encodeURIComponent(moduleId)}`,
 		'PATCH',
 		body
 	);
@@ -80,30 +68,45 @@ export async function updateCourseModule(
 
 export async function deleteCourseModule(
 	fetch: typeof globalThis.fetch,
+	apiUrl: string,
 	courseId: string,
 	moduleId: string
 ) {
-	return send(fetch, `${coursePath(courseId)}/modules/${encodeURIComponent(moduleId)}`, 'DELETE');
+	return send(
+		fetch,
+		`${coursePath(apiUrl, courseId)}/modules/${encodeURIComponent(moduleId)}`,
+		'DELETE'
+	);
 }
 
 export async function addCourseQuestion(
 	fetch: typeof globalThis.fetch,
+	apiUrl: string,
 	courseId: string,
 	body: { prompt: string; options: Array<{ content: string; isCorrect: boolean }> }
 ) {
-	return send(fetch, `${coursePath(courseId)}/questions`, 'POST', body);
+	return send(fetch, `${coursePath(apiUrl, courseId)}/questions`, 'POST', body);
 }
 
 export async function deleteCourseQuestion(
 	fetch: typeof globalThis.fetch,
+	apiUrl: string,
 	courseId: string,
 	questionId: string
 ) {
 	return send(
 		fetch,
-		`${coursePath(courseId)}/questions/${encodeURIComponent(questionId)}`,
+		`${coursePath(apiUrl, courseId)}/questions/${encodeURIComponent(questionId)}`,
 		'DELETE'
 	);
+}
+
+export async function publishCourse(
+	fetch: typeof globalThis.fetch,
+	apiUrl: string,
+	courseId: string
+) {
+	return send(fetch, `${coursePath(apiUrl, courseId)}/publish`, 'POST');
 }
 
 async function send(

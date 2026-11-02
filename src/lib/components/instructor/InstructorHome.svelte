@@ -29,7 +29,7 @@
 		</p>
 	{:else}
 		<div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-			{#each courses as course (course.courseId)}
+			{#each courses as course (course.id)}
 				<InstructorCourseCard {course} {workspaceId} />
 			{/each}
 		</div>

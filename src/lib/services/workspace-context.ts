@@ -8,7 +8,7 @@ export async function getWorkspaceContext(
 	apiUrl: string
 ): Promise<{ context: WorkspaceContext; role: WorkspaceRole }> {
 	const [contextResponse, workspacesResponse] = await Promise.all([
-		fetch(`${apiUrl}/api/workspace/context`),
+		fetch(`${apiUrl}/api/workspaces/context`),
 		fetch(`${apiUrl}/api/me/workspaces`)
 	]);
 
