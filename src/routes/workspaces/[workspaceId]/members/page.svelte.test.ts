@@ -1,15 +1,42 @@
 import '../../../../app.css';
 import type { ComponentProps } from 'svelte';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import MembersPage from './+page.svelte';
 import { workspaceContextMock } from '#lib/mocks/workspace-context.ts';
-import { workspaceMembersMock } from '#lib/mocks/workspace-members.ts';
+import { registeredPeopleMock, workspaceMembersMock } from '#lib/mocks/workspace-members.ts';
+
+const realFetch = globalThis.fetch;
+beforeEach(() => {
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const url = String(input);
+		if (url.includes('/members/lookup?')) {
+			const rut = new URL(url, location.origin).searchParams
+				.get('rut')!
+				.replace(/[.\s-]/g, '')
+				.toUpperCase();
+			const person = registeredPeopleMock.find(
+				(item) => item.rut.replace('-', '').toUpperCase() === rut
+			);
+			return person
+				? Response.json(person)
+				: Response.json({ message: 'No existe un usuario con ese rut' }, { status: 404 });
+		}
+		if (url.endsWith('/members/assign')) {
+			const body = JSON.parse(String(init?.body));
+			const person = registeredPeopleMock.find((item) => item.rut === body.rut);
+			return Response.json({ ...person, role: body.role, active: true }, { status: 201 });
+		}
+		return realFetch(input, init);
+	});
+});
+afterEach(() => vi.restoreAllMocks());
 
 async function openForm() {
 	await page.viewport(1280, 900);
 	const props: ComponentProps<typeof MembersPage> = {
+		form: null,
 		data: {
 			workspaceContext: { ...structuredClone(workspaceContextMock), role: 'admin' },
 			members: structuredClone(workspaceMembersMock)

@@ -1,4 +1,4 @@
-import type { WorkspaceRole } from './workspace-context.ts';
+import type { WorkspaceRole } from './workspace.ts';
 
 export type AssignableWorkspaceRole = Extract<WorkspaceRole, 'collaborator' | 'instructor'>;
 

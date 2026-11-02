@@ -4,7 +4,7 @@
 	import type { WorkspaceMember } from '#lib/types/workspace-members.ts';
 	import AddWorkspaceMemberDialog from '#lib/components/admin/AddWorkspaceMemberDialog.svelte';
 
-	let { data }: PageProps = $props();
+	let { data, params }: PageProps = $props();
 
 	let addedMembers = $state<WorkspaceMember[]>([]);
 	let successMessage = $state('');
@@ -43,6 +43,7 @@
 		</div>
 
 		<AddWorkspaceMemberDialog
+			workspaceId={params.workspaceId}
 			workspaceName={data.workspaceContext.workspace.name}
 			{members}
 			onassigned={handleMemberAssigned}

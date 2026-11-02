@@ -1,7 +1,8 @@
-import { registeredPeopleMock, workspaceMembersMock } from '#lib/mocks/workspace-members.ts';
+import { postWorkspaceRequest, getWorkspaceRequest } from './workspace-request.ts';
 import type {
 	AssignWorkspaceMemberInput,
 	MemberLookupResult,
+	RegisteredPerson,
 	WorkspaceMember
 } from '#lib/types/workspace-members.ts';
 
@@ -33,57 +34,35 @@ export function isValidRut(rut: string): boolean {
 	return verifier === expected;
 }
 
-export async function getWorkspaceMembers(): Promise<WorkspaceMember[]> {
-	return structuredClone(workspaceMembersMock);
-}
-
 export async function lookupWorkspacePerson(
 	rut: string,
-	members: WorkspaceMember[]
-): Promise<MemberLookupResult> {
-	const normalizedRut = normalizeRut(rut);
-
-	const existingMember = members.find((member) => normalizeRut(member.rut) === normalizedRut);
-
-	if (existingMember) {
-		return {
-			status: 'already_member',
-			member: { ...existingMember }
-		};
-	}
-
-	const person = registeredPeopleMock.find((person) => normalizeRut(person.rut) === normalizedRut);
-
-	if (!person) {
-		return { status: 'not_found' };
-	}
-
-	return {
-		status: 'found',
-		person: { ...person }
-	};
+	members: WorkspaceMember[],
+	endpoint: string
+): Promise<MemberLookupResult | { status: 'error'; message: string }> {
+	const normalized = normalizeRut(rut);
+	const existing = members.find(
+		(member) => member.active && normalizeRut(member.rut) === normalized
+	);
+	if (existing) return { status: 'already_member', member: existing };
+	const result = await getWorkspaceRequest<RegisteredPerson>(
+		`${endpoint}?rut=${encodeURIComponent(rut)}`
+	);
+	if (!result.ok)
+		return result.status === 404
+			? { status: 'not_found' }
+			: { status: 'error', message: result.message };
+	return { status: 'found', person: result.data };
 }
 
-type AssignMemberResult =
-	| { status: 'assigned'; member: WorkspaceMember }
-	| Exclude<MemberLookupResult, { status: 'found' }>;
-
-export async function assignWorkspaceMember(
-	input: AssignWorkspaceMemberInput,
-	members: WorkspaceMember[]
-): Promise<AssignMemberResult> {
-	const result = await lookupWorkspacePerson(input.rut, members);
-
-	if (result.status !== 'found') {
-		return result;
-	}
-
-	return {
-		status: 'assigned',
-		member: {
-			...result.person,
-			role: input.role,
-			active: true
-		}
-	};
+export async function assignWorkspaceMember(input: AssignWorkspaceMemberInput, endpoint: string) {
+	const result = await postWorkspaceRequest<WorkspaceMember>(endpoint, input);
+	if (!result.ok)
+		return {
+			status: 'error' as const,
+			message:
+				result.status === 404
+					? 'No hay una persona registrada con este RUT. Pídele que se registre en Trace antes de agregarla.'
+					: result.message
+		};
+	return { status: 'assigned' as const, member: result.data };
 }
