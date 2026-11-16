@@ -5,7 +5,7 @@
 	import UsersIcon from '@lucide/svelte/icons/users';
 	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
 	import { Calendar, Day } from '#lib/components/ui/calendar/index.ts';
-	import { CalendarDate } from '@internationalized/date';
+	import { today } from '@internationalized/date';
 	import type { DateValue } from '@internationalized/date';
 	import TeamComplianceChart from '#lib/components/admin/TeamComplianceChart.svelte';
 	import type {
@@ -26,7 +26,7 @@
 		teamCompliance: TeamCompliance[];
 	} = $props();
 
-	let selectedDate = $state<DateValue | undefined>(new CalendarDate(2026, 10, 20));
+	let selectedDate = $state<DateValue | undefined>(today('America/Santiago'));
 	const selectedDeadlines = $derived(
 		deadlines.filter((deadline) => deadline.dueDate === selectedDate?.toString())
 	);
