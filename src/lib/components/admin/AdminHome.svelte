@@ -116,13 +116,13 @@
 		</Card.Content>
 	</Card.Root>
 </div>
-<div class="mt-6 grid gap-4 sm:grid-cols-1 xl:grid-cols-[2fr_1fr]">
+<div class="mt-6 grid items-start gap-4 sm:grid-cols-1 xl:grid-cols-[2fr_1fr]">
 	<Card.Root class="mt-6">
 		<Card.Header>
 			<Card.Title>Cumplimiento de plazos por equipo</Card.Title>
 			<Card.Description>Hasta cinco equipos con menor cumplimiento de plazos.</Card.Description>
 		</Card.Header>
-		<Card.Content class="flex min-h-72 flex-1">
+		<Card.Content class="flex h-72 min-w-0 xl:h-96">
 			<TeamComplianceChart teams={teamCompliance} />
 		</Card.Content>
 	</Card.Root>
