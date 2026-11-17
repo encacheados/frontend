@@ -161,6 +161,16 @@
 				</Card.Content>
 			</Card.Root>
 
+			<div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
+				<span class="text-muted-foreground">¿Ya tienes cuenta?</span>
+				<a
+					href={resolve('/login')}
+					class="font-semibold text-primary no-underline underline-offset-4 hover:underline focus-visible:underline"
+				>
+					Inicia sesión
+				</a>
+			</div>
+
 			<p class="mt-8 text-center text-xs text-muted-foreground leading-relaxed">
 				Al continuar, aceptas nuestros
 				<a href="#TODO" class="text-muted-foreground underline-offset-4 hover:underline"
@@ -189,7 +199,7 @@
 		></div>
 
 		<div class="relative z-10 max-w-140 text-text">
-			<h4 class="mt-3 text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-tight">
+			<h4 class="mt-3 text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-tight text-white">
 				Aprendizaje y colaboración, unificados
 			</h4>
 		</div>

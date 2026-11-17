@@ -97,6 +97,16 @@
 				</Card.Content>
 			</Card.Root>
 
+			<div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
+				<span class="text-muted-foreground">¿No tienes cuenta?</span>
+				<a
+					href={resolve('/register')}
+					class="font-semibold text-primary no-underline underline-offset-4 hover:underline focus-visible:underline"
+				>
+					Crea una cuenta
+				</a>
+			</div>
+
 			<p class="mt-8 text-center text-xs text-muted-foreground leading-relaxed">
 				Al continuar, aceptas nuestros
 				<a href="#TODO" class="text-muted-foreground underline-offset-4 hover:underline"
