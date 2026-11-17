@@ -3,7 +3,7 @@
 	import type { NavigationItem } from './navigation.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { Sun, Moon, LogOut } from '@lucide/svelte';
+	import { Sun, Moon, LogOut, ArrowLeft } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
 	let { items }: { items: NavigationItem[] } = $props();
@@ -100,6 +100,19 @@
 	</Sidebar.Content>
 	<Sidebar.Footer>
 		<Sidebar.Menu>
+			<Sidebar.MenuItem>
+				<Sidebar.MenuButton
+					tooltipContent="Cambiar espacio de trabajo"
+					onclick={closeMobileNavigation}
+				>
+					{#snippet child({ props })}
+						<a {...props} href={resolve('/workspaces')} aria-label="Cambiar espacio de trabajo">
+							<ArrowLeft aria-hidden="true" />
+							<span class="group-data-[collapsible=icon]:hidden">Cambiar espacio de trabajo</span>
+						</a>
+					{/snippet}
+				</Sidebar.MenuButton>
+			</Sidebar.MenuItem>
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton
 					tooltipContent={theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
