@@ -5,7 +5,7 @@
 	import UsersIcon from '@lucide/svelte/icons/users';
 	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
 	import { Calendar, Day } from '#lib/components/ui/calendar/index.ts';
-	import { today } from '@internationalized/date';
+	import { today, parseDate } from '@internationalized/date';
 	import type { DateValue } from '@internationalized/date';
 	import TeamComplianceChart from '#lib/components/admin/TeamComplianceChart.svelte';
 	import type {
@@ -18,15 +18,22 @@
 		userName,
 		summary,
 		deadlines,
-		teamCompliance
+		teamCompliance,
+		calendarMonth,
+		onCalendarMonthChange
 	}: {
 		userName: string;
 		summary: AdminDashboardSummary;
 		deadlines: CourseDeadline[];
 		teamCompliance: TeamCompliance[];
+		calendarMonth?: string;
+		onCalendarMonthChange?: (month: string) => void;
 	} = $props();
 
 	let selectedDate = $state<DateValue | undefined>(today('America/Santiago'));
+	const visibleMonthStart = $derived(
+		calendarMonth ? parseDate(`${calendarMonth}-01`) : today('America/Santiago').set({ day: 1 })
+	);
 	const selectedDeadlines = $derived(
 		deadlines.filter((deadline) => deadline.dueDate === selectedDate?.toString())
 	);
@@ -135,6 +142,11 @@
 			<Calendar
 				type="single"
 				bind:value={selectedDate}
+				placeholder={visibleMonthStart}
+				onPlaceholderChange={(date) => {
+					const month = date.toString().slice(0, 7);
+					if (month !== calendarMonth) onCalendarMonthChange?.(month);
+				}}
 				locale="es-CL"
 				weekStartsOn={1}
 				class="mx-auto w-fit"
