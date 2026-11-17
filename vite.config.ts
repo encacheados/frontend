@@ -42,6 +42,7 @@ export default defineConfig({
 				// Preoptimize dependencies before launching Chromium to avoid mid-test reloads.
 				optimizeDeps: {
 					include: [
+						'@lucide/svelte',
 						'@internationalized/date',
 						'bits-ui',
 						'cn',
