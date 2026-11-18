@@ -3,6 +3,10 @@
 	import AdminHome from '#lib/components/admin/AdminHome.svelte';
 	import CollaboratorHome from '#lib/components/collaborator/CollaboratorHome.svelte';
 	import InstructorHome from '#lib/components/instructor/InstructorHome.svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
 
 	let { data }: PageProps = $props();
 </script>
@@ -12,6 +16,18 @@
 		userName={data.workspaceContext.user.name}
 		summary={data.home.summary}
 		deadlines={data.home.deadlines}
+		calendarMonth={data.home.calendarMonth}
+		onCalendarMonthChange={(month) => {
+			const searchParams = new SvelteURLSearchParams(page.url.searchParams.toString());
+			searchParams.set('month', month);
+
+			void goto(
+				resolve(`/workspaces/[workspaceId]?${searchParams}${page.url.hash}`, {
+					workspaceId: data.workspaceContext.workspace.id
+				}),
+				{ reset: false, replace: true }
+			);
+		}}
 		teamCompliance={data.home.teamCompliance}
 	/>
 {:else if data.home.role === 'collaborator'}
