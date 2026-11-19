@@ -3,6 +3,7 @@
 	import Button from '#lib/components/ui/Button.svelte';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
+	import XIcon from '@lucide/svelte/icons/x';
 	import { createWorkspaceTeam } from '#lib/services/team-management.ts';
 	import type { WorkspaceMember } from '#lib/types/workspace-members.ts';
 	import type { CreateTeamResponse } from '#lib/types/team-management.ts';
@@ -81,7 +82,7 @@
 
 	<Dialog.Content
 		showCloseButton={false}
-		class="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
+		class="max-h-[90dvh] gap-0 overflow-y-auto p-0 sm:max-w-2xl"
 		onEscapeKeydown={(event) => {
 			if (submitting) event.preventDefault();
 		}}
@@ -89,72 +90,88 @@
 			if (submitting) event.preventDefault();
 		}}
 	>
-		<Dialog.Header>
-			<Dialog.Title>Crear equipo</Dialog.Title>
-			<Dialog.Description>
-				Agrupa colaboradores de este workspace para asignarles cursos.
-			</Dialog.Description>
-		</Dialog.Header>
+		<div class="relative border-b border-border/60 px-6 py-6 sm:px-8">
+			<Dialog.Header class="pr-10 text-left">
+				<Dialog.Title class="text-xl font-bold">Crear equipo</Dialog.Title>
+				<Dialog.Description class="mt-2">
+					Agrupa colaboradores de este workspace para asignarles cursos.
+				</Dialog.Description>
+			</Dialog.Header>
 
-		<form onsubmit={submit} class="space-y-6">
-			<div class="space-y-2">
-				<Label for="team-name">Nombre del equipo</Label>
-				<Input
-					id="team-name"
-					name="name"
-					bind:value={name}
-					placeholder="Por ejemplo, Equipo de ventas"
-					disabled={submitting}
-					required
-				/>
+			<button
+				type="button"
+				class="absolute top-5 right-5 inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+				aria-label="Cerrar formulario"
+				disabled={submitting}
+				onclick={() => (open = false)}
+			>
+				<XIcon class="size-5" aria-hidden="true" />
+			</button>
+		</div>
+
+		<form onsubmit={submit}>
+			<div class="space-y-6 px-6 py-7 sm:px-8">
+				<div class="space-y-2">
+					<Label for="team-name">Nombre del equipo</Label>
+					<Input
+						id="team-name"
+						name="name"
+						bind:value={name}
+						placeholder="Por ejemplo, Equipo de ventas"
+						disabled={submitting}
+						required
+					/>
+				</div>
+
+				<fieldset class="space-y-3" disabled={submitting}>
+					<legend class="mb-2 text-sm font-medium">Colaboradores</legend>
+
+					{#if collaborators.length === 0}
+						<div class="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+							No hay colaboradores activos disponibles. Agrega primero una persona al workspace con
+							el rol de colaborador.
+						</div>
+					{:else}
+						<p class="text-sm text-muted-foreground">
+							Selecciona las personas que formarán parte del equipo.
+						</p>
+
+						<div class="max-h-60 space-y-2 overflow-y-auto rounded-xl border border-border/70 p-3">
+							{#each collaborators as collaborator (collaborator.id)}
+								<label class="flex cursor-pointer items-center gap-3 rounded-lg p-2 hover:bg-muted">
+									<input
+										type="checkbox"
+										name="membersIds"
+										value={collaborator.id}
+										bind:group={selectedIds}
+										class="size-4 shrink-0 accent-primary"
+									/>
+
+									<span class="min-w-0">
+										<span class="block font-medium">{collaborator.name}</span>
+										<span class="block text-sm text-muted-foreground">
+											{collaborator.rut}
+										</span>
+									</span>
+								</label>
+							{/each}
+						</div>
+
+						<p class="text-sm text-muted-foreground" aria-live="polite">
+							{selectedIds.length}
+							{selectedIds.length === 1 ? 'persona seleccionada' : 'personas seleccionadas'}
+						</p>
+					{/if}
+				</fieldset>
+
+				{#if feedback}
+					<p role="alert" class="text-sm text-destructive">{feedback}</p>
+				{/if}
 			</div>
 
-			<fieldset class="space-y-3" disabled={submitting}>
-				<legend class="mb-2 text-sm font-medium">Colaboradores</legend>
-
-				{#if collaborators.length === 0}
-					<div class="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-						No hay colaboradores activos disponibles. Agrega primero una persona al workspace con el
-						rol de colaborador.
-					</div>
-				{:else}
-					<p class="text-sm text-muted-foreground">
-						Selecciona las personas que formarán parte del equipo.
-					</p>
-
-					<div class="max-h-60 space-y-2 overflow-y-auto rounded-xl border p-3">
-						{#each collaborators as collaborator (collaborator.id)}
-							<label class="flex cursor-pointer items-center gap-3 rounded-lg p-2 hover:bg-muted">
-								<input
-									type="checkbox"
-									name="membersIds"
-									value={collaborator.id}
-									bind:group={selectedIds}
-									class="size-4 shrink-0 accent-primary"
-								/>
-
-								<span class="min-w-0">
-									<span class="block font-medium">{collaborator.name}</span>
-									<span class="block text-sm text-muted-foreground">
-										{collaborator.rut}
-									</span>
-								</span>
-							</label>
-						{/each}
-					</div>
-
-					<p class="text-sm text-muted-foreground" aria-live="polite">
-						{selectedIds.length}
-						{selectedIds.length === 1 ? 'persona seleccionada' : 'personas seleccionadas'}
-					</p>
-				{/if}
-			</fieldset>
-
-			{#if feedback}
-				<p role="alert" class="text-sm text-destructive">{feedback}</p>
-			{/if}
-
-			<Dialog.Footer>
+			<div
+				class="flex flex-col-reverse gap-3 border-t border-border/60 bg-muted/20 px-6 py-5 sm:flex-row sm:justify-end sm:px-8"
+			>
 				<Button
 					type="button"
 					variant="secondary"
@@ -167,7 +184,7 @@
 				<Button type="submit" disabled={submitting || collaborators.length === 0}>
 					{submitting ? 'Creando equipo…' : 'Crear equipo'}
 				</Button>
-			</Dialog.Footer>
+			</div>
 		</form>
 	</Dialog.Content>
 </Dialog.Root>

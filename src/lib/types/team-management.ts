@@ -24,3 +24,8 @@ export type CreateTeamResponse = {
 	name: string;
 	members: string[];
 };
+
+export type AddTeamMembersInput = {
+	teamId: string;
+	membersIds: string[];
+};

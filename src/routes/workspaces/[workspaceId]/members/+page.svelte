@@ -12,6 +12,12 @@
 		resolve('/workspaces/[workspaceId]/courses/manage', { workspaceId: params.workspaceId })
 	);
 
+	const addMembersEndpoint = $derived(
+		resolve('/workspaces/[workspaceId]/members/teams/assign-members', {
+			workspaceId: params.workspaceId
+		})
+	);
+
 	let addedMembers = $state<WorkspaceMember[]>([]);
 	let successMessage = $state('');
 
@@ -88,7 +94,7 @@
 					</p>
 				{/if}
 			</div>
-			<Card.Root>
+			<Card.Root class="border-border/60">
 				<Card.Header>
 					<Card.Title>Miembros activos</Card.Title>
 					<Card.Description>
@@ -145,6 +151,7 @@
 		<Tabs.Content value="teams">
 			<WorkspaceTeamsPanel
 				endpoint={managementEndpoint}
+				{addMembersEndpoint}
 				initialTeams={data.teamList.teams}
 				{members}
 			/>
