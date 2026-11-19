@@ -1,10 +1,10 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { requestWorkspaceApi, workspaceApiFailure } from '#lib/server/workspace-api.ts';
 export const POST: RequestHandler = async ({ request, fetch }) => {
 	try {
 		const body: unknown = await request.json();
 		if (!body || typeof body !== 'object' || !('operation' in body))
-			return json({ message: 'Solicitud inválida.' }, { status: 400 });
+			return Response.json({ message: 'Solicitud inválida.' }, { status: 400 });
 		const input = body as Record<string, unknown>;
 		let path: string;
 		let payload: Record<string, unknown>;
@@ -23,7 +23,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 				break;
 			case 'assign-instructor':
 				if (typeof input.courseId !== 'string')
-					return json({ message: 'Selecciona un curso.' }, { status: 400 });
+					return Response.json({ message: 'Selecciona un curso.' }, { status: 400 });
 				path = `courses/${encodeURIComponent(input.courseId)}/instructor`;
 				payload = { instructorRut: input.instructorRut };
 				break;
@@ -36,9 +36,9 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 				};
 				break;
 			default:
-				return json({ message: 'Operación no permitida.' }, { status: 400 });
+				return Response.json({ message: 'Operación no permitida.' }, { status: 400 });
 		}
-		return json(
+		return Response.json(
 			await requestWorkspaceApi(fetch, path, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
@@ -48,7 +48,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		);
 	} catch (cause) {
 		if (cause instanceof SyntaxError)
-			return json({ message: 'La solicitud no contiene un JSON válido.' }, { status: 400 });
+			return Response.json({ message: 'La solicitud no contiene un JSON válido.' }, { status: 400 });
 		return workspaceApiFailure(cause);
 	}
 };
