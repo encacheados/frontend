@@ -1,24 +1,46 @@
 <script lang="ts">
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import CreateTeamDialog from './CreateTeamDialog.svelte';
+	import TeamActionsMenu from './TeamActionsMenu.svelte';
 	import type { WorkspaceMember } from '#lib/types/workspace-members.ts';
 	import type { CreateTeamResponse, WorkspaceTeam } from '#lib/types/team-management.ts';
 
 	let {
 		endpoint,
+		addMembersEndpoint,
 		initialTeams,
 		members
 	}: {
 		endpoint: string;
+		addMembersEndpoint: string;
 		initialTeams: WorkspaceTeam[];
 		members: WorkspaceMember[];
 	} = $props();
 
 	let createdTeams = $state<WorkspaceTeam[]>([]);
+	let addedMemberIds = $state<Record<string, string[]>>({});
 	let successMessage = $state('');
 
 	const teams = $derived(
-		[...initialTeams, ...createdTeams].sort((a, b) => a.name.localeCompare(b.name, 'es'))
+		Array.from(
+			new Map([...createdTeams, ...initialTeams].map((team) => [team.id, team] as const)).values()
+		)
+			.map((team) => {
+				const ids = addedMemberIds[team.id] ?? [];
+				const newMembers = members
+					.filter(
+						(member) =>
+							ids.includes(member.id) && !team.members.some((existing) => existing.id === member.id)
+					)
+					.map((member) => ({
+						id: member.id,
+						name: member.name,
+						status: 'active' as const
+					}));
+
+				return { ...team, members: [...team.members, ...newMembers] };
+			})
+			.toSorted((a, b) => a.name.localeCompare(b.name, 'es'))
 	);
 
 	function handleTeamCreated(team: CreateTeamResponse) {
@@ -31,8 +53,18 @@
 			}));
 
 		createdTeams = [...createdTeams, { id: team.id, name: team.name, members: selectedMembers }];
-
 		successMessage = `El equipo "${team.name}" fue creado correctamente.`;
+	}
+
+	function handleMembersAdded(teamId: string, memberIds: string[]) {
+		addedMemberIds = {
+			...addedMemberIds,
+			[teamId]: [...new Set([...(addedMemberIds[teamId] ?? []), ...memberIds])]
+		};
+
+		successMessage = `${memberIds.length} ${
+			memberIds.length === 1 ? 'integrante agregado' : 'integrantes agregados'
+		} correctamente.`;
 	}
 </script>
 
@@ -52,7 +84,7 @@
 		{/if}
 	</div>
 
-	<Card.Root>
+	<Card.Root class="border-border/60">
 		<Card.Header>
 			<Card.Title>Equipos del workspace</Card.Title>
 			<Card.Description>
@@ -70,28 +102,60 @@
 					</p>
 				</div>
 			{:else}
-				<ul class="divide-y divide-border">
-					{#each teams as team (team.id)}
-						<li class="py-4 first:pt-0 last:pb-0">
-							<h2 class="font-medium">{team.name}</h2>
-							<p class="mt-1 text-sm text-muted-foreground">
-								{team.members.filter((member) => member.status === 'active').length}
-								integrantes activos
-							</p>
+				<div class="overflow-x-auto">
+					<table class="w-full min-w-[36rem] text-left text-sm">
+						<caption class="sr-only">
+							Equipos del workspace, sus integrantes y acciones disponibles
+						</caption>
+						<thead class="border-b border-border bg-muted/80">
+							<tr>
+								<th scope="col" class="px-4 py-3 font-semibold">Equipo</th>
+								<th scope="col" class="px-4 py-3 font-semibold">Integrantes</th>
+								<th scope="col" class="px-4 py-3 text-right font-semibold">Acciones</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-border">
+							{#each teams as team (team.id)}
+								{@const activeCount = team.members.filter(
+									(member) => member.status === 'active'
+								).length}
+								<tr>
+									<th scope="row" class="px-4 py-4 align-top font-medium">
+										{team.name}
+									</th>
+									<td class="px-4 py-4">
+										<p class="text-muted-foreground">
+											{activeCount}
+											{activeCount === 1 ? 'integrante activo' : 'integrantes activos'}
+										</p>
 
-							{#if team.members.length > 0}
-								<ul class="mt-3 flex flex-wrap gap-2" aria-label={`Integrantes de ${team.name}`}>
-									{#each team.members as member (member.id)}
-										<li class="rounded-full bg-muted px-3 py-1 text-xs">
-											{member.name}
-											{member.status === 'inactive' ? ' (Inactivo)' : ''}
-										</li>
-									{/each}
-								</ul>
-							{/if}
-						</li>
-					{/each}
-				</ul>
+										{#if team.members.length > 0}
+											<ul
+												class="mt-2 flex flex-wrap gap-2"
+												aria-label={`Integrantes de ${team.name}`}
+											>
+												{#each team.members as member (member.id)}
+													<li class="rounded-full bg-muted px-3 py-1 text-xs">
+														{member.name}
+														{member.status === 'inactive' ? ' (Inactivo)' : ''}
+													</li>
+												{/each}
+											</ul>
+										{/if}
+									</td>
+									<td class="px-4 py-3 text-right align-top">
+										<TeamActionsMenu
+											{team}
+											{members}
+											endpoint={addMembersEndpoint}
+											onadded={handleMembersAdded}
+										/>
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
 			{/if}
 		</Card.Content>
 	</Card.Root>
