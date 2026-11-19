@@ -84,7 +84,7 @@ describe('Workspace member assignment', () => {
 		await dialog.getByRole('button', { name: 'Crear equipo', exact: true }).click();
 		await expect.element(dialog).not.toBeInTheDocument();
 		await expect
-			.element(page.getByRole('heading', { name: 'Equipo de ventas', exact: true }))
+			.element(page.getByRole('rowheader', { name: 'Equipo de ventas', exact: true }))
 			.toBeVisible();
 		await page.getByRole('button', { name: 'Crear equipo', exact: true }).click();
 		await dialog.getByRole('textbox', { name: 'Nombre del equipo' }).fill('Equipo de ventas');

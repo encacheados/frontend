@@ -52,6 +52,7 @@ export default defineConfig({
 						'@lucide/svelte/icons/arrow-left',
 						'@lucide/svelte/icons/book-open',
 						'@lucide/svelte/icons/panel-left',
+						'@lucide/svelte/icons/ellipsis',
 						'@lucide/svelte/icons/x',
 						'@lucide/svelte/icons/chevron-down',
 						'@lucide/svelte/icons/chevron-left',

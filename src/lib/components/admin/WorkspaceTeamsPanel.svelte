@@ -116,14 +116,17 @@
 						</thead>
 						<tbody class="divide-y divide-border">
 							{#each teams as team (team.id)}
+								{@const activeCount = team.members.filter(
+									(member) => member.status === 'active'
+								).length}
 								<tr>
 									<th scope="row" class="px-4 py-4 align-top font-medium">
 										{team.name}
 									</th>
 									<td class="px-4 py-4">
 										<p class="text-muted-foreground">
-											{team.members.filter((member) => member.status === 'active').length}
-											integrantes activos
+											{activeCount}
+											{activeCount === 1 ? 'integrante activo' : 'integrantes activos'}
 										</p>
 
 										{#if team.members.length > 0}
