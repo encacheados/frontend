@@ -18,10 +18,13 @@
 		"test:component": "vitest run --project component",
 		"test:coverage": "vitest run --coverage",
 		"test:e2e": "playwright test",
+		"test:integration": "npm run test:integration:generate && playwright test",
+		"test:integration:generate": "bddgen",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build"
 	},
 	"devDependencies": {
+		"@cucumber/cucumber": "^13.3.0",
 		"@eslint/js": "^10.0.1",
 		"@internationalized/date": "^3.12.4",
 		"@lucide/svelte": "^1.66.0",
@@ -46,6 +49,7 @@
 		"globals": "^17.6.0",
 		"layerchart": "^2.0.0",
 		"playwright": "^1.64.0",
+		"playwright-bdd": "^9.2.1",
 		"prettier": "^3.8.3",
 		"prettier-plugin-svelte": "^4.1.0",
 		"storybook": "^10.6.2",

@@ -355,3 +355,37 @@ jobs:
           else
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -F body=@comment.md > /dev/null
           fi
+  
+  lighthouse:
+    name: Lighthouse
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Configurar npm
+        run: npm install --global npm@11.12.1
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Compilar
+        run: npm run build
+        env:
+          API_URL: http://localhost:8080
+      - name: Lighthouse CI
+        run: npx --no-install lhci autorun
+        env:
+          API_URL: http://localhost:8080
+      - name: Subir reportes de Lighthouse
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 7

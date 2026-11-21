@@ -24,7 +24,7 @@ export default defineConfig({
 		coverage: {
 			provider: 'v8',
 			include: ['src/**/*.{ts,svelte}'],
-			exclude: ['src/**/*.test.ts', 'src/**/*.d.ts'],
+			exclude: ['src/**/*.test.ts', 'src/**/(stories|mocks)', 'src/**/*.d.ts'],
 			reporter: ['text', 'html', 'json-summary', 'lcov']
 		},
 		projects: [
