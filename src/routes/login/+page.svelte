@@ -5,7 +5,7 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import Button from '#lib/components/ui/Button.svelte';
-	import loginBg from '#lib/assets/login-img.jpg';
+	import loginBg from '#lib/assets/login-img.jpg?enhanced';
 	import { resolve } from '$app/paths';
 
 	let { form }: PageProps = $props();
@@ -124,9 +124,10 @@
 		class="relative hidden min-h-screen flex-col justify-end overflow-hidden p-[clamp(2rem,5vw,4.5rem)] lg:flex"
 		aria-label="Conoce Trace"
 	>
-		<img
+		<enhanced:img
 			src={loginBg}
 			alt="Imagen inicio de sesión"
+			fetchpriority="high"
 			class="absolute inset-0 h-full w-full object-cover"
 		/>
 
