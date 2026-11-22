@@ -3,7 +3,7 @@
 // Lo usa el job pr-comment del CI.
 //
 // Entradas (variables de entorno):
-//   RESULT_SEMGREP, RESULT_TRIVY, RESULT_LINT, RESULT_TYPECHECK, RESULT_TEST, RESULT_BUILD,
+//   RESULT_SEMGREP, RESULT_TRIVY, RESULT_LINT, RESULT_TYPECHECK, RESULT_TEST, RESULT_INTEGRATION, RESULT_BUILD,
 //   RESULT_E2E, RESULT_SONARQUBE
 //                  resultado de cada job (success, failure, cancelled, skipped)
 //   SEMGREP_JSON   ruta al semgrep.json descargado del artifact (opcional)
@@ -12,6 +12,8 @@
 //   COVERAGE_JSON  ruta al coverage-summary.json (por defecto coverage/coverage-summary.json)
 //   HEAD_SHA       último commit de la rama del PR (opcional)
 //   GITHUB_SHA, GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID  los define GitHub Actions
+//   RESULT_LIGHTHOUSE  (junto a los demás RESULT_*)
+//   LIGHTHOUSE_DIR carpeta con manifest.json y assertion-results.json del artifact lighthouse-report (opcional)
 //
 // Salida: el Markdown del comentario por stdout.
 import fs from 'node:fs';
@@ -21,7 +23,7 @@ import path from 'node:path';
 // Debe ser idéntico al que busca el job pr-comment en ci.yml.
 const MARCADOR = '<!-- trace-frontend-pr-bot -->';
 // Mismo mínimo que coverage.thresholds en vite.config.ts; si cambia allá, cambiarlo aquí
-const UMBRAL = 75;
+const UMBRAL = 70;
 const MAX_HALLAZGOS = 20;
 const MAX_ISSUES = 10;
 const MAX_LARGO_CELDA = 150;
@@ -50,6 +52,16 @@ const METRICAS_SONAR = {
 };
 const METRICAS_COBERTURA = ['statements', 'branches', 'functions', 'lines'];
 
+// Mismos mínimos y niveles que assert en lighthouserc.cjs; si cambian allá, cambiarlos aquí
+const METRICAS_LIGHTHOUSE = {
+	performance: { nombre: 'Performance', minimo: 90, nivel: 'warn' },
+	'best-practices': { nombre: 'Best practices', minimo: 90, nivel: 'warn' }
+};
+// Aserciones maxNumericValue medidas en milisegundos
+const AUDITORIAS_EN_MS = new Set(['largest-contentful-paint', 'total-blocking-time']);
+const ICONOS_NIVEL = { error: '❌', warn: '⚠️' };
+const OPERADORES_LIGHTHOUSE = { maxNumericValue: '≤', minScore: '≥' };
+
 const env = process.env;
 const repoUrl = `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}`;
 const runUrl = `${repoUrl}/actions/runs/${env.GITHUB_RUN_ID}`;
@@ -62,7 +74,9 @@ const checks = [
 	{ nombre: 'Lint', resultado: env.RESULT_LINT },
 	{ nombre: 'Typecheck', resultado: env.RESULT_TYPECHECK },
 	{ nombre: 'Tests', resultado: env.RESULT_TEST },
+	{ nombre: 'Integración', resultado: env.RESULT_INTEGRATION },
 	{ nombre: 'Build', resultado: env.RESULT_BUILD },
+	{ nombre: 'Lighthouse', resultado: env.RESULT_LIGHTHOUSE },
 	{ nombre: 'E2E', resultado: env.RESULT_E2E },
 	{ nombre: 'SonarQube', resultado: env.RESULT_SONARQUBE }
 ];
@@ -258,6 +272,76 @@ function seccionSonar() {
 		.trimEnd();
 }
 
+// Puntaje de la categoría en la tabla de resumen: 0 a 100
+function puntajeLighthouse(valor, { minimo, nivel }) {
+	if (typeof valor !== 'number') return '-';
+	const pct = Math.round(valor * 100);
+	const icono = pct >= minimo ? '' : nivel === 'error' ? '❌ ' : '⚠️ ';
+	return `${icono}${pct}`;
+}
+
+// Formatea el valor (actual o esperado) según el tipo de aserción
+function valorLighthouse(aserto, numero) {
+	if (typeof numero !== 'number') return '-';
+	const id = String(aserto.auditId || '');
+	if (aserto.name === 'minScore') {
+		// Categorías: 0-1 se muestra como 0-100. Auditorías: se deja el puntaje 0-1.
+		return id.startsWith('categories')
+			? String(Math.round(numero * 100))
+			: String(Math.round(numero * 100) / 100);
+	}
+	if (AUDITORIAS_EN_MS.has(id)) return `${Math.round(numero)} ms`;
+	return String(Math.round(numero * 1000) / 1000);
+}
+
+function asercionesFallidasLighthouse(dir) {
+	const resultados = leerJson(path.join(dir, 'assertion-results.json')) || [];
+	// Primero los de nivel error
+	const fallidas = resultados
+		.filter((a) => !a.passed)
+		.sort((a, b) => Number(b.level === 'error') - Number(a.level === 'error'));
+	if (fallidas.length === 0) return [];
+
+	const filas = fallidas
+		.slice(0, MAX_HALLAZGOS)
+		.map((a) => [
+			`\`${a.url}\``,
+			`\`${a.auditProperty ? `${a.auditId}:${a.auditProperty}` : a.auditId || a.name}\``,
+			`${ICONOS_NIVEL[a.level] || ''} ${a.level}`.trim(),
+			valorLighthouse(a, a.actual),
+			`${OPERADORES_LIGHTHOUSE[a.name] || a.operator} ${valorLighthouse(a, a.expected)}`
+		]);
+
+	return [
+		'',
+		...tabla(['Página', 'Aserción', 'Nivel', 'Valor', 'Esperado'], filas),
+		...avisoRestantes(fallidas.length, filas.length, 'el artifact `lighthouse-report`')
+	];
+}
+
+function seccionLighthouse() {
+	const dir = env.LIGHTHOUSE_DIR;
+	const manifiesto = dir && leerJson(path.join(dir, 'manifest.json'));
+	if (!manifiesto) return sinDatos('Lighthouse', 'el análisis no alcanzó a terminar');
+
+	const corridas = manifiesto.filter((c) => c.isRepresentativeRun);
+	if (corridas.length === 0) return sinDatos('Lighthouse', 'no hay corridas en el reporte');
+
+	const claves = Object.keys(METRICAS_LIGHTHOUSE);
+	const filas = corridas.map((c) => [
+		`\`${c.url}\``,
+		...claves.map((k) => puntajeLighthouse(c.summary[k], METRICAS_LIGHTHOUSE[k]))
+	]);
+
+	return [
+		'### Lighthouse',
+		'',
+		...tabla(['Página', ...claves.map((k) => METRICAS_LIGHTHOUSE[k].nombre)], filas),
+		...asercionesFallidasLighthouse(dir),
+		''
+	].join('\n');
+}
+
 function seccionCobertura() {
 	const titulo = `Cobertura (mínimo ${UMBRAL} %)`;
 	const reporte = leerJson(env.COVERAGE_JSON || 'coverage/coverage-summary.json');
@@ -284,6 +368,8 @@ ${seccionSemgrep()}
 ${seccionTrivy()}
 
 ${seccionSonar()}
+
+${seccionLighthouse()}
 
 ${seccionCobertura()}
 

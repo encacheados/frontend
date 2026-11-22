@@ -43,5 +43,11 @@ export default defineConfig(
 			// Quien usa este componente debe resolver los enlaces internos.
 			'svelte/no-navigation-without-resolve': 'off'
 		}
+	},
+	{
+		files: ['integration/steps/*'],
+		rules: {
+			'@typescript-eslint/no-unused-vars': 'off'
+		}
 	}
 );
