@@ -6,7 +6,7 @@
 # Tests: usan datos de prueba que generan falsos positivos
 *.test.ts
 e2e/
-tests/
+integration/
 
 # Reglas propias de Semgrep
 .semgrep/

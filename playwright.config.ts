@@ -2,8 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 import { defineBddConfig } from 'playwright-bdd';
 
 const testDir = defineBddConfig({
-	paths: ['tests/features/*.feature'],
-	require: ['tests/steps/*.ts']
+	paths: ['integration/features/*.feature'],
+	require: ['integration/steps/*.ts']
 });
 
 export default defineConfig({
@@ -19,7 +19,7 @@ export default defineConfig({
 	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 	webServer: [
 		{
-			command: 'node tests/mocks/api-server.mjs',
+			command: 'node integration/mocks/api-server.mjs',
 			url: 'http://127.0.0.1:4174/health',
 			reuseExistingServer: !process.env.CI
 		},

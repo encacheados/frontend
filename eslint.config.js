@@ -45,7 +45,7 @@ export default defineConfig(
 		}
 	},
 	{
-		files: ['tests/steps/*'],
+		files: ['integration/steps/*'],
 		rules: {
 			'@typescript-eslint/no-unused-vars': 'off'
 		}

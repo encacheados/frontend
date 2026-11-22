@@ -3,7 +3,7 @@
 // Lo usa el job pr-comment del CI.
 //
 // Entradas (variables de entorno):
-//   RESULT_SEMGREP, RESULT_TRIVY, RESULT_LINT, RESULT_TYPECHECK, RESULT_TEST, RESULT_BUILD,
+//   RESULT_SEMGREP, RESULT_TRIVY, RESULT_LINT, RESULT_TYPECHECK, RESULT_TEST, RESULT_INTEGRATION, RESULT_BUILD,
 //   RESULT_E2E, RESULT_SONARQUBE
 //                  resultado de cada job (success, failure, cancelled, skipped)
 //   SEMGREP_JSON   ruta al semgrep.json descargado del artifact (opcional)
@@ -74,6 +74,7 @@ const checks = [
 	{ nombre: 'Lint', resultado: env.RESULT_LINT },
 	{ nombre: 'Typecheck', resultado: env.RESULT_TYPECHECK },
 	{ nombre: 'Tests', resultado: env.RESULT_TEST },
+	{ nombre: 'Integración', resultado: env.RESULT_INTEGRATION },
 	{ nombre: 'Build', resultado: env.RESULT_BUILD },
 	{ nombre: 'Lighthouse', resultado: env.RESULT_LIGHTHOUSE },
 	{ nombre: 'E2E', resultado: env.RESULT_E2E },

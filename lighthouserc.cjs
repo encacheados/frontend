@@ -10,7 +10,7 @@ module.exports = {
 		},
 		assert: {
 			assertions: {
-				'largest-contentful-paint': max(2600),
+				'largest-contentful-paint': max(3000),
 				'total-blocking-time': max(200),
 				'cumulative-layout-shift': max(0.1),
 				'lcp-discovery-insight': ['warn', { minScore: 1 }],

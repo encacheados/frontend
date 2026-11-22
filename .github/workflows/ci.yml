@@ -162,6 +162,36 @@ jobs:
           name: coverage-report
           path: coverage/
           retention-days: 7
+  
+  integration:
+    name: Integration
+    needs: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Configurar npm
+        run: npm install --global npm@11.12.1
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Correr tests de integración
+        run: npm run test:integration
+      - name: Subir reporte de Playwright
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: integration-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
 
   build:
     name: Build
@@ -286,7 +316,7 @@ jobs:
   # Bot de PR: publica (o actualiza) un comentario con el resultado de los checks
   pr-comment:
     name: Comentario en el PR
-    needs: [semgrep, trivy, lint, typecheck, test, build, e2e, sonarqube, lighthouse]
+    needs: [semgrep, trivy, lint, typecheck, test, integration, build, e2e, sonarqube, lighthouse]
     # Corre aunque algún job falle; desde cd.yml (push a main) se omite
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
@@ -337,6 +367,7 @@ jobs:
           RESULT_LINT: ${{ needs.lint.result }}
           RESULT_TYPECHECK: ${{ needs.typecheck.result }}
           RESULT_TEST: ${{ needs.test.result }}
+          RESULT_INTEGRATION: ${{ needs.integration.result }}
           RESULT_BUILD: ${{ needs.build.result }}
           RESULT_E2E: ${{ needs.e2e.result }}
           RESULT_SONARQUBE: ${{ needs.sonarqube.result }}
