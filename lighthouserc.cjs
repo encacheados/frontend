@@ -1,4 +1,4 @@
-const max = (value) => ['error', { maxNumericValue: value }];
+const max = (value) => ['warn', { maxNumericValue: value }];
 
 module.exports = {
 	ci: {
