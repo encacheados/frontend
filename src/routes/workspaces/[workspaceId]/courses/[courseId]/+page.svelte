@@ -41,7 +41,9 @@
 			if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement)
 				return element.value !== element.defaultValue;
 			if (element instanceof HTMLSelectElement)
-				return Array.from(element.options).some((option) => option.selected !== option.defaultSelected);
+				return Array.from(element.options).some(
+					(option) => option.selected !== option.defaultSelected
+				);
 			return false;
 		});
 		formDirty = { ...formDirty, [key]: changed && form.checkValidity() };
@@ -271,296 +273,353 @@
 
 	<nav aria-label="Progreso de edición" class="flex flex-wrap gap-2">
 		{#each steps as label, index (label)}
-			<button type="button" onclick={() => { step = index; preview = false; }} aria-current={step === index ? 'step' : undefined} class={`cursor-pointer rounded-full px-3 py-1.5 text-sm ${step === index ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>{index + 1}. {label}</button>
+			<button
+				type="button"
+				onclick={() => {
+					step = index;
+					preview = false;
+				}}
+				aria-current={step === index ? 'step' : undefined}
+				class={`cursor-pointer rounded-full px-3 py-1.5 text-sm ${step === index ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+				>{index + 1}. {label}</button
+			>
 		{/each}
 	</nav>
-	<div class="flex items-center justify-between gap-3"><Button type="button" variant="secondary" onclick={() => (preview = !preview)} aria-pressed={preview}>{#if preview}<PencilIcon size={16} aria-hidden="true" /> Editar{:else}<EyeIcon size={16} aria-hidden="true" /> Vista previa{/if}</Button></div>
+	<div class="flex items-center justify-between gap-3">
+		<Button
+			type="button"
+			variant="secondary"
+			onclick={() => (preview = !preview)}
+			aria-pressed={preview}
+			>{#if preview}<PencilIcon size={16} aria-hidden="true" /> Editar{:else}<EyeIcon
+					size={16}
+					aria-hidden="true"
+				/> Vista previa{/if}</Button
+		>
+	</div>
 
-	{#if step === 0}{#if preview}<Card.Root><Card.Header><Card.Title>Estado del curso</Card.Title></Card.Header><Card.Content><p>{isPublished ? 'Publicado' : data.course.readiness?.ready ? 'Listo para asignar' : 'En preparación'}</p></Card.Content></Card.Root>{:else}
-	<Card.Root>
-		<Card.Header>
-			<Card.Title>Estado del curso</Card.Title>
-			<Card.Description>
-				{isPublished
-					? 'Este curso ya está publicado.'
-					: 'Completa los requisitos antes de asignarlo.'}
-			</Card.Description>
-		</Card.Header>
-		<Card.Content>
-			{#if isPublished}
-				<p class="text-sm font-semibold text-primary">Publicado</p>
-			{:else if data.course.readiness}
-				{#if data.course.readiness.ready}
-					<p class="text-sm font-semibold text-primary">El curso está listo para asignar.</p>
-				{:else}
-					<ul class="grid gap-2 text-sm text-muted-foreground">
-						{#each data.course.readiness.missing as missing (missing)}
-							<li>• {missing}</li>
-						{/each}
-					</ul>
-				{/if}
-				<form method="POST" action="?/publish" use:enhance={submitFor('publish')} class="mt-4">
-					<Button
-						type="submit"
-						disabled={!data.course.readiness.ready}
-						loading={isSaving('publish')}
-					>
-						Listo para asignar
-					</Button>
-				</form>
-			{/if}
-			{#if messageFor('publish')}<p class={feedbackClass('publish')} role="status">
-					{messageFor('publish')}
-				</p>{/if}
-		</Card.Content>
-	</Card.Root>
-	{/if}{/if}
+	{#if step === 0}{#if preview}<Card.Root
+				><Card.Header><Card.Title>Estado del curso</Card.Title></Card.Header><Card.Content
+					><p>
+						{isPublished
+							? 'Publicado'
+							: data.course.readiness?.ready
+								? 'Listo para asignar'
+								: 'En preparación'}
+					</p></Card.Content
+				></Card.Root
+			>{:else}
+			<Card.Root>
+				<Card.Header>
+					<Card.Title>Estado del curso</Card.Title>
+					<Card.Description>
+						{isPublished
+							? 'Este curso ya está publicado.'
+							: 'Completa los requisitos antes de asignarlo.'}
+					</Card.Description>
+				</Card.Header>
+				<Card.Content>
+					{#if isPublished}
+						<p class="text-sm font-semibold text-primary">Publicado</p>
+					{:else if data.course.readiness}
+						{#if data.course.readiness.ready}
+							<p class="text-sm font-semibold text-primary">El curso está listo para asignar.</p>
+						{:else}
+							<ul class="grid gap-2 text-sm text-muted-foreground">
+								{#each data.course.readiness.missing as missing (missing)}
+									<li>• {missing}</li>
+								{/each}
+							</ul>
+						{/if}
+						<form method="POST" action="?/publish" use:enhance={submitFor('publish')} class="mt-4">
+							<Button
+								type="submit"
+								disabled={!data.course.readiness.ready}
+								loading={isSaving('publish')}
+							>
+								Listo para asignar
+							</Button>
+						</form>
+					{/if}
+					{#if messageFor('publish')}<p class={feedbackClass('publish')} role="status">
+							{messageFor('publish')}
+						</p>{/if}
+				</Card.Content>
+			</Card.Root>
+		{/if}{/if}
 
 	{#if step === 1}{#if preview}
-	<Card.Root><Card.Header><Card.Title>Información y evaluación</Card.Title></Card.Header><Card.Content><h3 class="font-semibold">{data.course.name}</h3><p class="whitespace-pre-wrap">{data.course.description || 'Sin descripción.'}</p><p class="mt-4">Intentos máximos: {data.evaluation.maxAttempts ?? 'Ilimitados'}</p><p>Puntaje mínimo: {data.evaluation.passingScore}%</p></Card.Content></Card.Root>
-{:else}
-	<div class="grid gap-6 lg:grid-cols-2">
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>Información del curso</Card.Title>
-				<Card.Description>Edita el nombre y la descripción.</Card.Description>
-			</Card.Header>
-			<Card.Content>
-				<form
-					method="POST"
-					action="?/saveDetails"
-					use:enhance={submitFor('details')}
-					oninput={(event) => updateFormDirty('details', event.currentTarget)}
-					class="grid gap-4"
-				>
-					<div class="grid gap-2">
-						<Label for="course-name">Nombre</Label>
-						<Input id="course-name" name="name" value={data.course.name} required />
-					</div>
-					<div class="grid gap-2">
-						<Label for="course-description">Descripción</Label>
-						<textarea
-							id="course-description"
-							name="description"
-							rows="4"
-							maxlength="2000"
-							class="min-h-28 w-full rounded-lg border border-input bg-card px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-							value={data.course.description}></textarea>
-					</div>
-					<Button type="submit" disabled={!formDirty.details} loading={isSaving('details')}>Guardar</Button>
-				</form>
-				{#if messageFor('details')}<p class={feedbackClass('details')} role="status">
-						{messageFor('details')}
-					</p>{/if}
-			</Card.Content>
-		</Card.Root>
-
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>Evaluación</Card.Title>
-				<Card.Description
-					>Define los intentos y el porcentaje mínimo de aprobación.</Card.Description
-				>
-			</Card.Header>
-			<Card.Content>
-				<form
-					method="POST"
-					action="?/saveEvaluation"
-					use:enhance={submitFor('evaluation')}
-					oninput={(event) => updateFormDirty('evaluation', event.currentTarget)}
-					class="grid gap-4"
-				>
-					<div class="grid gap-2">
-						<Label for="max-attempts">Intentos máximos</Label>
-						<Input
-							id="max-attempts"
-							name="maxAttempts"
-							type="number"
-							min="1"
-							step="1"
-							value={data.evaluation.maxAttempts ?? ''}
-							disabled={isPublished}
-						/>
-						<p class="text-sm text-muted-foreground">
-							Deja este campo vacío para permitir intentos ilimitados.
-						</p>
-					</div>
-					<div class="grid gap-2">
-						<Label for="passing-score">Puntaje mínimo de aprobación (%)</Label>
-						<Input
-							id="passing-score"
-							name="passingScore"
-							type="number"
-							min="0"
-							max="100"
-							value={data.evaluation.passingScore}
-							disabled={isPublished}
-							required
-						/>
-					</div>
-					<Button type="submit" disabled={isPublished || !formDirty.evaluation} loading={isSaving('evaluation')}
-						>Guardar</Button
-					>
-				</form>
-				{#if messageFor('evaluation')}<p class={feedbackClass('evaluation')} role="status">
-						{messageFor('evaluation')}
-					</p>{/if}
-			</Card.Content>
-		</Card.Root>
-	</div>
-	{/if}{/if}
-
-	{#if step === 2}{#if preview}
-	<Card.Root><Card.Header><Card.Title>Módulos</Card.Title></Card.Header><Card.Content><ol>{#each data.modules as module, i (module.id)}<li>{i+1}. {module.name} · {module.file?.name ?? 'Archivo pendiente'}</li>{:else}<li>Aún no hay módulos.</li>{/each}</ol></Card.Content></Card.Root>
-{:else}
-	<section class="grid gap-4" aria-labelledby="modules-title">
-		<div>
-			<h2 id="modules-title" class="text-2xl font-bold">Módulos</h2>
-			<p class="mt-1 text-muted-foreground">Cada módulo incluye un archivo de hasta 200 MB.</p>
-		</div>
-		{#each data.modules as module (module.id)}
-			{@const saveKey = moduleSaveKey(module)}
-			{@const deleteKey = moduleDeleteKey(module)}
-			<Card.Root>
-				<Card.Content class="grid gap-4 pt-6">
-					<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+			<Card.Root
+				><Card.Header><Card.Title>Información y evaluación</Card.Title></Card.Header><Card.Content
+					><h3 class="font-semibold">{data.course.name}</h3>
+					<p class="whitespace-pre-wrap">{data.course.description || 'Sin descripción.'}</p>
+					<p class="mt-4">Intentos máximos: {data.evaluation.maxAttempts ?? 'Ilimitados'}</p>
+					<p>Puntaje mínimo: {data.evaluation.passingScore}%</p></Card.Content
+				></Card.Root
+			>
+		{:else}
+			<div class="grid gap-6 lg:grid-cols-2">
+				<Card.Root>
+					<Card.Header>
+						<Card.Title>Información del curso</Card.Title>
+						<Card.Description>Edita el nombre y la descripción.</Card.Description>
+					</Card.Header>
+					<Card.Content>
 						<form
 							method="POST"
-							action="?/updateModule"
-							use:enhance={submitFor(saveKey, `module-${module.id}`)}
-							oninput={(event) => updateFormDirty(saveKey, event.currentTarget)}
-							class="grid gap-4 sm:grid-cols-2 sm:items-end"
+							action="?/saveDetails"
+							use:enhance={submitFor('details')}
+							oninput={(event) => updateFormDirty('details', event.currentTarget)}
+							class="grid gap-4"
 						>
-							<input type="hidden" name="moduleId" value={module.id} />
 							<div class="grid gap-2">
-								<Label for={`module-name-${module.id}`}>Nombre del módulo</Label>
+								<Label for="course-name">Nombre</Label>
+								<Input id="course-name" name="name" value={data.course.name} required />
+							</div>
+							<div class="grid gap-2">
+								<Label for="course-description">Descripción</Label>
+								<textarea
+									id="course-description"
+									name="description"
+									rows="4"
+									maxlength="2000"
+									class="min-h-28 w-full rounded-lg border border-input bg-card px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+									value={data.course.description}></textarea>
+							</div>
+							<Button type="submit" disabled={!formDirty.details} loading={isSaving('details')}
+								>Guardar</Button
+							>
+						</form>
+						{#if messageFor('details')}<p class={feedbackClass('details')} role="status">
+								{messageFor('details')}
+							</p>{/if}
+					</Card.Content>
+				</Card.Root>
+
+				<Card.Root>
+					<Card.Header>
+						<Card.Title>Evaluación</Card.Title>
+						<Card.Description
+							>Define los intentos y el porcentaje mínimo de aprobación.</Card.Description
+						>
+					</Card.Header>
+					<Card.Content>
+						<form
+							method="POST"
+							action="?/saveEvaluation"
+							use:enhance={submitFor('evaluation')}
+							oninput={(event) => updateFormDirty('evaluation', event.currentTarget)}
+							class="grid gap-4"
+						>
+							<div class="grid gap-2">
+								<Label for="max-attempts">Intentos máximos</Label>
 								<Input
-									id={`module-name-${module.id}`}
+									id="max-attempts"
+									name="maxAttempts"
+									type="number"
+									min="1"
+									step="1"
+									value={data.evaluation.maxAttempts ?? ''}
+									disabled={isPublished}
+								/>
+								<p class="text-sm text-muted-foreground">
+									Deja este campo vacío para permitir intentos ilimitados.
+								</p>
+							</div>
+							<div class="grid gap-2">
+								<Label for="passing-score">Puntaje mínimo de aprobación (%)</Label>
+								<Input
+									id="passing-score"
+									name="passingScore"
+									type="number"
+									min="0"
+									max="100"
+									value={data.evaluation.passingScore}
+									disabled={isPublished}
+									required
+								/>
+							</div>
+							<Button
+								type="submit"
+								disabled={isPublished || !formDirty.evaluation}
+								loading={isSaving('evaluation')}>Guardar</Button
+							>
+						</form>
+						{#if messageFor('evaluation')}<p class={feedbackClass('evaluation')} role="status">
+								{messageFor('evaluation')}
+							</p>{/if}
+					</Card.Content>
+				</Card.Root>
+			</div>
+		{/if}{/if}
+
+	{#if step === 2}{#if preview}
+			<Card.Root
+				><Card.Header><Card.Title>Módulos</Card.Title></Card.Header><Card.Content
+					><ol>
+						{#each data.modules as module, i (module.id)}<li>
+								{i + 1}. {module.name} · {module.file?.name ?? 'Archivo pendiente'}
+							</li>{:else}<li>Aún no hay módulos.</li>{/each}
+					</ol></Card.Content
+				></Card.Root
+			>
+		{:else}
+			<section class="grid gap-4" aria-labelledby="modules-title">
+				<div>
+					<h2 id="modules-title" class="text-2xl font-bold">Módulos</h2>
+					<p class="mt-1 text-muted-foreground">Cada módulo incluye un archivo de hasta 200 MB.</p>
+				</div>
+				{#each data.modules as module (module.id)}
+					{@const saveKey = moduleSaveKey(module)}
+					{@const deleteKey = moduleDeleteKey(module)}
+					<Card.Root>
+						<Card.Content class="grid gap-4 pt-6">
+							<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+								<form
+									method="POST"
+									action="?/updateModule"
+									use:enhance={submitFor(saveKey, `module-${module.id}`)}
+									oninput={(event) => updateFormDirty(saveKey, event.currentTarget)}
+									class="grid gap-4 sm:grid-cols-2 sm:items-end"
+								>
+									<input type="hidden" name="moduleId" value={module.id} />
+									<div class="grid gap-2">
+										<Label for={`module-name-${module.id}`}>Nombre del módulo</Label>
+										<Input
+											id={`module-name-${module.id}`}
+											name="name"
+											value={module.name}
+											maxlength={200}
+											disabled={isPublished}
+											required
+										/>
+									</div>
+									<p class="text-sm text-muted-foreground sm:pb-3">
+										{module.file
+											? `${module.file.name} · ${module.file.mimeType}`
+											: 'Archivo pendiente'}
+									</p>
+									<Button
+										type="submit"
+										disabled={isPublished || !formDirty[saveKey]}
+										loading={isSaving(saveKey)}>Guardar</Button
+									>
+								</form>
+								<form method="POST" action="?/deleteModule" use:enhance={submitFor(deleteKey)}>
+									<input type="hidden" name="moduleId" value={module.id} />
+									<Button
+										type="submit"
+										variant="danger"
+										disabled={isPublished}
+										loading={isSaving(deleteKey)}>Eliminar módulo</Button
+									>
+								</form>
+							</div>
+							<form
+								onsubmit={(event) => uploadModule(event, module.id)}
+								onchange={(event) =>
+									updateFormDirty(`module-file-${module.id}`, event.currentTarget)}
+								class="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
+							>
+								<div class="grid gap-2">
+									<Label for={`module-file-${module.id}`}>Reemplazar archivo</Label>
+									<Input
+										id={`module-file-${module.id}`}
+										name="file"
+										type="file"
+										accept=".pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.mp4,.webm"
+										disabled={isPublished}
+									/>
+								</div>
+								<Button
+									type="submit"
+									disabled={isPublished || !formDirty[`module-file-${module.id}`]}
+									loading={isSaving(`module-file-${module.id}`)}>Guardar archivo</Button
+								>
+							</form>
+							{#if isSaving(`module-file-${module.id}`)}
+								<progress
+									class="h-2 w-full accent-primary"
+									value={uploadProgress[`module-file-${module.id}`] ?? 0}
+									max="100">{uploadProgress[`module-file-${module.id}`] ?? 0}%</progress
+								>
+							{/if}
+							{#if uploadFeedback[`module-file-${module.id}`]}<p
+									class={uploadFeedback[`module-file-${module.id}`].error
+										? 'text-sm text-destructive'
+										: 'text-sm text-primary'}
+									role="status"
+								>
+									{uploadFeedback[`module-file-${module.id}`].message}
+								</p>{/if}
+							{#if messageFor(`module-${module.id}`)}<p
+									class={feedbackClass(`module-${module.id}`)}
+									role="status"
+								>
+									{messageFor(`module-${module.id}`)}
+								</p>{/if}
+						</Card.Content>
+					</Card.Root>
+				{/each}
+				<Card.Root>
+					<Card.Header>
+						<Card.Title>Agregar módulo</Card.Title>
+						<Card.Description>Sube un archivo por módulo.</Card.Description>
+					</Card.Header>
+					<Card.Content>
+						<form
+							onsubmit={(event) => uploadModule(event)}
+							oninput={(event) => updateFormDirty('module-add', event.currentTarget)}
+							onchange={(event) => updateFormDirty('module-add', event.currentTarget)}
+							class="grid gap-4 sm:grid-cols-2"
+						>
+							<div class="grid gap-2">
+								<Label for="new-module-name">Nombre</Label>
+								<Input
+									id="new-module-name"
 									name="name"
-									value={module.name}
 									maxlength={200}
 									disabled={isPublished}
 									required
 								/>
 							</div>
-							<p class="text-sm text-muted-foreground sm:pb-3">
-								{module.file
-									? `${module.file.name} · ${module.file.mimeType}`
-									: 'Archivo pendiente'}
-							</p>
-							<Button type="submit" disabled={isPublished || !formDirty[saveKey]} loading={isSaving(saveKey)}
-								>Guardar</Button
-							>
-						</form>
-						<form method="POST" action="?/deleteModule" use:enhance={submitFor(deleteKey)}>
-							<input type="hidden" name="moduleId" value={module.id} />
+							<div class="grid gap-2">
+								<Label for="new-module-file">Archivo</Label>
+								<Input
+									id="new-module-file"
+									name="file"
+									type="file"
+									accept=".pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.mp4,.webm"
+									disabled={isPublished}
+									required
+								/>
+							</div>
 							<Button
 								type="submit"
-								variant="danger"
-								disabled={isPublished}
-								loading={isSaving(deleteKey)}>Eliminar módulo</Button
+								disabled={isPublished || !formDirty['module-add']}
+								loading={isSaving('module-add')}
+								class="sm:col-span-2">Agregar módulo</Button
 							>
 						</form>
-					</div>
-					<form
-						onsubmit={(event) => uploadModule(event, module.id)}
-						onchange={(event) => updateFormDirty(`module-file-${module.id}`, event.currentTarget)}
-						class="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
-					>
-						<div class="grid gap-2">
-							<Label for={`module-file-${module.id}`}>Reemplazar archivo</Label>
-							<Input
-								id={`module-file-${module.id}`}
-								name="file"
-								type="file"
-								accept=".pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.mp4,.webm"
-								disabled={isPublished}
-							/>
-						</div>
-						<Button
-							type="submit"
-							disabled={isPublished || !formDirty[`module-file-${module.id}`]}
-							loading={isSaving(`module-file-${module.id}`)}>Guardar archivo</Button
-						>
-					</form>
-					{#if isSaving(`module-file-${module.id}`)}
-						<progress
-							class="h-2 w-full accent-primary"
-							value={uploadProgress[`module-file-${module.id}`] ?? 0}
-							max="100">{uploadProgress[`module-file-${module.id}`] ?? 0}%</progress
-						>
-					{/if}
-					{#if uploadFeedback[`module-file-${module.id}`]}<p
-							class={uploadFeedback[`module-file-${module.id}`].error
-								? 'text-sm text-destructive'
-								: 'text-sm text-primary'}
-							role="status"
-						>
-							{uploadFeedback[`module-file-${module.id}`].message}
-						</p>{/if}
-					{#if messageFor(`module-${module.id}`)}<p
-							class={feedbackClass(`module-${module.id}`)}
-							role="status"
-						>
-							{messageFor(`module-${module.id}`)}
-						</p>{/if}
-				</Card.Content>
-			</Card.Root>
-		{/each}
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>Agregar módulo</Card.Title>
-				<Card.Description>Sube un archivo por módulo.</Card.Description>
-			</Card.Header>
-			<Card.Content>
-				<form onsubmit={(event) => uploadModule(event)} oninput={(event) => updateFormDirty('module-add', event.currentTarget)} onchange={(event) => updateFormDirty('module-add', event.currentTarget)} class="grid gap-4 sm:grid-cols-2">
-					<div class="grid gap-2">
-						<Label for="new-module-name">Nombre</Label>
-						<Input
-							id="new-module-name"
-							name="name"
-							maxlength={200}
-							disabled={isPublished}
-							required
-						/>
-					</div>
-					<div class="grid gap-2">
-						<Label for="new-module-file">Archivo</Label>
-						<Input
-							id="new-module-file"
-							name="file"
-							type="file"
-							accept=".pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.mp4,.webm"
-							disabled={isPublished}
-							required
-						/>
-					</div>
-					<Button
-						type="submit"
-						disabled={isPublished || !formDirty['module-add']}
-						loading={isSaving('module-add')}
-						class="sm:col-span-2">Agregar módulo</Button
-					>
-				</form>
-				{#if isSaving('module-add')}
-					<progress
-						class="mt-3 h-2 w-full accent-primary"
-						value={uploadProgress['module-add'] ?? 0}
-						max="100">{uploadProgress['module-add'] ?? 0}%</progress
-					>
-				{/if}
-				{#if uploadFeedback['module-add']}<p
-						class={uploadFeedback['module-add'].error
-							? 'mt-3 text-sm text-destructive'
-							: 'mt-3 text-sm text-primary'}
-						role="status"
-					>
-						{uploadFeedback['module-add'].message}
-					</p>{/if}
-			</Card.Content>
-		</Card.Root>
-	</section>
-	{/if}{/if}
+						{#if isSaving('module-add')}
+							<progress
+								class="mt-3 h-2 w-full accent-primary"
+								value={uploadProgress['module-add'] ?? 0}
+								max="100">{uploadProgress['module-add'] ?? 0}%</progress
+							>
+						{/if}
+						{#if uploadFeedback['module-add']}<p
+								class={uploadFeedback['module-add'].error
+									? 'mt-3 text-sm text-destructive'
+									: 'mt-3 text-sm text-primary'}
+								role="status"
+							>
+								{uploadFeedback['module-add'].message}
+							</p>{/if}
+					</Card.Content>
+				</Card.Root>
+			</section>
+		{/if}{/if}
 
 	{#if step === 3}
 		{#if preview}
@@ -576,9 +635,12 @@
 								Así se presentan las preguntas y sus respuestas correctas configuradas.
 							</Card.Description>
 						</div>
-						<span class="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+						<span
+							class="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
+						>
 							<ListChecksIcon size={14} aria-hidden="true" />
-							{data.questions.length} {data.questions.length === 1 ? 'pregunta' : 'preguntas'}
+							{data.questions.length}
+							{data.questions.length === 1 ? 'pregunta' : 'preguntas'}
 						</span>
 					</div>
 				</Card.Header>
@@ -588,7 +650,9 @@
 							{#each data.questions as question, i (question.id)}
 								<li class="rounded-xl border border-border bg-card p-5 shadow-xs">
 									<div class="flex items-start gap-3">
-										<span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+										<span
+											class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary"
+										>
 											{i + 1}
 										</span>
 										<div class="min-w-0 flex-1">
@@ -607,15 +671,27 @@
 													>
 														<div class="flex items-center gap-2.5">
 															{#if option.isCorrect}
-																<CheckCircle2Icon size={18} class="shrink-0 text-primary" aria-hidden="true" />
+																<CheckCircle2Icon
+																	size={18}
+																	class="shrink-0 text-primary"
+																	aria-hidden="true"
+																/>
 															{:else}
-																<CircleIcon size={18} class="shrink-0 text-muted-foreground/60" aria-hidden="true" />
+																<CircleIcon
+																	size={18}
+																	class="shrink-0 text-muted-foreground/60"
+																	aria-hidden="true"
+																/>
 															{/if}
-															<span class="font-mono text-xs font-semibold opacity-75">{letter}.</span>
+															<span class="font-mono text-xs font-semibold opacity-75"
+																>{letter}.</span
+															>
 															<span>{option.content}</span>
 														</div>
 														{#if option.isCorrect}
-															<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary">
+															<span
+																class="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary"
+															>
 																<AwardIcon size={12} aria-hidden="true" />
 																Respuesta correcta
 															</span>
@@ -629,7 +705,9 @@
 							{/each}
 						</ol>
 					{:else}
-						<div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-12 text-center">
+						<div
+							class="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-12 text-center"
+						>
 							<HelpCircleIcon size={32} class="mb-2 text-muted-foreground/60" aria-hidden="true" />
 							<p class="font-medium text-foreground">Aún no hay preguntas</p>
 							<p class="mt-1 text-sm text-muted-foreground">
@@ -649,9 +727,12 @@
 						</p>
 					</div>
 					{#if data.questions.length > 0}
-						<span class="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+						<span
+							class="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
+						>
 							<ListChecksIcon size={14} aria-hidden="true" />
-							{data.questions.length} {data.questions.length === 1 ? 'pregunta creada' : 'preguntas creadas'}
+							{data.questions.length}
+							{data.questions.length === 1 ? 'pregunta creada' : 'preguntas creadas'}
 						</span>
 					{/if}
 				</div>
@@ -663,7 +744,9 @@
 							<div class="flex flex-wrap items-start justify-between gap-4">
 								<div class="min-w-0 flex-1">
 									<div class="flex items-start gap-2.5">
-										<span class="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-xs font-bold text-primary">
+										<span
+											class="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-xs font-bold text-primary"
+										>
 											#{qIndex + 1}
 										</span>
 										<p class="font-semibold leading-snug">{question.prompt}</p>
@@ -678,9 +761,17 @@
 												}`}
 											>
 												{#if option.isCorrect}
-													<CheckCircle2Icon size={16} class="shrink-0 text-primary" aria-hidden="true" />
+													<CheckCircle2Icon
+														size={16}
+														class="shrink-0 text-primary"
+														aria-hidden="true"
+													/>
 												{:else}
-													<CircleIcon size={16} class="shrink-0 text-muted-foreground/60" aria-hidden="true" />
+													<CircleIcon
+														size={16}
+														class="shrink-0 text-muted-foreground/60"
+														aria-hidden="true"
+													/>
 												{/if}
 												<span class="flex-1">{option.content}</span>
 												{#if option.isCorrect}
@@ -713,10 +804,10 @@
 
 				<Card.Root>
 					<Card.Header>
-						<Card.Title class="flex items-center gap-2">
-							Nueva pregunta
-						</Card.Title>
-						<Card.Description>Incluye al menos dos opciones y marca cuál es la respuesta correcta.</Card.Description>
+						<Card.Title class="flex items-center gap-2">Nueva pregunta</Card.Title>
+						<Card.Description
+							>Incluye al menos dos opciones y marca cuál es la respuesta correcta.</Card.Description
+						>
 					</Card.Header>
 					<Card.Content>
 						<form
@@ -729,7 +820,10 @@
 						>
 							<!-- Bloque visual: Enunciado de la pregunta -->
 							<div class="grid gap-2.5 rounded-xl border border-border bg-muted/30 p-4">
-								<Label for="question-prompt" class="flex items-center gap-2 text-sm font-semibold text-foreground">
+								<Label
+									for="question-prompt"
+									class="flex items-center gap-2 text-sm font-semibold text-foreground"
+								>
 									<HelpCircleIcon size={16} class="text-primary" aria-hidden="true" />
 									Enunciado de la pregunta
 								</Label>
@@ -745,7 +839,9 @@
 
 							<!-- Bloque visual: Alternativas de respuesta -->
 							<div class="grid gap-3 rounded-xl border border-border bg-card p-4">
-								<div class="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2.5">
+								<div
+									class="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2.5"
+								>
 									<span class="flex items-center gap-2 text-sm font-semibold text-foreground">
 										<ListChecksIcon size={16} class="text-primary" aria-hidden="true" />
 										Alternativas de respuesta
@@ -773,7 +869,9 @@
 												onclick={() => (correctOption = String(index))}
 												aria-label={`Marcar opción ${index + 1} como correcta`}
 												aria-pressed={isSelected}
-												title={isSelected ? 'Respuesta correcta seleccionada' : 'Marcar como respuesta correcta'}
+												title={isSelected
+													? 'Respuesta correcta seleccionada'
+													: 'Marcar como respuesta correcta'}
 												class={`flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
 													isSelected
 														? 'bg-primary text-primary-foreground'
@@ -802,7 +900,9 @@
 											</div>
 
 											{#if isSelected}
-												<span class="hidden shrink-0 rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary sm:inline-flex">
+												<span
+													class="hidden shrink-0 rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary sm:inline-flex"
+												>
 													Correcta
 												</span>
 											{/if}
@@ -834,7 +934,11 @@
 								</div>
 							</div>
 
-							<Button type="submit" disabled={isPublished || !formDirty['question-add']} loading={isSaving('question-add')}>
+							<Button
+								type="submit"
+								disabled={isPublished || !formDirty['question-add']}
+								loading={isSaving('question-add')}
+							>
 								<PlusIcon size={16} aria-hidden="true" />
 								Agregar pregunta
 							</Button>
@@ -849,6 +953,22 @@
 			</section>
 		{/if}
 	{/if}
-	<div class="flex justify-between"><Button type="button" variant="secondary" disabled={step === 0} onclick={() => { step = Math.max(0, step - 1); preview = false; }}><ChevronLeftIcon size={16} aria-hidden="true" /> Anterior</Button><Button type="button" disabled={step === steps.length - 1} onclick={() => { step = Math.min(steps.length - 1, step + 1); preview = false; }}>Siguiente <ChevronRightIcon size={16} aria-hidden="true" /></Button></div>
-
+	<div class="flex justify-between">
+		<Button
+			type="button"
+			variant="secondary"
+			disabled={step === 0}
+			onclick={() => {
+				step = Math.max(0, step - 1);
+				preview = false;
+			}}><ChevronLeftIcon size={16} aria-hidden="true" /> Anterior</Button
+		><Button
+			type="button"
+			disabled={step === steps.length - 1}
+			onclick={() => {
+				step = Math.min(steps.length - 1, step + 1);
+				preview = false;
+			}}>Siguiente <ChevronRightIcon size={16} aria-hidden="true" /></Button
+		>
+	</div>
 </div>

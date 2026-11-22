@@ -48,7 +48,10 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		);
 	} catch (cause) {
 		if (cause instanceof SyntaxError)
-			return Response.json({ message: 'La solicitud no contiene un JSON válido.' }, { status: 400 });
+			return Response.json(
+				{ message: 'La solicitud no contiene un JSON válido.' },
+				{ status: 400 }
+			);
 		return workspaceApiFailure(cause);
 	}
 };
