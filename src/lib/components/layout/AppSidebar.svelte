@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { Sun, Moon, LogOut, ArrowLeft } from '@lucide/svelte';
 	import { onMount } from 'svelte';
+	import traceLogo from '#lib/assets/favicon.svg';
 
 	let { items }: { items: NavigationItem[] } = $props();
 
@@ -41,12 +42,7 @@
 <Sidebar.Root collapsible="icon">
 	<Sidebar.Header>
 		<div class="flex items-center gap-3">
-			<span
-				class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-foreground font-heading text-xl font-bold text-sidebar"
-				aria-hidden="true"
-			>
-				T
-			</span>
+			<img src={traceLogo} alt="" class="size-8 shrink-0" />
 
 			<span class="font-heading text-xl font-bold group-data-[collapsible=icon]:hidden">
 				Trace

@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { CalendarDays, GraduationCap, ShieldCheck } from '@lucide/svelte';
 	import mountainPhoto from '#lib/assets/trace-landing-routeburn.jpg?enhanced';
+	import traceLogo from '#lib/assets/favicon.svg';
 
 	const features = [
 		{
@@ -32,10 +33,7 @@
 <header class="bg-background">
 	<div class="flex min-h-18 items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
 		<a href={resolve('/')} class="inline-flex items-center gap-2.5 text-xl font-bold">
-			<span
-				class="grid size-9 place-items-center rounded-sm bg-primary text-primary-foreground"
-				aria-hidden="true">T</span
-			>
+			<img src={traceLogo} alt="" class="size-9" />
 			Trace
 		</a>
 		<nav aria-label="Navegación principal">
