@@ -3,22 +3,24 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { assignCourseToTeam } from '#lib/services/course-assignment.ts';
-	import type { AssignCourseToTeamResponse } from '#lib/types/course-assignment.ts';
+	import type {
+		AssignableTeamsByCourse,
+		AssignCourseToTeamResponse
+	} from '#lib/types/course-assignment.ts';
 	import type { WorkspaceCourse } from '#lib/types/course-management.ts';
-	import type { WorkspaceMember } from '#lib/types/workspace-members.ts';
 	import type { WorkspaceTeam } from '#lib/types/team-management.ts';
 
 	let {
 		endpoint,
 		courses,
 		teams,
-		members,
+		assignableTeams,
 		onassigned
 	}: {
 		endpoint: string;
 		courses: WorkspaceCourse[];
 		teams: WorkspaceTeam[];
-		members: WorkspaceMember[];
+		assignableTeams: AssignableTeamsByCourse;
 		onassigned: (assignment: AssignCourseToTeamResponse) => void;
 	} = $props();
 
@@ -29,21 +31,27 @@
 	let reviewing = $state(false);
 	let submitting = $state(false);
 	let feedback = $state('');
+	let now = $state(Date.now());
+	const minimumDeadline = $derived(
+		formatLocalMinute(Math.ceil((now + 86_400_000) / 60_000) * 60_000)
+	);
+	$effect(() => {
+		const timer = setInterval(() => (now = Date.now()), 30_000);
+		return () => clearInterval(timer);
+	});
+
+	function formatLocalMinute(timestamp: number) {
+		const date = new Date(timestamp);
+		const pad = (value: number) => String(value).padStart(2, '0');
+		return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+	}
 
 	const publishedCourses = $derived(courses.filter((course) => course.status === 'published'));
 
 	const selectedCourse = $derived(publishedCourses.find((course) => course.id === courseId));
 	const selectedTeam = $derived(teams.find((team) => team.id === teamId));
-
-	function activeCollaborators(team: WorkspaceTeam) {
-		return team.members.filter(
-			(person) =>
-				person.status === 'active' &&
-				members.some(
-					(member) => member.id === person.id && member.active && member.role === 'collaborator'
-				)
-		);
-	}
+	const eligibleTeams = $derived(assignableTeams[courseId] ?? []);
+	const selectedEligibility = $derived(eligibleTeams.find((team) => team.teamId === teamId));
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -51,23 +59,18 @@
 
 		feedback = '';
 
-		if (!selectedCourse || !selectedTeam) {
+		if (!selectedCourse || !selectedTeam || !selectedEligibility) {
 			feedback = 'Selecciona un curso y un equipo.';
-			return;
-		}
-
-		if (activeCollaborators(selectedTeam).length === 0) {
-			feedback = 'El equipo seleccionado no tiene colaboradores activos.';
 			return;
 		}
 
 		let dueAt: string | undefined;
 
-		if (hasDeadline) {
+		if (!selectedEligibility.hasCourse && hasDeadline) {
 			const timestamp = new Date(deadline).getTime();
 
-			if (!Number.isFinite(timestamp) || timestamp <= Date.now()) {
-				feedback = 'Selecciona una fecha y hora futuras para el plazo.';
+			if (!Number.isFinite(timestamp) || timestamp < Date.now() + 86_400_000) {
+				feedback = 'Selecciona una fecha y hora con al menos 24 horas de anticipación.';
 				return;
 			}
 
@@ -112,7 +115,7 @@
 </script>
 
 <form onsubmit={submit} class="max-w-2xl space-y-6">
-	{#if reviewing && selectedCourse && selectedTeam}
+	{#if reviewing && selectedCourse && selectedTeam && selectedEligibility}
 		<div class="space-y-4 rounded-xl border bg-muted/30 p-5">
 			<h2 class="font-semibold">Confirma la asignación</h2>
 
@@ -125,20 +128,31 @@
 					<dt class="text-muted-foreground">Equipo</dt>
 					<dd class="mt-1 font-medium">{selectedTeam.name}</dd>
 					<dd class="text-muted-foreground">
-						{activeCollaborators(selectedTeam).length} colaboradores activos
+						{selectedEligibility.pendingMembersCount}
+						{selectedEligibility.pendingMembersCount === 1 ? 'colaborador' : 'colaboradores'} sin este
+						curso
 					</dd>
 				</div>
 				<div>
 					<dt class="text-muted-foreground">Plazo</dt>
 					<dd class="mt-1 font-medium">
-						{hasDeadline ? new Date(deadline).toLocaleString('es-CL') : 'Sin plazo'}
+						{selectedEligibility.hasCourse
+							? selectedEligibility.dueAt
+								? new Date(selectedEligibility.dueAt).toLocaleString('es-CL')
+								: 'Sin plazo'
+							: hasDeadline
+								? new Date(deadline).toLocaleString('es-CL')
+								: 'Sin plazo'}
 					</dd>
 				</div>
 			</dl>
 
 			<p class="text-sm text-muted-foreground">
-				Se asignará a los colaboradores activos del equipo. Las personas que ya tengan el curso
-				serán omitidas.
+				{selectedEligibility.hasCourse
+					? selectedEligibility.dueAt
+						? 'El equipo ya tiene este curso. Las personas pendientes recibirán el plazo existente.'
+						: 'El equipo ya tiene este curso sin plazo. Las personas pendientes recibirán el mismo acceso.'
+					: 'Se asignará a los colaboradores activos del equipo. Quienes ya tengan el curso conservarán su progreso y serán omitidos.'}
 			</p>
 		</div>
 	{:else}
@@ -147,6 +161,11 @@
 			<select
 				id="team-course"
 				bind:value={courseId}
+				onchange={() => {
+					teamId = '';
+					hasDeadline = false;
+					deadline = '';
+				}}
 				class="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				required
 			>
@@ -162,36 +181,61 @@
 			<select
 				id="assignment-team"
 				bind:value={teamId}
+				onchange={() => {
+					hasDeadline = false;
+					deadline = '';
+				}}
 				class="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				required
 			>
 				<option value="" disabled>Selecciona un equipo</option>
-				{#each teams as team (team.id)}
-					<option value={team.id} disabled={activeCollaborators(team).length === 0}>
+				{#each eligibleTeams as team (team.teamId)}
+					<option value={team.teamId}>
 						{team.name}
-						({activeCollaborators(team).length} colaboradores activos)
+						({team.pendingMembersCount} pendientes){team.hasCourse ? ' · curso ya asignado' : ''}
 					</option>
 				{/each}
 			</select>
 			<p class="text-sm text-muted-foreground">
-				Los equipos sin colaboradores activos no se pueden seleccionar.
+				{eligibleTeams.length === 0
+					? 'No hay equipos disponibles para este curso.'
+					: 'Solo aparecen equipos a los que se puede asignar este curso.'}
 			</p>
 		</div>
 
-		<div class="space-y-3">
-			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={hasDeadline} class="size-4 accent-primary" />
-				Definir un plazo para completar el curso
-			</label>
+		{#if selectedEligibility?.hasCourse}
+			<p class="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
+				Este equipo ya tiene el curso. Las personas pendientes recibirán
+				{selectedEligibility.dueAt
+					? `el plazo existente: ${new Date(selectedEligibility.dueAt).toLocaleString('es-CL')}.`
+					: 'el curso sin plazo.'}
+			</p>
+		{:else}
+			<div class="space-y-3">
+				<label class="flex items-center gap-2 text-sm">
+					<input type="checkbox" bind:checked={hasDeadline} class="size-4 accent-primary" />
+					Definir un plazo para completar el curso
+				</label>
 
-			{#if hasDeadline}
-				<div class="space-y-2">
-					<Label for="assignment-deadline">Fecha y hora límite</Label>
-					<Input id="assignment-deadline" type="datetime-local" bind:value={deadline} required />
-					<p class="text-sm text-muted-foreground">Se utiliza la zona horaria de tu dispositivo.</p>
-				</div>
-			{/if}
-		</div>
+				{#if hasDeadline}
+					<div class="space-y-2">
+						<Label for="assignment-deadline">Fecha y hora límite</Label>
+						<Input
+							id="assignment-deadline"
+							type="datetime-local"
+							bind:value={deadline}
+							min={minimumDeadline}
+							step="60"
+							required
+						/>
+						<p class="text-sm text-muted-foreground">
+							Elige una fecha y hora al menos 24 horas después de ahora. Las opciones anteriores
+							están deshabilitadas. Se utiliza la zona horaria de tu dispositivo.
+						</p>
+					</div>
+				{/if}
+			</div>
+		{/if}
 	{/if}
 
 	{#if feedback}

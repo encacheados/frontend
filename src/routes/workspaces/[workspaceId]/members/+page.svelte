@@ -4,6 +4,7 @@
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import type { WorkspaceMember } from '#lib/types/workspace-members.ts';
 	import AddWorkspaceMemberDialog from '#lib/components/admin/AddWorkspaceMemberDialog.svelte';
+	import DeactivateWorkspaceMemberDialog from '#lib/components/admin/DeactivateWorkspaceMemberDialog.svelte';
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import WorkspaceTeamsPanel from '#lib/components/admin/WorkspaceTeamsPanel.svelte';
 
@@ -17,23 +18,41 @@
 			workspaceId: params.workspaceId
 		})
 	);
+	const removeMembersEndpoint = $derived(
+		resolve('/workspaces/[workspaceId]/members/teams/remove-members', {
+			workspaceId: params.workspaceId
+		})
+	);
+	const deactivateEndpoint = $derived(
+		resolve('/workspaces/[workspaceId]/members/deactivate', { workspaceId: params.workspaceId })
+	);
 
 	let addedMembers = $state<WorkspaceMember[]>([]);
+	let deactivatedIds = $state<string[]>([]);
 	let successMessage = $state('');
 
-	const members = $derived([
-		...data.members.map(
-			(existing) => addedMembers.find((added) => added.id === existing.id) ?? existing
-		),
-		...addedMembers.filter((added) => !data.members.some((existing) => existing.id === added.id))
-	]);
+	const members = $derived(
+		[
+			...data.members.map(
+				(existing) => addedMembers.find((added) => added.id === existing.id) ?? existing
+			),
+			...addedMembers.filter((added) => !data.members.some((existing) => existing.id === added.id))
+		].map((member) => (deactivatedIds.includes(member.id) ? { ...member, active: false } : member))
+	);
 
 	const activeMembers = $derived(members.filter((member) => member.active));
 
 	function handleMemberAssigned(member: WorkspaceMember) {
+		deactivatedIds = deactivatedIds.filter((id) => id !== member.id);
 		addedMembers = [...addedMembers.filter((existing) => existing.id !== member.id), member];
 
 		successMessage = `${member.name} fue agregado al workspace correctamente.`;
+	}
+
+	function handleMemberDeactivated(userId: string) {
+		deactivatedIds = [...deactivatedIds, userId];
+		const member = members.find((person) => person.id === userId);
+		successMessage = `${member?.name ?? 'La persona'} fue retirada del workspace.`;
 	}
 
 	const roleLabels = {
@@ -122,6 +141,7 @@
 										<th scope="col" class="px-4 py-3 font-semibold">Nombre</th>
 										<th scope="col" class="px-4 py-3 font-semibold">RUT</th>
 										<th scope="col" class="px-4 py-3 font-semibold">Rol</th>
+										<th scope="col" class="px-4 py-3 text-right font-semibold">Acciones</th>
 									</tr>
 								</thead>
 								<tbody class="divide-y divide-border">
@@ -138,6 +158,15 @@
 													{roleLabels[member.role]}
 												</span>
 											</td>
+											<td class="px-4 py-3 text-right">
+												{#if member.id !== data.workspaceContext.user.id}
+													<DeactivateWorkspaceMemberDialog
+														{member}
+														endpoint={deactivateEndpoint}
+														ondeactivated={handleMemberDeactivated}
+													/>
+												{/if}
+											</td>
 										</tr>
 									{/each}
 								</tbody>
@@ -152,6 +181,7 @@
 			<WorkspaceTeamsPanel
 				endpoint={managementEndpoint}
 				{addMembersEndpoint}
+				{removeMembersEndpoint}
 				initialTeams={data.teamList.teams}
 				{members}
 			/>

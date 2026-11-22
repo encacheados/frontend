@@ -8,17 +8,20 @@
 	let {
 		endpoint,
 		addMembersEndpoint,
+		removeMembersEndpoint,
 		initialTeams,
 		members
 	}: {
 		endpoint: string;
 		addMembersEndpoint: string;
+		removeMembersEndpoint: string;
 		initialTeams: WorkspaceTeam[];
 		members: WorkspaceMember[];
 	} = $props();
 
 	let createdTeams = $state<WorkspaceTeam[]>([]);
 	let addedMemberIds = $state<Record<string, string[]>>({});
+	let removedMemberIds = $state<Record<string, string[]>>({});
 	let successMessage = $state('');
 
 	const teams = $derived(
@@ -27,10 +30,20 @@
 		)
 			.map((team) => {
 				const ids = addedMemberIds[team.id] ?? [];
+				const currentMembers = team.members
+					.filter((member) => !(removedMemberIds[team.id] ?? []).includes(member.id))
+					.map((member) => ({
+						...member,
+						status:
+							members.find((person) => person.id === member.id)?.active === false
+								? ('inactive' as const)
+								: member.status
+					}));
 				const newMembers = members
 					.filter(
 						(member) =>
-							ids.includes(member.id) && !team.members.some((existing) => existing.id === member.id)
+							ids.includes(member.id) &&
+							!currentMembers.some((existing) => existing.id === member.id)
 					)
 					.map((member) => ({
 						id: member.id,
@@ -38,7 +51,7 @@
 						status: 'active' as const
 					}));
 
-				return { ...team, members: [...team.members, ...newMembers] };
+				return { ...team, members: [...currentMembers, ...newMembers] };
 			})
 			.toSorted((a, b) => a.name.localeCompare(b.name, 'es'))
 	);
@@ -57,6 +70,10 @@
 	}
 
 	function handleMembersAdded(teamId: string, memberIds: string[]) {
+		removedMemberIds = {
+			...removedMemberIds,
+			[teamId]: (removedMemberIds[teamId] ?? []).filter((id) => !memberIds.includes(id))
+		};
 		addedMemberIds = {
 			...addedMemberIds,
 			[teamId]: [...new Set([...(addedMemberIds[teamId] ?? []), ...memberIds])]
@@ -64,6 +81,20 @@
 
 		successMessage = `${memberIds.length} ${
 			memberIds.length === 1 ? 'integrante agregado' : 'integrantes agregados'
+		} correctamente.`;
+	}
+
+	function handleMembersRemoved(teamId: string, memberIds: string[]) {
+		removedMemberIds = {
+			...removedMemberIds,
+			[teamId]: [...new Set([...(removedMemberIds[teamId] ?? []), ...memberIds])]
+		};
+		addedMemberIds = {
+			...addedMemberIds,
+			[teamId]: (addedMemberIds[teamId] ?? []).filter((id) => !memberIds.includes(id))
+		};
+		successMessage = `${memberIds.length} ${
+			memberIds.length === 1 ? 'integrante retirado' : 'integrantes retirados'
 		} correctamente.`;
 	}
 </script>
@@ -148,7 +179,9 @@
 											{team}
 											{members}
 											endpoint={addMembersEndpoint}
+											removeEndpoint={removeMembersEndpoint}
 											onadded={handleMembersAdded}
+											onremoved={handleMembersRemoved}
 										/>
 									</td>
 								</tr>

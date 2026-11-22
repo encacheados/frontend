@@ -29,3 +29,5 @@ export type AddTeamMembersInput = {
 	teamId: string;
 	membersIds: string[];
 };
+
+export type RemoveTeamMembersInput = AddTeamMembersInput;

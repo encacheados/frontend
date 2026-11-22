@@ -2,6 +2,7 @@
 	import { DropdownMenu } from 'bits-ui';
 	import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
 	import AddTeamMembersDialog from './AddTeamMembersDialog.svelte';
+	import RemoveTeamMembersDialog from './RemoveTeamMembersDialog.svelte';
 	import type { WorkspaceMember } from '#lib/types/workspace-members.ts';
 	import type { WorkspaceTeam } from '#lib/types/team-management.ts';
 
@@ -9,15 +10,20 @@
 		team,
 		members,
 		endpoint,
-		onadded
+		removeEndpoint,
+		onadded,
+		onremoved
 	}: {
 		team: WorkspaceTeam;
 		members: WorkspaceMember[];
 		endpoint: string;
+		removeEndpoint: string;
 		onadded: (teamId: string, memberIds: string[]) => void;
+		onremoved: (teamId: string, memberIds: string[]) => void;
 	} = $props();
 
 	let dialogOpen = $state(false);
+	let removeDialogOpen = $state(false);
 </script>
 
 <DropdownMenu.Root>
@@ -40,8 +46,20 @@
 			>
 				Agregar integrantes
 			</DropdownMenu.Item>
+			<DropdownMenu.Item
+				onSelect={() => (removeDialogOpen = true)}
+				class="cursor-pointer rounded-sm px-3 py-2 text-sm outline-none data-[highlighted]:bg-muted"
+			>
+				Quitar integrantes
+			</DropdownMenu.Item>
 		</DropdownMenu.Content>
 	</DropdownMenu.Portal>
 </DropdownMenu.Root>
 
 <AddTeamMembersDialog bind:open={dialogOpen} {team} {members} {endpoint} {onadded} />
+<RemoveTeamMembersDialog
+	bind:open={removeDialogOpen}
+	{team}
+	endpoint={removeEndpoint}
+	{onremoved}
+/>
