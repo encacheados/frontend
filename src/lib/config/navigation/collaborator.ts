@@ -12,6 +12,11 @@ export function getCollaboratorNavigation(workspaceId: string): NavigationItem[]
 			icon: HouseIcon
 		},
 		{ id: 'progress', label: 'Mi progreso', icon: ChartIcon },
-		{ id: 'certificates', label: 'Mis certificados', icon: GraduationCapIcon }
+		{
+			id: 'certificates',
+			label: 'Mis certificados',
+			href: `workspaces/${encodeURIComponent(workspaceId)}/certificates`,
+			icon: GraduationCapIcon
+		}
 	];
 }
