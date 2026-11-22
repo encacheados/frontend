@@ -30,6 +30,7 @@ Given('que un curso ya está publicado', async ({ page }) => {
 });
 
 When('el instructor ingresa el nombre y la descripción del curso', async ({ page }) => {
+	await page.getByRole('button', { name: '2. Información y evaluación', exact: true }).click();
 	await page.locator('#course-name').fill('Curso actualizado');
 	await page.getByLabel('Descripción').fill('Descripción actualizada');
 });
@@ -48,6 +49,7 @@ When('guarda la configuración de evaluación', async ({ page }) => {
 });
 
 When('el instructor agrega o renombra un módulo', async ({ page }) => {
+	await page.getByRole('button', { name: '3. Módulos', exact: true }).click();
 	await page.getByLabel('Nombre', { exact: true }).last().fill('Módulo principal');
 });
 
@@ -69,19 +71,21 @@ When('el instructor reemplaza o elimina un módulo', async ({ page }) => {
 });
 
 When('el instructor agrega una pregunta con al menos dos opciones', async ({ page }) => {
+	await page.getByRole('button', { name: '4. Preguntas', exact: true }).click();
 	await page.locator('#question-prompt').fill('¿Cuál es correcta?');
 	await page.getByLabel('Opción 1 (obligatoria)').fill('Sí');
 	await page.getByLabel('Opción 2 (obligatoria)').fill('No');
 });
 
 When('marca exactamente una opción como correcta', async ({ page }) => {
-	await page.getByLabel('Respuesta correcta').selectOption('0');
+	await page.getByRole('button', { name: 'Marcar opción 1 como correcta' }).click();
 	await page.getByRole('button', { name: 'Agregar pregunta' }).click();
 });
 
 When('el instructor elimina una pregunta', async ({ page }) => {
-	const remove = page.getByRole('button', { name: 'Eliminar pregunta' }).first();
-	if (await remove.isVisible()) await remove.click();
+	const remove = page.locator('form[action="?/deleteQuestion"]').first().getByRole('button');
+	await expect(remove).toBeVisible();
+	await remove.click();
 });
 
 When('el instructor abre la sección de estado del curso', async ({ page }) => {
