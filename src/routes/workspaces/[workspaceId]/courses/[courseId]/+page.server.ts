@@ -9,19 +9,57 @@ import {
 	updateCourseModule,
 	publishCourse
 } from '#lib/services/course-editor.ts';
+import {
+	getCollaboratorCourseData,
+	openCourseModule,
+	completeCourseModule
+} from '#lib/services/collaborator-course.ts';
 import { API_URL } from '$app/env/private';
 
 export const load: PageServerLoad = async ({ fetch, params, parent }) => {
 	const { workspaceContext } = await parent();
-	if (workspaceContext.role !== 'instructor')
-		error(403, 'Solo los instructores pueden editar cursos.');
+	if (workspaceContext.role === 'instructor') {
+		const result = await getCourseEditorData(fetch, API_URL, params.courseId);
+		if (!result.ok) error(result.error.status, result.error.message);
+		return { ...result.data, workspaceId: params.workspaceId, role: 'instructor' as const };
+	}
 
-	const result = await getCourseEditorData(fetch, API_URL, params.courseId);
+	const result = await getCollaboratorCourseData(fetch, API_URL, params.courseId);
 	if (!result.ok) error(result.error.status, result.error.message);
-	return { ...result.data, workspaceId: params.workspaceId };
+	return { ...result.data, workspaceId: params.workspaceId, role: 'collaborator' as const };
 };
 
 export const actions: Actions = {
+	openModule: async ({ request, fetch, params }) => {
+		const form = await request.formData();
+		const moduleId = String(form.get('moduleId') ?? '');
+		if (!moduleId)
+			return fail(400, { section: 'module-open', message: 'No se encontró el módulo.' });
+		const result = await openCourseModule(fetch, API_URL, params.courseId, moduleId);
+		if (!result.ok)
+			return fail(result.error.status, {
+				section: 'module-open',
+				message: result.error.message
+			});
+		return { section: 'module-open', success: true };
+	},
+	completeModule: async ({ request, fetch, params }) => {
+		const form = await request.formData();
+		const moduleId = String(form.get('moduleId') ?? '');
+		if (!moduleId)
+			return fail(400, { section: 'module-complete', message: 'No se encontró el módulo.' });
+		const result = await completeCourseModule(fetch, API_URL, params.courseId, moduleId);
+		if (!result.ok)
+			return fail(result.error.status, {
+				section: 'module-complete',
+				message: result.error.message
+			});
+		return {
+			section: 'module-complete',
+			progressPercentage: result.data.progressPercentage,
+			courseCompleted: result.data.courseCompleted
+		};
+	},
 	saveDetails: async ({ request, fetch, params }) => {
 		const form = await request.formData();
 		const name = String(form.get('name') ?? '').trim();
