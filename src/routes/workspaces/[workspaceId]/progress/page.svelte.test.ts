@@ -53,6 +53,11 @@ describe('Mi progreso', () => {
 		await expect
 			.element(page.getByRole('img', { name: '1 de 3 cursos completados' }))
 			.toBeVisible();
+		const completionChart = document.querySelector<HTMLElement>(
+			'[role="img"][aria-label="1 de 3 cursos completados"]'
+		);
+		expect(completionChart).not.toBeNull();
+		expect(getComputedStyle(completionChart!).backgroundImage).toContain('conic-gradient');
 		await expect
 			.element(page.getByText('Vencidos sin completar', { exact: true }).first())
 			.toBeVisible();

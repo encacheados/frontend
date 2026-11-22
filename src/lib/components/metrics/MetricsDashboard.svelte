@@ -1,4 +1,7 @@
 <script lang="ts">
+	import BookOpenIcon from '@lucide/svelte/icons/book-open';
+	import Clock3Icon from '@lucide/svelte/icons/clock-3';
+	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import type { CourseMetricState, PersonalMetrics } from '#lib/types/metrics.ts';
 
@@ -13,9 +16,13 @@
 			: 0
 	);
 	const summaryCards = $derived([
-		{ label: 'Cursos asignados', value: metrics.summary.assigned },
-		{ label: 'Cursos activos', value: metrics.summary.active },
-		{ label: 'Vencidos sin completar', value: metrics.summary.overdueIncomplete }
+		{ label: 'Cursos asignados', value: metrics.summary.assigned, icon: BookOpenIcon },
+		{ label: 'Cursos activos', value: metrics.summary.active, icon: Clock3Icon },
+		{
+			label: 'Vencidos sin completar',
+			value: metrics.summary.overdueIncomplete,
+			icon: TriangleAlertIcon
+		}
 	]);
 	const stateLabels: Record<CourseMetricState, string> = {
 		completed: 'Completado',
@@ -44,18 +51,20 @@
 <div class="space-y-8">
 	<section aria-labelledby="metrics-summary-title" class="space-y-4">
 		<h2 id="metrics-summary-title" class="text-xl font-bold">Resumen</h2>
-		<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-			<Card.Root class="border-border/60">
+		<div
+			class="grid max-w-7xl items-start gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(17rem,20rem)_repeat(3,minmax(0,1fr))]"
+		>
+			<Card.Root class="min-h-64 border-border/60">
 				<Card.Header>
 					<Card.Title>Cursos completados</Card.Title>
 					<Card.Description>Del total de cursos asignados</Card.Description>
 				</Card.Header>
-				<Card.Content class="flex flex-1 items-center justify-center pb-2">
+				<Card.Content class="flex flex-1 items-center justify-center">
 					<div
 						role="img"
 						aria-label={`${metrics.summary.completed} de ${metrics.summary.assigned} cursos completados`}
 						class="grid size-36 place-items-center rounded-full p-3"
-						style={`background: conic-gradient(var(--primary) 0 ${completionRate}%, var(--muted) ${completionRate}% 100%)`}
+						style={`background: conic-gradient(var(--primary) 0 ${completionRate}%, var(--surface-container-highest) ${completionRate}% 100%)`}
 					>
 						<div class="grid size-full place-content-center rounded-full bg-card text-center">
 							<span class="text-3xl font-bold">{completionRate}%</span>
@@ -68,9 +77,16 @@
 			</Card.Root>
 
 			{#each summaryCards as item (item.label)}
-				<Card.Root class="border-border/60">
-					<Card.Header><Card.Title>{item.label}</Card.Title></Card.Header>
-					<Card.Content class="flex flex-1 items-end">
+				<Card.Root class="min-h-40 border-border/60">
+					<Card.Header class="flex flex-row items-start justify-between gap-3">
+						<Card.Title>{item.label}</Card.Title>
+						<span
+							class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"
+						>
+							<item.icon class="size-5" aria-hidden="true" />
+						</span>
+					</Card.Header>
+					<Card.Content class="mt-auto">
 						<p class="text-4xl font-bold">{item.value}</p>
 					</Card.Content>
 				</Card.Root>
