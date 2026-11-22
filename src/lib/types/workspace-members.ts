@@ -1,6 +1,9 @@
 import type { WorkspaceRole } from './workspace.ts';
 
-export type AssignableWorkspaceRole = Extract<WorkspaceRole, 'collaborator' | 'instructor'>;
+export type AssignableWorkspaceRole = Extract<
+	WorkspaceRole,
+	'collaborator' | 'instructor' | 'auditor'
+>;
 
 export type RegisteredPerson = {
 	id: string;

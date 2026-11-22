@@ -3,6 +3,7 @@
 	import AdminHome from '#lib/components/admin/AdminHome.svelte';
 	import CollaboratorHome from '#lib/components/collaborator/CollaboratorHome.svelte';
 	import InstructorHome from '#lib/components/instructor/InstructorHome.svelte';
+	import AuditorHome from '#lib/components/auditor/AuditorHome.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -38,4 +39,6 @@
 		workspaceId={data.workspaceContext.workspace.id}
 		courses={data.home.courses}
 	/>
+{:else if data.home.role === 'auditor'}
+	<AuditorHome userName={data.workspaceContext.user.name} />
 {/if}

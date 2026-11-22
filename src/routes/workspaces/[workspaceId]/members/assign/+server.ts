@@ -13,7 +13,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 			typeof body.rut !== 'string' ||
 			!isValidRut(body.rut) ||
 			!('role' in body) ||
-			(body.role !== 'collaborator' && body.role !== 'instructor')
+			(body.role !== 'collaborator' && body.role !== 'instructor' && body.role !== 'auditor')
 		) {
 			return json(
 				{ message: 'Ingresa un RUT válido y selecciona un rol permitido.' },

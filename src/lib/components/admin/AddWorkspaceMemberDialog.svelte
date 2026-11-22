@@ -69,7 +69,8 @@
 	const roleLabels = {
 		admin: 'Administrador',
 		collaborator: 'Colaborador',
-		instructor: 'Instructor'
+		instructor: 'Instructor',
+		auditor: 'Auditor'
 	};
 
 	async function searchPerson() {
@@ -294,7 +295,7 @@
 					<fieldset disabled={searching}>
 						<legend class="mb-3 text-sm font-medium"> Rol en el workspace </legend>
 
-						<div class="grid gap-3 sm:grid-cols-2">
+						<div class="grid gap-3 sm:grid-cols-3">
 							<label
 								class="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 transition-colors has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-2 has-focus-visible:ring-primary"
 							>
@@ -327,6 +328,23 @@
 									<span class="block font-semibold">Instructor</span>
 									<span class="mt-1 block text-sm text-muted-foreground">
 										Prepara el contenido de los cursos a su cargo.
+									</span>
+								</span>
+							</label>
+							<label
+								class="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 transition-colors has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-2 has-focus-visible:ring-primary"
+							>
+								<input
+									type="radio"
+									name="member-role"
+									value="auditor"
+									bind:group={role}
+									class="mt-1 accent-primary"
+								/>
+								<span>
+									<span class="block font-semibold">Auditor</span>
+									<span class="mt-1 block text-sm text-muted-foreground">
+										Consulta las auditorías asignadas a este espacio de trabajo.
 									</span>
 								</span>
 							</label>

@@ -14,6 +14,8 @@
 				return 'Instructor';
 			case 'collaborator':
 				return 'Colaborador';
+			case 'auditor':
+				return 'Auditor';
 		}
 	}
 </script>
@@ -68,8 +70,8 @@
 									<Users size={16} class="text-primary" aria-hidden="true" />
 									<span>
 										<strong class="font-bold text-foreground">{workspace.members}</strong>
-										{workspace.members === 1 ? 'miembro' : 'miembros'}</span
-									>
+										{workspace.members === 1 ? 'miembro' : 'miembros'}
+									</span>
 								</div>
 							</div>
 						</Card.Content>
@@ -97,9 +99,9 @@
 				<Layers size={21} />
 			</div>
 			<Card.Title>Aún no tienes espacios de trabajo</Card.Title>
-			<Card.Description class="mt-2"
-				>Cuando te inviten a un espacio, aparecerá aquí.</Card.Description
-			>
+			<Card.Description class="mt-2">
+				Cuando te inviten a un espacio, aparecerá aquí.
+			</Card.Description>
 		</Card.Root>
 	{/if}
 </main>

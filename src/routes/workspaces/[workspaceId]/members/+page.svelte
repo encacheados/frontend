@@ -58,7 +58,8 @@
 	const roleLabels = {
 		admin: 'Administrador',
 		collaborator: 'Colaborador',
-		instructor: 'Instructor'
+		instructor: 'Instructor',
+		auditor: 'Auditor'
 	};
 </script>
 
