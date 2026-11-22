@@ -487,6 +487,36 @@ const server = createServer(async (req, res) => {
 		}
 		return json(res, 200, { success: true });
 	}
+	if (path === '/api/assignments/assignable-teams' && req.method === 'GET') {
+		const assignableTeams = Object.fromEntries(
+			courses
+				.filter((course) => course.status === 'published')
+				.map((course) => [
+					course.id,
+					teams
+						.map((team) => {
+							const pendingMembersCount = team.members.filter(
+								(member) =>
+									member.status === 'active' &&
+									!assignments.some(
+										(assignment) =>
+											assignment.courseId === course.id &&
+											assignment.assignmentId.endsWith(member.id)
+									)
+							).length;
+							return {
+								teamId: team.id,
+								name: team.name,
+								pendingMembersCount,
+								hasCourse: false,
+								dueAt: null
+							};
+						})
+						.filter((team) => team.pendingMembersCount > 0)
+				])
+		);
+		return json(res, 200, assignableTeams);
+	}
 
 	const courseMatch = path.match(/^\/api\/courses\/([^/]+)(.*)$/);
 	if (courseMatch) {

@@ -227,6 +227,14 @@
 							min={minimumDeadline}
 							step="60"
 							required
+							oninvalid={(event) => {
+								if (event.currentTarget.validity.rangeUnderflow) {
+									event.currentTarget.setCustomValidity(
+										'La fecha y hora deben ser al menos 24 horas después de ahora.'
+									);
+								}
+							}}
+							oninput={(event) => event.currentTarget.setCustomValidity('')}
 						/>
 						<p class="text-sm text-muted-foreground">
 							Elige una fecha y hora al menos 24 horas después de ahora. Las opciones anteriores
