@@ -1,13 +1,13 @@
 import { createServer } from 'http';
 
-const PORT = 4174;
+const PORT = Number(process.env.PORT ?? 4174);
 
-let members = [
+const initialMembers = () => [
 	{ id: 'member-admin', name: 'Admin Usuario', rut: '12345678-5', role: 'admin', active: true },
 	{
 		id: 'member-instructor',
 		name: 'Ana Instructor',
-		rut: '87654321-7',
+		rut: '87654321-4',
 		role: 'instructor',
 		active: true
 	},
@@ -19,7 +19,7 @@ let members = [
 		active: true
 	},
 	{
-		id: 'registered-person',
+		id: 'member-collaborator-2',
 		name: 'Pedro Nuevo',
 		rut: '11111111-1',
 		role: 'collaborator',
@@ -27,7 +27,12 @@ let members = [
 	}
 ];
 
-let teams = [
+const initialRegisteredPeople = () => [
+	{ id: 'registered-tomas', name: 'Tomás Herrera', rut: '8765432-K' },
+	{ id: 'registered-maria', name: 'María Registrada', rut: '20123456-5' }
+];
+
+const initialTeams = () => [
 	{
 		id: 'team-1',
 		name: 'Operaciones',
@@ -35,7 +40,7 @@ let teams = [
 	}
 ];
 
-let courses = [
+const initialCourses = () => [
 	{ id: 'course-1', title: 'Inducción de seguridad', status: 'draft', instructor: null },
 	{
 		id: 'course-2',
@@ -46,7 +51,7 @@ let courses = [
 	{ id: 'course-3', title: 'Curso retirado', status: 'retired', instructor: null }
 ];
 
-let assignments = [
+const initialAssignments = () => [
 	{
 		assignmentId: 'assignment-1',
 		courseId: 'course-2',
@@ -69,7 +74,7 @@ let assignments = [
 	}
 ];
 
-const courseDetails = new Map([
+const initialCourseDetails = () => [
 	[
 		'course-1',
 		{
@@ -109,15 +114,15 @@ const courseDetails = new Map([
 			}
 		}
 	]
-]);
+];
 
-const evaluations = new Map([
+const initialEvaluations = () => [
 	['course-1', { courseId: 'course-1', maxAttempts: null, passingScore: 70 }],
 	['course-2', { courseId: 'course-2', maxAttempts: 3, passingScore: 80 }],
 	['course-3', { courseId: 'course-3', maxAttempts: null, passingScore: 70 }]
-]);
+];
 
-const modules = new Map([
+const initialModules = () => [
 	['course-1', []],
 	[
 		'course-2',
@@ -137,9 +142,9 @@ const modules = new Map([
 		]
 	],
 	['course-3', []]
-]);
+];
 
-const questions = new Map([
+const initialQuestions = () => [
 	['course-1', []],
 	[
 		'course-2',
@@ -157,7 +162,31 @@ const questions = new Map([
 		]
 	],
 	['course-3', []]
-]);
+];
+
+let members;
+let registeredPeople;
+let teams;
+let courses;
+let assignments;
+let courseDetails;
+let evaluations;
+let modules;
+let questions;
+
+function resetState() {
+	members = initialMembers();
+	registeredPeople = initialRegisteredPeople();
+	teams = initialTeams();
+	courses = initialCourses();
+	assignments = initialAssignments();
+	courseDetails = new Map(initialCourseDetails());
+	evaluations = new Map(initialEvaluations());
+	modules = new Map(initialModules());
+	questions = new Map(initialQuestions());
+}
+
+resetState();
 
 function json(res, status, body) {
 	res.writeHead(status, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
@@ -180,6 +209,18 @@ function role(req) {
 	return 'admin';
 }
 
+function activeMemberByRut(rut) {
+	return members.find((member) => member.active && member.rut === rut);
+}
+
+function addRegisteredMember(input) {
+	const person = registeredPeople.find((item) => item.rut === input.rut);
+	if (!person) return null;
+	const member = { ...person, role: input.role, active: true };
+	members.push(member);
+	return member;
+}
+
 const server = createServer(async (req, res) => {
 	res.setHeader('Access-Control-Allow-Origin', '*');
 	res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Workspace-Id');
@@ -189,6 +230,10 @@ const server = createServer(async (req, res) => {
 	const url = new URL(req.url, `http://${req.headers.host}`);
 	const path = url.pathname;
 	if (path === '/health') return json(res, 200, { status: 'ok' });
+	if ((path === '/reset' || path === '/__reset') && req.method === 'POST') {
+		resetState();
+		return json(res, 200, { reset: true });
+	}
 
 	if (path === '/api/auth/login' && req.method === 'POST') {
 		const input = await readBody(req);
@@ -228,7 +273,7 @@ const server = createServer(async (req, res) => {
 				id: 'workspace-1',
 				name: 'Espacio Principal',
 				companyName: 'Empresa Trace',
-				members: 3,
+				members: members.length,
 				role: workspaceRole,
 				createdAt: '21 nov 2026'
 			}
@@ -241,9 +286,9 @@ const server = createServer(async (req, res) => {
 			user: {
 				id: 'user-1',
 				name:
-					selectedRole === 'instructor'
+					selectedRole === 'instructor' || selectedRole === 'instructor-empty'
 						? 'Ana Instructor'
-						: selectedRole === 'collaborator'
+						: selectedRole === 'collaborator' || selectedRole === 'collaborator-empty'
 							? 'Carlos Colaborador'
 							: 'Admin Usuario'
 			},
@@ -253,9 +298,9 @@ const server = createServer(async (req, res) => {
 
 	if (path === '/api/dashboard/summary') {
 		return json(res, 200, {
-			activeCourses: 1,
-			draftCourses: 1,
-			enrolledPeople: 3,
+			activeCourses: courses.filter((course) => course.status === 'published').length,
+			draftCourses: courses.filter((course) => course.status === 'draft').length,
+			enrolledPeople: members.filter((member) => member.active).length,
 			compliancePercentage: 75
 		});
 	}
@@ -265,16 +310,22 @@ const server = createServer(async (req, res) => {
 		]);
 	}
 	if (path === '/api/dashboard/deadlines') {
-		return json(res, 200, {
-			events: [
-				{
-					id: 'deadline-1',
+		const from = url.searchParams.get('from');
+		const to = url.searchParams.get('to');
+		const events = [];
+		if (from && to) {
+			const start = new Date(from);
+			const dueAt = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 25, 12));
+			if (dueAt >= new Date(from) && dueAt < new Date(to)) {
+				events.push({
+					id: `deadline-${start.getUTCFullYear()}-${start.getUTCMonth() + 1}`,
 					courseId: 'course-2',
 					courseName: 'Prevención de riesgos',
-					dueAt: '2026-11-25T12:00:00Z'
-				}
-			]
-		});
+					dueAt: dueAt.toISOString()
+				});
+			}
+		}
+		return json(res, 200, { events });
 	}
 	if (path === '/api/me/courses') {
 		const selectedRole = role(req);
@@ -321,7 +372,7 @@ const server = createServer(async (req, res) => {
 		});
 		evaluations.set(course.id, {
 			courseId: course.id,
-			maxAttempts: null,
+			maxAttempts: input.maxAttempts ?? null,
 			passingScore: input.passingScore
 		});
 		modules.set(course.id, []);
@@ -341,25 +392,29 @@ const server = createServer(async (req, res) => {
 	}
 	if (path === '/api/workspaces/members' && req.method === 'POST') {
 		const input = await readBody(req);
-		const registered = members.find((member) => member.rut === input.rut);
-		if (!registered) return json(res, 404, { message: 'No hay una persona registrada.' });
-		registered.role = input.role;
-		registered.active = true;
-		return json(res, 201, registered);
+		if (activeMemberByRut(input.rut)) {
+			return json(res, 409, { message: 'La persona ya pertenece al workspace.' });
+		}
+		const member = addRegisteredMember(input);
+		if (!member) return json(res, 404, { message: 'No hay una persona registrada.' });
+		return json(res, 201, member);
 	}
 	if (path.startsWith('/api/workspaces/members/lookup')) {
 		const rut = url.searchParams.get('rut');
-		const registered = members.find((member) => member.rut === rut);
-		return registered?.active
-			? json(res, 409, { message: 'La persona ya pertenece al workspace.' })
-			: registered
-				? json(res, 200, { id: registered.id, name: registered.name, rut: registered.rut })
-				: json(res, 404, { message: 'No hay una persona registrada con este RUT.' });
+		const registered = activeMemberByRut(rut);
+		if (registered) return json(res, 409, { message: 'La persona ya pertenece al workspace.' });
+		const person = registeredPeople.find((item) => item.rut === rut);
+		return person
+			? json(res, 200, { id: person.id, name: person.name, rut: person.rut })
+			: json(res, 404, { message: 'No hay una persona registrada con este RUT.' });
 	}
 	if (path === '/api/teams') {
 		if (req.method === 'GET') return json(res, 200, { teams });
 		if (req.method === 'POST') {
 			const input = await readBody(req);
+			if (teams.some((team) => team.name.toLowerCase() === input.name.toLowerCase())) {
+				return json(res, 409, { message: 'Ya existe un equipo con ese nombre.' });
+			}
 			const team = {
 				id: `team-${teams.length + 1}`,
 				name: input.name,
@@ -395,7 +450,11 @@ const server = createServer(async (req, res) => {
 		if (suffix === '' && req.method === 'GET') return json(res, 200, detail);
 		if (suffix === '' && req.method === 'PATCH') {
 			const input = await readBody(req);
-			if (input.name !== undefined) detail.name = input.name;
+			if (input.name !== undefined) {
+				detail.name = input.name;
+				const course = courses.find((item) => item.id === courseId);
+				if (course) course.title = input.name;
+			}
 			if (input.description !== undefined) detail.description = input.description;
 			if (input.passingScore !== undefined)
 				evaluations.get(courseId).passingScore = input.passingScore;
@@ -462,6 +521,13 @@ const server = createServer(async (req, res) => {
 			detail.readiness = { ready: true, missing: [] };
 			return json(res, 201, question);
 		}
+		if (/^\/modules\/[^/]+$/.test(suffix) && req.method === 'PATCH') {
+			const input = await readBody(req);
+			const id = suffix.split('/').pop();
+			const module = (modules.get(courseId) ?? []).find((item) => item.id === id);
+			if (module && input.name !== undefined) module.name = input.name;
+			return json(res, 200, module);
+		}
 		if (/^\/modules\/[^/]+$/.test(suffix) && req.method === 'DELETE') {
 			const id = suffix.split('/').pop();
 			modules.set(
@@ -484,22 +550,22 @@ const server = createServer(async (req, res) => {
 			if (course) course.status = 'published';
 			return json(res, 200, { published: true });
 		}
+		if (suffix === '/instructor' && req.method === 'POST') {
+			const input = await readBody(req);
+			const instructor =
+				members.find((member) => member.rut === input.instructorRut) ??
+				members.find((member) => member.id === 'member-instructor');
+			const course = courses.find((item) => item.id === courseId);
+			if (course && instructor)
+				course.instructor = {
+					id: instructor.id,
+					name: instructor.name,
+					status: 'active'
+				};
+			return json(res, 201, { courseId, instructor: course?.instructor });
+		}
 	}
 
-	if (path === '/api/teams' && req.method === 'POST') {
-		const input = await readBody(req);
-		const team = {
-			id: `team-${teams.length + 1}`,
-			name: input.name,
-			members: (input.membersIds ?? []).map((id) => ({
-				id,
-				name: members.find((member) => member.id === id)?.name ?? id,
-				status: 'active'
-			}))
-		};
-		teams.push(team);
-		return json(res, 201, { id: team.id, name: team.name, members: input.membersIds });
-	}
 	if (path === '/api/assignments' && req.method === 'POST') {
 		const input = await readBody(req);
 		const course = courses.find((item) => item.id === input.courseId);
@@ -529,13 +595,6 @@ const server = createServer(async (req, res) => {
 			skippedAssignmentsCount: teamMembers.length - created
 		});
 	}
-	if (/^\/api\/courses\/[^/]+\/instructor$/.test(path) && req.method === 'POST') {
-		const courseId = path.split('/')[3];
-		const course = courses.find((item) => item.id === courseId);
-		if (course)
-			course.instructor = { id: 'member-instructor', name: 'Ana Instructor', status: 'active' };
-		return json(res, 201, { courseId, instructor: course?.instructor });
-	}
 	if (path === '/signed-upload' && req.method === 'PUT') {
 		return json(res, 200, { uploaded: true });
 	}
@@ -543,6 +602,6 @@ const server = createServer(async (req, res) => {
 	json(res, 404, { error: 'Not found' });
 });
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen(PORT, () => {
 	console.log(`Mock API server running on http://127.0.0.1:${PORT}`);
 });

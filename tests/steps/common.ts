@@ -1,7 +1,11 @@
 import { createBdd } from 'playwright-bdd';
 import { expect, Page } from '@playwright/test';
 
-export const { Given, When, Then } = createBdd();
+export const { Given, When, Then, Before } = createBdd();
+
+Before(async () => {
+	await fetch('http://127.0.0.1:4174/reset', { method: 'POST' });
+});
 
 export async function navigateToPage(page: Page, path: string) {
 	await page.goto(path);

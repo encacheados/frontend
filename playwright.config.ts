@@ -8,6 +8,7 @@ const testDir = defineBddConfig({
 
 export default defineConfig({
 	testDir,
+	workers: 1,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
 	reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
