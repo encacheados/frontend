@@ -6,6 +6,7 @@
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import Button from '#lib/components/ui/Button.svelte';
 	import loginBg from '#lib/assets/login-img.jpg';
+	import traceLogo from '#lib/assets/favicon.svg';
 	import { resolve } from '$app/paths';
 
 	let { form }: PageProps = $props();
@@ -24,10 +25,7 @@
 				href={resolve('/')}
 				aria-label="Trace, inicio"
 			>
-				<span
-					class="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground text-[1.15rem]"
-					aria-hidden="true">T</span
-				>
+				<img src={traceLogo} alt="" class="size-9" />
 				<span>Trace</span>
 			</a>
 

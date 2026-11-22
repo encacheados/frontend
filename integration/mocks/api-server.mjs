@@ -24,6 +24,13 @@ const initialMembers = () => [
 		rut: '11111111-1',
 		role: 'collaborator',
 		active: true
+	},
+	{
+		id: 'member-auditor',
+		name: 'Daniela Auditora',
+		rut: '99999999-9',
+		role: 'auditor',
+		active: true
 	}
 ];
 
@@ -37,6 +44,11 @@ const initialTeams = () => [
 		id: 'team-1',
 		name: 'Operaciones',
 		members: [{ id: 'member-collaborator', name: 'Carlos Colaborador', status: 'active' }]
+	},
+	{
+		id: 'team-2',
+		name: 'Zona Sur',
+		members: [{ id: 'member-collaborator-2', name: 'Pedro Nuevo', status: 'active' }]
 	}
 ];
 
@@ -187,6 +199,8 @@ let courseDetails;
 let evaluations;
 let modules;
 let questions;
+let auditTeamCourses;
+let createdAudits;
 
 function resetState() {
 	members = initialMembers();
@@ -200,6 +214,11 @@ function resetState() {
 	evaluations = new Map(initialEvaluations());
 	modules = new Map(initialModules());
 	questions = new Map(initialQuestions());
+	auditTeamCourses = [
+		{ courseId: 'course-2', teamId: 'team-1', dueAt: '2026-12-15T20:00:00.000Z' },
+		{ courseId: 'course-2', teamId: 'team-2', dueAt: null }
+	];
+	createdAudits = [];
 }
 
 resetState();
@@ -229,6 +248,19 @@ function activeMemberByRut(rut) {
 	return members.find((member) => member.active && member.rut === rut);
 }
 
+function activeAuditTeam(teamId) {
+	const team = teams.find((item) => item.id === teamId);
+	return team?.members.some(
+		(member) =>
+			member.status === 'active' &&
+			members.some(
+				(person) => person.id === member.id && person.role === 'collaborator' && person.active
+			)
+	)
+		? team
+		: null;
+}
+
 function addRegisteredMember(input) {
 	const person = registeredPeople.find((item) => item.rut === input.rut);
 	if (!person) return null;
@@ -249,6 +281,14 @@ const server = createServer(async (req, res) => {
 	if ((path === '/reset' || path === '/__reset') && req.method === 'POST') {
 		resetState();
 		return json(res, 200, { reset: true });
+	}
+	if (path === '/__audits' && req.method === 'GET') {
+		return json(res, 200, { audits: createdAudits });
+	}
+	if (path === '/__audits/revoke-team' && req.method === 'POST') {
+		const { teamId } = await readBody(req);
+		auditTeamCourses = auditTeamCourses.filter((assignment) => assignment.teamId !== teamId);
+		return json(res, 200, { revoked: true });
 	}
 	if (path === '/__certificates/downloads' && req.method === 'GET') {
 		return json(res, 200, { requests: certificateDownloadRequests });
@@ -392,7 +432,22 @@ const server = createServer(async (req, res) => {
 	}
 
 	if (path === '/api/courses' && req.method === 'GET') {
-		return json(res, 200, { courses, total: courses.length });
+		const status = url.searchParams.get('status');
+		const auditEligible = url.searchParams.get('auditEligible') === 'true';
+		const filteredCourses = courses.filter(
+			(course) =>
+				(!status || course.status === status) &&
+				(!auditEligible ||
+					auditTeamCourses.some(
+						(assignment) => assignment.courseId === course.id && activeAuditTeam(assignment.teamId)
+					))
+		);
+		const skip = Number(url.searchParams.get('skip') ?? 0);
+		const take = Number(url.searchParams.get('take') ?? filteredCourses.length);
+		return json(res, 200, {
+			courses: filteredCourses.slice(skip, skip + take),
+			total: filteredCourses.length
+		});
 	}
 	if (path === '/api/courses' && req.method === 'POST') {
 		const input = await readBody(req);
@@ -428,13 +483,23 @@ const server = createServer(async (req, res) => {
 	}
 
 	if (path === '/api/workspaces/members' && req.method === 'GET') {
+		const filteredMembers = members.filter(
+			(member) =>
+				(!url.searchParams.has('role') || member.role === url.searchParams.get('role')) &&
+				(!url.searchParams.has('status') ||
+					(member.active ? 'active' : 'inactive') === url.searchParams.get('status'))
+		);
+		const skip = Number(url.searchParams.get('skip') ?? 0);
+		const take = Number(url.searchParams.get('take') ?? filteredMembers.length);
 		return json(res, 200, {
-			members: members.map(({ active, role: memberRole, ...member }) => ({
-				...member,
-				role: memberRole,
-				status: active ? 'active' : 'inactive'
-			})),
-			total: members.length
+			members: filteredMembers
+				.slice(skip, skip + take)
+				.map(({ active, role: memberRole, ...member }) => ({
+					...member,
+					role: memberRole,
+					status: active ? 'active' : 'inactive'
+				})),
+			total: filteredMembers.length
 		});
 	}
 	if (path === '/api/workspaces/members' && req.method === 'POST') {
@@ -486,6 +551,93 @@ const server = createServer(async (req, res) => {
 			}
 		}
 		return json(res, 200, { success: true });
+	}
+	if (path === '/api/assignments/assignable-teams' && req.method === 'GET') {
+		const assignableTeams = Object.fromEntries(
+			courses
+				.filter((course) => course.status === 'published')
+				.map((course) => [
+					course.id,
+					teams
+						.map((team) => {
+							const pendingMembersCount = team.members.filter(
+								(member) =>
+									member.status === 'active' &&
+									!assignments.some(
+										(assignment) =>
+											assignment.courseId === course.id &&
+											assignment.assignmentId.endsWith(member.id)
+									)
+							).length;
+							return {
+								teamId: team.id,
+								name: team.name,
+								pendingMembersCount,
+								hasCourse: false,
+								dueAt: null
+							};
+						})
+						.filter((team) => team.pendingMembersCount > 0)
+				])
+		);
+		return json(res, 200, assignableTeams);
+	}
+	const auditTeamsMatch = path.match(/^\/api\/courses\/([^/]+)\/audit-teams$/);
+	if (auditTeamsMatch && req.method === 'GET') {
+		const course = courses.find((item) => item.id === auditTeamsMatch[1]);
+		if (!course) return json(res, 404, { message: 'Curso no encontrado.' });
+		return json(res, 200, {
+			course: { id: course.id, title: course.title, courseVersionId: 'version-1' },
+			teams: auditTeamCourses
+				.filter((assignment) => assignment.courseId === course.id)
+				.map((assignment) => {
+					const team = activeAuditTeam(assignment.teamId);
+					return (
+						team && {
+							id: team.id,
+							name: team.name,
+							activeCollaboratorCount: team.members.filter((member) => member.status === 'active')
+								.length,
+							dueAt: assignment.dueAt
+						}
+					);
+				})
+				.filter(Boolean)
+		});
+	}
+	if (path === '/api/audits' && req.method === 'POST') {
+		const input = await readBody(req);
+		const course = courses.find((item) => item.id === input.courseId);
+		const auditor = members.find(
+			(member) => member.id === input.auditorId && member.role === 'auditor' && member.active
+		);
+		if (
+			!course ||
+			course.status !== 'published' ||
+			!auditor ||
+			!Array.isArray(input.teamIds) ||
+			input.teamIds.length === 0 ||
+			input.teamIds.some(
+				(teamId) =>
+					!auditTeamCourses.some(
+						(assignment) => assignment.courseId === course.id && assignment.teamId === teamId
+					) || !activeAuditTeam(teamId)
+			)
+		) {
+			return json(res, 409, { message: 'La selección ya no está disponible.' });
+		}
+		const audit = {
+			id: `audit-${createdAudits.length + 1}`,
+			capturedAt: new Date().toISOString(),
+			auditor: { id: auditor.id, name: auditor.name },
+			course: { id: course.id, title: course.title, courseVersionId: 'version-1' },
+			teams: input.teamIds.map((teamId) => {
+				const team = teams.find((item) => item.id === teamId);
+				return { id: team.id, name: team.name };
+			})
+		};
+		createdAudits.push(audit);
+		return json(res, 201, audit);
 	}
 
 	const courseMatch = path.match(/^\/api\/courses\/([^/]+)(.*)$/);

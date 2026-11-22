@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { Workspace, WorkspaceContext, WorkspaceRole } from '#lib/types/workspace.ts';
 
-const roles = new Set<WorkspaceRole>(['admin', 'instructor', 'collaborator']);
+const roles = new Set<WorkspaceRole>(['admin', 'instructor', 'collaborator', 'auditor']);
 
 export async function getWorkspaceContext(
 	fetch: typeof globalThis.fetch,

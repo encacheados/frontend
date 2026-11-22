@@ -33,6 +33,7 @@ export function getAdminNavigation(workspaceId: string): NavigationItem[] {
 		{
 			id: 'audit',
 			label: 'Auditoría',
+			href: `workspaces/${encodeURIComponent(workspaceId)}/audits`,
 			icon: ClipboardCheckIcon
 		}
 	];

@@ -79,7 +79,7 @@ When(
 When('el administrador crea un equipo y selecciona colaboradores', async ({ page }) => {
 	await page.getByRole('button', { name: 'Crear equipo', exact: true }).last().click();
 	await page.getByLabel('Nombre del equipo').fill('Equipo Seguridad');
-	await page.getByLabel(/Carlos Colaborador/).check();
+	await page.getByRole('checkbox', { name: /Carlos Colaborador/ }).check();
 	await page.getByRole('button', { name: 'Crear equipo', exact: true }).last().click();
 });
 

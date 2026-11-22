@@ -133,7 +133,8 @@ describe('Workspace member assignment', () => {
 
 	it.each([
 		{ rut: '22.222.222-2', name: 'Valentina Rojas', role: 'Colaborador', otherRole: 'Instructor' },
-		{ rut: '8.765.432-k', name: 'Tomás Herrera', role: 'Instructor', otherRole: 'Colaborador' }
+		{ rut: '8.765.432-k', name: 'Tomás Herrera', role: 'Instructor', otherRole: 'Colaborador' },
+		{ rut: '22.222.222-2', name: 'Valentina Rojas', role: 'Auditor', otherRole: 'Instructor' }
 	])(
 		'adds $role only after confirmation and prevents a second role for the same person',
 		async ({ rut, name, role, otherRole }) => {

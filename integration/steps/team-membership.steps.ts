@@ -13,7 +13,7 @@ Given('que un equipo existente contiene colaboradores activos', async ({ page })
 When('el administrador agrega un colaborador disponible al equipo', async ({ page }) => {
 	await page.getByRole('button', { name: 'Acciones para Operaciones' }).click();
 	await page.getByText('Agregar integrantes', { exact: true }).click();
-	await page.getByLabel(/Pedro Nuevo/).check();
+	await page.getByRole('checkbox', { name: /Pedro Nuevo/ }).check();
 	await page.getByRole('button', { name: 'Agregar integrantes', exact: true }).last().click();
 });
 

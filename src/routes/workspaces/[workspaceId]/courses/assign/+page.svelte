@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { invalidateAll } from '$app/navigation';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
@@ -20,6 +21,7 @@
 		teamSuccess =
 			`Asignaciones creadas: ${assignment.createdAssignmentsCount}. ` +
 			`Personas que ya tenían el curso: ${assignment.skippedAssignmentsCount}.`;
+		void invalidateAll();
 	}
 
 	let assignedInstructors = $state<AssignInstructorResponse[]>([]);
@@ -164,7 +166,7 @@
 							endpoint={managementEndpoint}
 							{courses}
 							teams={data.teamList.teams}
-							members={data.members}
+							assignableTeams={data.assignableTeams}
 							onassigned={handleTeamAssigned}
 						/>
 					{/if}
