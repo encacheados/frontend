@@ -74,6 +74,18 @@ const initialAssignments = () => [
 	}
 ];
 
+const initialCertificates = () =>
+	Array.from({ length: 22 }, (_, index) => {
+		const number = String(index + 1).padStart(2, '0');
+		return {
+			id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+			courseId: `11111111-1111-4111-8111-${String(index + 1).padStart(12, '0')}`,
+			courseTitle: `Curso ${number}`,
+			issuedAt: '2026-11-22T12:00:00.000Z',
+			fileName: `curso-${number}.pdf`
+		};
+	});
+
 const initialCourseDetails = () => [
 	[
 		'course-1',
@@ -169,6 +181,8 @@ let registeredPeople;
 let teams;
 let courses;
 let assignments;
+let certificates;
+let certificateDownloadRequests;
 let courseDetails;
 let evaluations;
 let modules;
@@ -180,6 +194,8 @@ function resetState() {
 	teams = initialTeams();
 	courses = initialCourses();
 	assignments = initialAssignments();
+	certificates = initialCertificates();
+	certificateDownloadRequests = [];
 	courseDetails = new Map(initialCourseDetails());
 	evaluations = new Map(initialEvaluations());
 	modules = new Map(initialModules());
@@ -233,6 +249,9 @@ const server = createServer(async (req, res) => {
 	if ((path === '/reset' || path === '/__reset') && req.method === 'POST') {
 		resetState();
 		return json(res, 200, { reset: true });
+	}
+	if (path === '/__certificates/downloads' && req.method === 'GET') {
+		return json(res, 200, { requests: certificateDownloadRequests });
 	}
 
 	if (path === '/api/auth/login' && req.method === 'POST') {
@@ -342,6 +361,34 @@ const server = createServer(async (req, res) => {
 	if (path === '/api/me/assignments') {
 		if (role(req) === 'collaborator-empty') return json(res, 200, []);
 		return json(res, 200, assignments);
+	}
+	if (path === '/api/me/certificates' && req.method === 'GET') {
+		const skip = Number(url.searchParams.get('skip') ?? 0);
+		const take = Number(url.searchParams.get('take') ?? 20);
+		return json(res, 200, {
+			certificates: certificates.slice(skip, skip + take),
+			total: certificates.length
+		});
+	}
+	if (path === '/api/me/certificates/download' && req.method === 'POST') {
+		const body = await readBody(req);
+		certificateDownloadRequests.push({ kind: 'zip', certificateIds: body?.certificateIds });
+		res.writeHead(200, {
+			'Content-Type': 'application/zip',
+			'Content-Disposition': 'attachment; filename="certificados.zip"'
+		});
+		return res.end(Buffer.from('UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==', 'base64'));
+	}
+	const certificateDownloadMatch = path.match(/^\/api\/me\/certificates\/([^/]+)\/download$/);
+	if (certificateDownloadMatch && req.method === 'GET') {
+		const certificate = certificates.find((item) => item.id === certificateDownloadMatch[1]);
+		if (!certificate) return json(res, 404, { message: 'Certificado no encontrado.' });
+		certificateDownloadRequests.push({ kind: 'pdf', certificateId: certificate.id });
+		res.writeHead(200, {
+			'Content-Type': 'application/pdf',
+			'Content-Disposition': `attachment; filename="${certificate.fileName}"`
+		});
+		return res.end(Buffer.from('%PDF-1.4\n% Trace certificate mock\n%%EOF\n'));
 	}
 
 	if (path === '/api/courses' && req.method === 'GET') {

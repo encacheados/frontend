@@ -24,8 +24,8 @@ export default defineConfig({
 			reuseExistingServer: !process.env.CI
 		},
 		{
-			command:
-				'API_URL=http://127.0.0.1:4174 npm run build && API_URL=http://127.0.0.1:4174 npm run preview',
+			command: 'npm run build && npm run preview',
+			env: { API_URL: 'http://127.0.0.1:4174' },
 			port: 4173,
 			reuseExistingServer: !process.env.CI
 		}

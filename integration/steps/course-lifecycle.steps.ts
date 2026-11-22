@@ -33,6 +33,7 @@ When('el administrador asigna un instructor al curso', async ({ page }) => {
 When('el instructor prepara los detalles, materiales y evaluación', async ({ page }) => {
 	await authenticate(page, 'instructor');
 	await page.goto(`/workspaces/workspace-1/courses/${lifecycleCourseId}`);
+	await page.getByRole('button', { name: '2. Información y evaluación', exact: true }).click();
 	await page.locator('#course-name').fill('Ciclo integral');
 	await page.getByLabel('Descripción').fill('Curso completo de integración.');
 	await page.getByRole('button', { name: 'Guardar' }).first().click();
@@ -41,6 +42,7 @@ When('el instructor prepara los detalles, materiales y evaluación', async ({ pa
 	await page.getByLabel('Puntaje mínimo de aprobación (%)').fill('80');
 	await page.getByRole('button', { name: 'Guardar' }).nth(1).click();
 
+	await page.getByRole('button', { name: '3. Módulos', exact: true }).click();
 	await page.getByLabel('Nombre', { exact: true }).last().fill('Módulo integral');
 	await page.getByLabel('Archivo', { exact: true }).setInputFiles({
 		name: 'ciclo.pdf',
@@ -49,14 +51,16 @@ When('el instructor prepara los detalles, materiales y evaluación', async ({ pa
 	});
 	await page.getByRole('button', { name: 'Agregar módulo' }).click();
 
+	await page.getByRole('button', { name: '4. Preguntas', exact: true }).click();
 	await page.locator('#question-prompt').fill('¿Completaste el curso integral?');
 	await page.getByLabel('Opción 1 (obligatoria)').fill('Sí');
 	await page.getByLabel('Opción 2 (obligatoria)').fill('No');
-	await page.getByLabel('Respuesta correcta').selectOption('0');
+	await page.getByRole('button', { name: 'Marcar opción 1 como correcta' }).click();
 	await page.getByRole('button', { name: 'Agregar pregunta' }).click();
 });
 
 When('el instructor publica el curso', async ({ page }) => {
+	await page.getByRole('button', { name: '1. Estado', exact: true }).click();
 	await expect(page.getByRole('button', { name: 'Listo para asignar' })).toBeEnabled();
 	await page.getByRole('button', { name: 'Listo para asignar' }).click();
 });
