@@ -163,6 +163,36 @@ jobs:
           path: coverage/
           retention-days: 7
 
+  integration:
+    name: Integration
+    needs: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Configurar npm
+        run: npm install --global npm@11.12.1
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Correr tests de integración
+        run: npm run test:integration
+      - name: Subir reporte de Playwright
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: integration-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
   build:
     name: Build
     needs: test
@@ -286,7 +316,7 @@ jobs:
   # Bot de PR: publica (o actualiza) un comentario con el resultado de los checks
   pr-comment:
     name: Comentario en el PR
-    needs: [semgrep, trivy, lint, typecheck, test, build, e2e, sonarqube]
+    needs: [semgrep, trivy, lint, typecheck, test, integration, build, e2e, sonarqube, lighthouse]
     # Corre aunque algún job falle; desde cd.yml (push a main) se omite
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
@@ -318,6 +348,12 @@ jobs:
         with:
           name: sonarqube-reports
           path: artifacts/sonarqube
+      - name: Descargar reporte de Lighthouse
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: lighthouse-report
+          path: artifacts/lighthouse
       - name: Descargar cobertura
         continue-on-error: true
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
@@ -331,12 +367,15 @@ jobs:
           RESULT_LINT: ${{ needs.lint.result }}
           RESULT_TYPECHECK: ${{ needs.typecheck.result }}
           RESULT_TEST: ${{ needs.test.result }}
+          RESULT_INTEGRATION: ${{ needs.integration.result }}
           RESULT_BUILD: ${{ needs.build.result }}
           RESULT_E2E: ${{ needs.e2e.result }}
           RESULT_SONARQUBE: ${{ needs.sonarqube.result }}
+          RESULT_LIGHTHOUSE: ${{ needs.lighthouse.result }}
           SEMGREP_JSON: artifacts/semgrep/semgrep.json
           TRIVY_JSON: artifacts/trivy/trivy-report.json
           SONAR_DIR: artifacts/sonarqube
+          LIGHTHOUSE_DIR: artifacts/lighthouse
           COVERAGE_JSON: coverage/coverage-summary.json
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node .github/scripts/pr-comment.js > comment.md
@@ -355,3 +394,38 @@ jobs:
           else
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -F body=@comment.md > /dev/null
           fi
+
+  lighthouse:
+    name: Lighthouse
+    needs: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Configurar npm
+        run: npm install --global npm@11.12.1
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Compilar
+        run: npm run build
+        env:
+          API_URL: http://localhost:8080
+      - name: Lighthouse CI
+        run: npx --no-install lhci autorun
+        env:
+          API_URL: http://localhost:8080
+      - name: Subir reportes de Lighthouse
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
