@@ -29,7 +29,9 @@ When('asigna un curso publicado a ese equipo', async ({ page }) => {
 Then('el equipo muestra al nuevo integrante', async ({ page }) => {
 	await page.goto('/workspaces/workspace-1/members');
 	await page.getByRole('tab', { name: 'Equipos' }).click();
-	await expect(page.getByRole('tabpanel', { name: 'Equipos' }).getByText('Pedro Nuevo').first()).toBeVisible();
+	await expect(
+		page.getByRole('tabpanel', { name: 'Equipos' }).getByText('Pedro Nuevo').first()
+	).toBeVisible();
 });
 
 Then('el colaborador agregado recibe la asignación del curso', async ({ page }) => {

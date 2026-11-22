@@ -1,7 +1,4 @@
-import {
-  Given, Then,
-  expectTextVisible, navigateToPage, expectElementVisible
-} from "./common";
+import { Given, Then, expectTextVisible, navigateToPage, expectElementVisible } from './common';
 
 /**
  * Navigation Steps

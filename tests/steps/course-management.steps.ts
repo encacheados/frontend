@@ -4,37 +4,55 @@ import { authenticate } from './common';
 
 const { Given, When, Then } = createBdd();
 
-Given('que un administrador autenticado abre la gestión de usuarios del espacio de trabajo', async ({ page }) => {
-	await authenticate(page, 'admin');
-	await page.goto('/workspaces/workspace-1/members');
-});
+Given(
+	'que un administrador autenticado abre la gestión de usuarios del espacio de trabajo',
+	async ({ page }) => {
+		await authenticate(page, 'admin');
+		await page.goto('/workspaces/workspace-1/members');
+	}
+);
 
-Given('que un administrador autenticado gestiona los equipos del espacio de trabajo', async ({ page }) => {
-	await authenticate(page, 'admin');
-	await page.goto('/workspaces/workspace-1/members');
-	await page.getByRole('tab', { name: 'Equipos' }).click();
-});
+Given(
+	'que un administrador autenticado gestiona los equipos del espacio de trabajo',
+	async ({ page }) => {
+		await authenticate(page, 'admin');
+		await page.goto('/workspaces/workspace-1/members');
+		await page.getByRole('tab', { name: 'Equipos' }).click();
+	}
+);
 
-Given('que un administrador autenticado abre la página de cursos del espacio de trabajo', async ({ page }) => {
-	await authenticate(page, 'admin');
-	await page.goto('/workspaces/workspace-1/courses');
-});
+Given(
+	'que un administrador autenticado abre la página de cursos del espacio de trabajo',
+	async ({ page }) => {
+		await authenticate(page, 'admin');
+		await page.goto('/workspaces/workspace-1/courses');
+	}
+);
 
-Given('que un administrador autenticado abre el diálogo de creación de cursos', async ({ page }) => {
-	await authenticate(page, 'admin');
-	await page.goto('/workspaces/workspace-1/courses');
-	await page.getByRole('button', { name: 'Crear curso', exact: true }).last().click();
-});
+Given(
+	'que un administrador autenticado abre el diálogo de creación de cursos',
+	async ({ page }) => {
+		await authenticate(page, 'admin');
+		await page.goto('/workspaces/workspace-1/courses');
+		await page.getByRole('button', { name: 'Crear curso', exact: true }).last().click();
+	}
+);
 
-Given('que un colaborador o instructor solicita una ruta exclusiva para administradores', async ({ page }) => {
-	await authenticate(page, 'collaborator');
-});
+Given(
+	'que un colaborador o instructor solicita una ruta exclusiva para administradores',
+	async ({ page }) => {
+		await authenticate(page, 'collaborator');
+	}
+);
 
-When('el administrador ingresa el RUT válido de una persona registrada y elige un rol', async ({ page }) => {
-	await page.getByRole('button', { name: 'Agregar persona' }).click();
-	await page.getByLabel('RUT de la persona').fill('11111111-1');
-	await page.getByRole('radio', { name: /Instructor/ }).check();
-});
+When(
+	'el administrador ingresa el RUT válido de una persona registrada y elige un rol',
+	async ({ page }) => {
+		await page.getByRole('button', { name: 'Agregar persona' }).click();
+		await page.getByLabel('RUT de la persona').fill('11111111-1');
+		await page.getByRole('radio', { name: /Instructor/ }).check();
+	}
+);
 
 When('confirma la asignación', async ({ page }) => {
 	await page.getByRole('button', { name: 'Continuar' }).click();
@@ -49,11 +67,14 @@ When('el administrador busca un RUT que no está registrado', async ({ page }) =
 	await page.getByRole('button', { name: 'Continuar' }).click();
 });
 
-When('el administrador busca a una persona que ya pertenece al espacio de trabajo', async ({ page }) => {
-	await page.getByLabel('RUT de la persona').fill('22222222-2');
-	await page.getByRole('radio', { name: /Colaborador/ }).check();
-	await page.getByRole('button', { name: 'Continuar' }).click();
-});
+When(
+	'el administrador busca a una persona que ya pertenece al espacio de trabajo',
+	async ({ page }) => {
+		await page.getByLabel('RUT de la persona').fill('22222222-2');
+		await page.getByRole('radio', { name: /Colaborador/ }).check();
+		await page.getByRole('button', { name: 'Continuar' }).click();
+	}
+);
 
 When('el administrador crea un equipo y selecciona colaboradores', async ({ page }) => {
 	await page.getByRole('button', { name: 'Crear equipo', exact: true }).last().click();
@@ -85,10 +106,13 @@ Then('el administrador puede cambiar a la gestión de equipos', async ({ page })
 	await expect(page.getByRole('tab', { name: 'Equipos' })).toBeVisible();
 });
 
-Then('el administrador puede crear equipos y gestionar la membresía de los equipos', async ({ page }) => {
-	await page.getByRole('tab', { name: 'Equipos' }).click();
-	await expect(page.getByRole('button', { name: 'Crear equipo' }).first()).toBeVisible();
-});
+Then(
+	'el administrador puede crear equipos y gestionar la membresía de los equipos',
+	async ({ page }) => {
+		await page.getByRole('tab', { name: 'Equipos' }).click();
+		await expect(page.getByRole('button', { name: 'Crear equipo' }).first()).toBeVisible();
+	}
+);
 
 Then('la persona aparece en la lista de miembros activos con ese rol', async ({ page }) => {
 	await expect(page.getByText(/Pedro Nuevo|Ana Instructor|María Registrada/).first()).toBeVisible();
@@ -105,7 +129,10 @@ Then('el equipo aparece en la lista de equipos', async ({ page }) => {
 	await expect(page.getByRole('rowheader', { name: 'Equipo Seguridad' })).toBeVisible();
 });
 
-Then('los colaboradores activos seleccionados se convierten en miembros del equipo', async () => {});
+Then(
+	'los colaboradores activos seleccionados se convierten en miembros del equipo',
+	async () => {}
+);
 
 Then('el administrador ve los cursos disponibles, sus estados e instructores', async ({ page }) => {
 	await expect(page.getByRole('heading', { name: 'Cursos disponibles' })).toBeVisible();
@@ -119,9 +146,12 @@ Then('el administrador puede abrir la página de asignación de cursos', async (
 	await expect(page.getByRole('link', { name: 'Asignar curso' })).toBeVisible();
 });
 
-Then('se agrega un curso en borrador a la lista de cursos del espacio de trabajo', async ({ page }) => {
-	await expect(page.getByRole('rowheader', { name: 'Curso nuevo' })).toBeVisible();
-});
+Then(
+	'se agrega un curso en borrador a la lista de cursos del espacio de trabajo',
+	async ({ page }) => {
+		await expect(page.getByRole('rowheader', { name: 'Curso nuevo' })).toBeVisible();
+	}
+);
 
 Then('aún no se asigna ningún instructor', async ({ page }) => {
 	await expect(page.getByText('Sin asignar').first()).toBeVisible();

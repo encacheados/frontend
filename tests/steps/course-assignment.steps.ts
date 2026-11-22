@@ -52,11 +52,19 @@ Then('los colaboradores activos del equipo reciben la asignación del curso', as
 Then('los colaboradores que ya tienen el curso son omitidos', async () => {});
 Then('el administrador ve la cantidad de asignaciones creadas y omitidas', async () => {});
 
-Then('cada curso asignado muestra progreso, estado, fecha de inicio y fecha de vencimiento', async ({ page }) => {
-	await expect(page.getByRole('heading', { name: 'Prevención de riesgos' }).first()).toBeVisible();
-});
+Then(
+	'cada curso asignado muestra progreso, estado, fecha de inicio y fecha de vencimiento',
+	async ({ page }) => {
+		await expect(
+			page.getByRole('heading', { name: 'Prevención de riesgos' }).first()
+		).toBeVisible();
+	}
+);
 
-Then('los cursos sin fecha de inicio o fecha de vencimiento se identifican claramente', async ({ page }) => {
-	await expect(page.getByText('Sin iniciar').first()).toBeVisible();
-	await expect(page.getByText('Sin plazo').first()).toBeVisible();
-});
+Then(
+	'los cursos sin fecha de inicio o fecha de vencimiento se identifican claramente',
+	async ({ page }) => {
+		await expect(page.getByText('Sin iniciar').first()).toBeVisible();
+		await expect(page.getByText('Sin plazo').first()).toBeVisible();
+	}
+);

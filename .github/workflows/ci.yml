@@ -286,7 +286,7 @@ jobs:
   # Bot de PR: publica (o actualiza) un comentario con el resultado de los checks
   pr-comment:
     name: Comentario en el PR
-    needs: [semgrep, trivy, lint, typecheck, test, build, e2e, sonarqube]
+    needs: [semgrep, trivy, lint, typecheck, test, build, e2e, sonarqube, lighthouse]
     # Corre aunque algún job falle; desde cd.yml (push a main) se omite
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
@@ -318,6 +318,12 @@ jobs:
         with:
           name: sonarqube-reports
           path: artifacts/sonarqube
+      - name: Descargar reporte de Lighthouse
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: lighthouse-report
+          path: artifacts/lighthouse
       - name: Descargar cobertura
         continue-on-error: true
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
@@ -334,9 +340,11 @@ jobs:
           RESULT_BUILD: ${{ needs.build.result }}
           RESULT_E2E: ${{ needs.e2e.result }}
           RESULT_SONARQUBE: ${{ needs.sonarqube.result }}
+          RESULT_LIGHTHOUSE: ${{ needs.lighthouse.result }}
           SEMGREP_JSON: artifacts/semgrep/semgrep.json
           TRIVY_JSON: artifacts/trivy/trivy-report.json
           SONAR_DIR: artifacts/sonarqube
+          LIGHTHOUSE_DIR: artifacts/lighthouse
           COVERAGE_JSON: coverage/coverage-summary.json
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node .github/scripts/pr-comment.js > comment.md
@@ -355,10 +363,10 @@ jobs:
           else
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -F body=@comment.md > /dev/null
           fi
-  
+
   lighthouse:
     name: Lighthouse
-    needs: build
+    needs: typecheck
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -387,5 +395,6 @@ jobs:
         with:
           name: lighthouse-report
           path: .lighthouseci/
+          include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7

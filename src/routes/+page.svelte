@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { CalendarDays, GraduationCap, ShieldCheck } from '@lucide/svelte';
-	import mountainPhoto from '#lib/assets/trace-landing-routeburn.jpg';
+	import mountainPhoto from '#lib/assets/trace-landing-routeburn.jpg?enhanced';
 
 	const features = [
 		{
@@ -52,13 +52,12 @@
 <main>
 	<section
 		aria-labelledby="landing-title"
-		class="relative isolate grid min-h-[28rem] place-items-center overflow-hidden bg-slate-900 px-6 py-16 text-center text-white sm:min-h-[32rem]"
+		class="relative isolate grid min-h-112 place-items-center overflow-hidden bg-slate-900 px-6 py-16 text-center text-white sm:min-h-128"
 	>
-		<img
+		<enhanced:img
 			src={mountainPhoto}
-			alt=""
-			width="1920"
-			height="1272"
+			alt="Imagen de aterrizaje"
+			sizes="100vw"
 			fetchpriority="high"
 			class="absolute inset-0 -z-20 size-full object-cover object-[center_53%]"
 		/>

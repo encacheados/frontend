@@ -61,21 +61,27 @@ When('el instructor publica el curso', async ({ page }) => {
 	await page.getByRole('button', { name: 'Listo para asignar' }).click();
 });
 
-When('el administrador asigna el curso publicado a un equipo con fecha límite', async ({ page }) => {
-	await authenticate(page, 'admin');
-	await page.goto('/workspaces/workspace-1/courses/assign');
-	await page.getByRole('tab', { name: 'Equipo de colaboradores' }).click();
-	await page.getByLabel('Curso publicado').selectOption(lifecycleCourseId);
-	await page.getByLabel('Equipo', { exact: true }).selectOption('team-1');
-	await page.getByLabel(/Definir un plazo/).check();
-	await page.getByLabel('Fecha y hora límite').fill('2026-12-31T12:00');
-	await page.getByRole('button', { name: 'Continuar' }).click();
-	await page.getByRole('button', { name: 'Confirmar asignación' }).click();
-});
+When(
+	'el administrador asigna el curso publicado a un equipo con fecha límite',
+	async ({ page }) => {
+		await authenticate(page, 'admin');
+		await page.goto('/workspaces/workspace-1/courses/assign');
+		await page.getByRole('tab', { name: 'Equipo de colaboradores' }).click();
+		await page.getByLabel('Curso publicado').selectOption(lifecycleCourseId);
+		await page.getByLabel('Equipo', { exact: true }).selectOption('team-1');
+		await page.getByLabel(/Definir un plazo/).check();
+		await page.getByLabel('Fecha y hora límite').fill('2026-12-31T12:00');
+		await page.getByRole('button', { name: 'Continuar' }).click();
+		await page.getByRole('button', { name: 'Confirmar asignación' }).click();
+	}
+);
 
-Then('el colaborador del equipo ve el curso asignado con progreso y vencimiento', async ({ page }) => {
-	await authenticate(page, 'collaborator');
-	await page.goto('/workspaces/workspace-1');
-	await expect(page.getByRole('heading', { name: 'Ciclo integral' }).first()).toBeVisible();
-	await expect(page.getByText(/31 dic 2026|31 dec 2026/).first()).toBeVisible();
-});
+Then(
+	'el colaborador del equipo ve el curso asignado con progreso y vencimiento',
+	async ({ page }) => {
+		await authenticate(page, 'collaborator');
+		await page.goto('/workspaces/workspace-1');
+		await expect(page.getByRole('heading', { name: 'Ciclo integral' }).first()).toBeVisible();
+		await expect(page.getByText(/31 dic 2026|31 dec 2026/).first()).toBeVisible();
+	}
+);

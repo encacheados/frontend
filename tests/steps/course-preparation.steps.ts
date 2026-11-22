@@ -51,14 +51,17 @@ When('el instructor agrega o renombra un módulo', async ({ page }) => {
 	await page.getByLabel('Nombre', { exact: true }).last().fill('Módulo principal');
 });
 
-When('el instructor sube un archivo compatible en formato PDF, Office, imagen o video', async ({ page }) => {
-	await page.getByLabel('Archivo', { exact: true }).setInputFiles({
-		name: 'manual.pdf',
-		mimeType: 'application/pdf',
-		buffer: Buffer.from('%PDF-1.4 test')
-	});
-	await page.getByRole('button', { name: 'Agregar módulo' }).click();
-});
+When(
+	'el instructor sube un archivo compatible en formato PDF, Office, imagen o video',
+	async ({ page }) => {
+		await page.getByLabel('Archivo', { exact: true }).setInputFiles({
+			name: 'manual.pdf',
+			mimeType: 'application/pdf',
+			buffer: Buffer.from('%PDF-1.4 test')
+		});
+		await page.getByRole('button', { name: 'Agregar módulo' }).click();
+	}
+);
 
 When('el instructor reemplaza o elimina un módulo', async ({ page }) => {
 	const remove = page.getByRole('button', { name: 'Eliminar módulo' }).first();
@@ -129,7 +132,10 @@ Then('el curso pasa a estar publicado', async ({ page }) => {
 
 Then('pasa a ser elegible para asignación', async () => {});
 
-Then('los detalles, la evaluación y los materiales del curso dejan de estar disponibles para edición', async () => {});
+Then(
+	'los detalles, la evaluación y los materiales del curso dejan de estar disponibles para edición',
+	async () => {}
+);
 
 Then('la sección de preparación del curso enumera los requisitos faltantes', async ({ page }) => {
 	await expect(page.getByText(/Agrega al menos/i).first()).toBeVisible();
@@ -143,4 +149,7 @@ Then('el curso se muestra como publicado', async ({ page }) => {
 	await expect(page.getByText('Este curso ya está publicado.')).toBeVisible();
 });
 
-Then('las modificaciones a los detalles, evaluación, módulos y preguntas están deshabilitadas', async () => {});
+Then(
+	'las modificaciones a los detalles, evaluación, módulos y preguntas están deshabilitadas',
+	async () => {}
+);
