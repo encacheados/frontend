@@ -107,12 +107,13 @@
 
 			<p class="mt-8 text-center text-xs text-muted-foreground leading-relaxed">
 				Al continuar, aceptas nuestros
-				<a href="#TODO" class="text-muted-foreground underline-offset-4 hover:underline"
+				<a href={resolve('/terms')} class="text-muted-foreground underline-offset-4 hover:underline"
 					>Términos de servicio</a
 				>
 				y
-				<a href="#TODO" class="text-muted-foreground underline-offset-4 hover:underline"
-					>Política de privacidad</a
+				<a
+					href={resolve('/privacy')}
+					class="text-muted-foreground underline-offset-4 hover:underline">Política de privacidad</a
 				>.
 			</p>
 		</div>

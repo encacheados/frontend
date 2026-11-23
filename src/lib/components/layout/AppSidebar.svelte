@@ -58,7 +58,7 @@
 					{#each items as item (item.id)}
 						<Sidebar.MenuItem>
 							{#if item.href}
-								{@const resolvedHref = resolve(item.href)}
+								{@const resolvedHref = resolve(...([item.href] as never))}
 								{@const isActive =
 									page.url.pathname === new URL(resolvedHref, page.url.href).pathname}
 								<Sidebar.MenuButton
