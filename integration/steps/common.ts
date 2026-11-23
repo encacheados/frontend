@@ -42,7 +42,10 @@ export async function expectErrorVisible(page: Page, errorText: string | RegExp)
 	await expect(page.getByRole('alert')).toContainText(errorText);
 }
 
-export async function authenticate(page: Page, role: 'admin' | 'instructor' | 'collaborator') {
+export async function authenticate(
+	page: Page,
+	role: 'admin' | 'instructor' | 'collaborator' | 'auditor'
+) {
 	await page.context().addCookies([
 		{
 			name: 'session',
