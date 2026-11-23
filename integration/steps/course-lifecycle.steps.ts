@@ -61,8 +61,8 @@ When('el instructor prepara los detalles, materiales y evaluación', async ({ pa
 
 When('el instructor publica el curso', async ({ page }) => {
 	await page.getByRole('button', { name: '1. Estado', exact: true }).click();
-	await expect(page.getByRole('button', { name: 'Listo para asignar' })).toBeEnabled();
-	await page.getByRole('button', { name: 'Listo para asignar' }).click();
+	await expect(page.getByRole('button', { name: 'Asignar' })).toBeEnabled();
+	await page.getByRole('button', { name: 'Asignar' }).click();
 });
 
 When(

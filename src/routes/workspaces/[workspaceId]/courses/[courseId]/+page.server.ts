@@ -9,19 +9,93 @@ import {
 	updateCourseModule,
 	publishCourse
 } from '#lib/services/course-editor.ts';
+import {
+	getCollaboratorCourseData,
+	getCollaboratorCourseState,
+	openCourseModule,
+	completeCourseModule,
+	submitCourseEvaluation
+} from '#lib/services/collaborator-course.ts';
 import { API_URL } from '$app/env/private';
 
 export const load: PageServerLoad = async ({ fetch, params, parent }) => {
 	const { workspaceContext } = await parent();
-	if (workspaceContext.role !== 'instructor')
-		error(403, 'Solo los instructores pueden editar cursos.');
+	if (workspaceContext.role === 'instructor') {
+		const result = await getCourseEditorData(fetch, API_URL, params.courseId);
+		if (!result.ok) error(result.error.status, result.error.message);
+		return { ...result.data, workspaceId: params.workspaceId, role: 'instructor' as const };
+	}
 
-	const result = await getCourseEditorData(fetch, API_URL, params.courseId);
+	const result = await getCollaboratorCourseData(fetch, API_URL, params.courseId);
 	if (!result.ok) error(result.error.status, result.error.message);
-	return { ...result.data, workspaceId: params.workspaceId };
+	return { ...result.data, workspaceId: params.workspaceId, role: 'collaborator' as const };
 };
 
 export const actions: Actions = {
+	openModule: async ({ request, fetch, params }) => {
+		const form = await request.formData();
+		const moduleId = String(form.get('moduleId') ?? '');
+		if (!moduleId)
+			return fail(400, { section: 'module-open', message: 'No se encontró el módulo.' });
+		const result = await openCourseModule(fetch, API_URL, params.courseId, moduleId);
+		if (!result.ok)
+			return fail(result.error.status, {
+				section: 'module-open',
+				message: result.error.message
+			});
+		return { section: 'module-open', success: true };
+	},
+	completeModule: async ({ request, fetch, params }) => {
+		const form = await request.formData();
+		const moduleId = String(form.get('moduleId') ?? '');
+		if (!moduleId)
+			return fail(400, { section: 'module-complete', message: 'No se encontró el módulo.' });
+		const result = await completeCourseModule(fetch, API_URL, params.courseId, moduleId);
+		if (!result.ok)
+			return fail(result.error.status, {
+				section: 'module-complete',
+				message: result.error.message
+			});
+		const state = await getCollaboratorCourseState(fetch, API_URL, params.courseId);
+		if (!state.ok)
+			return fail(state.error.status, {
+				section: 'module-complete',
+				message: state.error.message
+			});
+		return {
+			section: 'module-complete',
+			progressPercentage: result.data.progressPercentage,
+			courseCompleted: result.data.courseCompleted,
+			currentModuleIndex: state.data.currentModuleIndex
+		};
+	},
+	submitEvaluation: async ({ request, fetch, params }) => {
+		const form = await request.formData();
+		const rawAnswers = String(form.get('answers') ?? '');
+		let answers;
+		try {
+			answers = JSON.parse(rawAnswers);
+		} catch {
+			return fail(400, { section: 'evaluation', message: 'Respuestas inválidas.' });
+		}
+		if (!Array.isArray(answers) || answers.length === 0)
+			return fail(400, {
+				section: 'evaluation',
+				message: 'Debes responder todas las preguntas.'
+			});
+		const result = await submitCourseEvaluation(fetch, API_URL, params.courseId, answers);
+		if (!result.ok)
+			return fail(result.error.status, {
+				section: 'evaluation',
+				message: result.error.message
+			});
+		const state = await getCollaboratorCourseState(fetch, API_URL, params.courseId);
+		return {
+			section: 'evaluation',
+			...result.data,
+			attemptsLeft: state.ok ? state.data.attemptsLeft : result.data.attemptsLeft
+		};
+	},
 	saveDetails: async ({ request, fetch, params }) => {
 		const form = await request.formData();
 		const name = String(form.get('name') ?? '').trim();
@@ -150,7 +224,7 @@ export const actions: Actions = {
 
 		return {
 			section: 'publish',
-			success: 'El curso quedó listo para asignar.'
+			success: 'El curso fue asignado.'
 		};
 	}
 };

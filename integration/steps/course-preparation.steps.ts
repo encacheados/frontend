@@ -146,7 +146,7 @@ Then('la sección de preparación del curso enumera los requisitos faltantes', a
 });
 
 Then('la acción de publicar permanece no disponible', async ({ page }) => {
-	await expect(page.getByRole('button', { name: 'Listo para asignar' })).toBeDisabled();
+	await expect(page.getByRole('button', { name: 'Asignar' })).toBeDisabled();
 });
 
 Then('el curso se muestra como publicado', async ({ page }) => {

@@ -21,7 +21,7 @@ export type CourseModule = {
 	courseId: string;
 	name: string;
 	position: number;
-	file: { name: string; mimeType: string; size: number; url: string } | null;
+	file: { name: string; mimeType: string; size: number; url: string; previewUrl: string } | null;
 };
 
 export type CourseQuestion = {
@@ -29,5 +29,5 @@ export type CourseQuestion = {
 	courseId: string;
 	prompt: string;
 	position: number;
-	options: Array<{ id: string; content: string; isCorrect: boolean }>;
+	options: Array<{ id: string; content: string; isCorrect?: boolean }>;
 };

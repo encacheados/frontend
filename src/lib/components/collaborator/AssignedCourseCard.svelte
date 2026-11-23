@@ -2,14 +2,14 @@
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import Button from '#lib/components/ui/Button.svelte';
 	import type { AssignedCourse } from '#lib/types/collaborator-home.ts';
+	import { resolve } from '$app/paths';
 
-	let { course }: { course: AssignedCourse } = $props();
+	let { course, workspaceId }: { course: AssignedCourse; workspaceId: string } = $props();
 
 	const statusLabels = {
 		pending: 'Pendiente',
 		in_progress: 'En progreso',
-		completed: 'Completado',
-		expired: 'Plazo vencido'
+		completed: 'Completado'
 	};
 
 	const colors = [
@@ -80,7 +80,15 @@
 		</dl>
 
 		<div class="mt-auto pt-2">
-			<Button disabled class="w-full">Ingresar al curso</Button>
+			<a
+				href={resolve('/workspaces/[workspaceId]/courses/[courseId]', {
+					workspaceId,
+					courseId: course.courseId
+				})}
+				class="block w-full"
+			>
+				<Button class="w-full">Ingresar al curso</Button>
+			</a>
 		</div>
 	</Card.Content>
 </Card.Root>

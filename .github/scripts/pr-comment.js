@@ -55,8 +55,17 @@ const METRICAS_COBERTURA = ['statements', 'branches', 'functions', 'lines'];
 // Mismos mínimos y niveles que assert en lighthouserc.cjs; si cambian allá, cambiarlos aquí
 const METRICAS_LIGHTHOUSE = {
 	performance: { nombre: 'Performance', minimo: 90, nivel: 'warn' },
-	'best-practices': { nombre: 'Best practices', minimo: 90, nivel: 'warn' }
+	'best-practices': { nombre: 'Best practices', minimo: 90, nivel: 'warn' },
+	accessibility: { nombre: 'Accessibility', minimo: 90, nivel: 'warn' },
+	seo: { nombre: 'SEO', minimo: 90, nivel: 'warn' }
 };
+const VITALES_LIGHTHOUSE = [
+	{ id: 'largest-contentful-paint', nombre: 'LCP', unidad: 'ms' },
+	{ id: 'cumulative-layout-shift', nombre: 'CLS', unidad: '' },
+	{ id: 'total-blocking-time', nombre: 'TBT', unidad: 'ms' },
+	{ id: 'first-contentful-paint', nombre: 'FCP', unidad: 'ms' },
+	{ id: 'speed-index', nombre: 'Speed Index', unidad: 'ms' }
+];
 // Aserciones maxNumericValue medidas en milisegundos
 const AUDITORIAS_EN_MS = new Set(['largest-contentful-paint', 'total-blocking-time']);
 const ICONOS_NIVEL = { error: '❌', warn: '⚠️' };
@@ -319,6 +328,18 @@ function asercionesFallidasLighthouse(dir) {
 	];
 }
 
+function valoresMetricasLighthouse(dir, corrida) {
+	const ruta = corrida.jsonPath && path.join(dir, path.basename(corrida.jsonPath));
+	const reporte = ruta && leerJson(ruta);
+	return VITALES_LIGHTHOUSE.map(({ id, unidad }) => {
+		const valor = reporte?.audits?.[id]?.numericValue;
+		if (typeof valor !== 'number') return '-';
+		const decimales = id === 'cumulative-layout-shift' ? 3 : 0;
+		const numero = Number(valor.toFixed(decimales));
+		return `${numero}${unidad ? ` ${unidad}` : ''}`;
+	});
+}
+
 function seccionLighthouse() {
 	const dir = env.LIGHTHOUSE_DIR;
 	const manifiesto = dir && leerJson(path.join(dir, 'manifest.json'));
@@ -330,13 +351,21 @@ function seccionLighthouse() {
 	const claves = Object.keys(METRICAS_LIGHTHOUSE);
 	const filas = corridas.map((c) => [
 		`\`${c.url}\``,
-		...claves.map((k) => puntajeLighthouse(c.summary[k], METRICAS_LIGHTHOUSE[k]))
+		...claves.map((k) => puntajeLighthouse(c.summary[k], METRICAS_LIGHTHOUSE[k])),
+		...valoresMetricasLighthouse(dir, c)
 	]);
 
 	return [
 		'### Lighthouse',
 		'',
-		...tabla(['Página', ...claves.map((k) => METRICAS_LIGHTHOUSE[k].nombre)], filas),
+		...tabla(
+			[
+				'Página',
+				...claves.map((k) => METRICAS_LIGHTHOUSE[k].nombre),
+				...VITALES_LIGHTHOUSE.map((m) => m.nombre)
+			],
+			filas
+		),
 		...asercionesFallidasLighthouse(dir),
 		''
 	].join('\n');
