@@ -26,6 +26,13 @@ const initialMembers = () => [
 		active: true
 	},
 	{
+		id: 'member-collaborator-3',
+		name: 'Lucía Sin Equipo',
+		rut: '33333333-3',
+		role: 'collaborator',
+		active: true
+	},
+	{
 		id: 'member-auditor',
 		name: 'Daniela Auditora',
 		rut: '99999999-9',
@@ -490,6 +497,84 @@ const server = createServer(async (req, res) => {
 		return json(res, 200, [
 			{ teamId: 'team-1', teamName: 'Operaciones', compliancePercentage: 75 }
 		]);
+	}
+	const collaboratorMetricsMatch = path.match(/^\/api\/metrics\/collaborators\/([^/]+)$/);
+	if (collaboratorMetricsMatch && req.method === 'GET') {
+		if (role(req) !== 'admin') return json(res, 403, { message: 'Acceso denegado.' });
+		const member = members.find(
+			(person) => person.id === collaboratorMetricsMatch[1] && person.role === 'collaborator'
+		);
+		if (!member) return json(res, 404, { message: 'Colaborador no encontrado.' });
+		return json(res, 200, {
+			member: {
+				id: member.id,
+				name: member.name,
+				status: member.active ? 'active' : 'inactive',
+				teams: teams
+					.filter((team) => team.members.some((person) => person.id === member.id))
+					.map(({ id, name }) => ({ id, name }))
+			},
+			summary: { assigned: 2, completed: 1, active: 1, overdueIncomplete: 0 },
+			courses: [
+				{
+					courseId: 'course-2',
+					courseVersionId: 'v1',
+					assignmentId: 'assignment-metric-1',
+					title: 'Prevención de riesgos',
+					state: 'active',
+					completedModules: 1,
+					totalModules: 2,
+					progressPercentage: 50,
+					dueAt: '2026-12-15T20:00:00.000Z'
+				},
+				{
+					courseId: 'course-3',
+					courseVersionId: 'v1',
+					assignmentId: 'assignment-metric-2',
+					title: 'Seguridad completada',
+					state: 'completed',
+					completedModules: 2,
+					totalModules: 2,
+					progressPercentage: 100,
+					dueAt: null
+				}
+			]
+		});
+	}
+	const teamMetricsMatch = path.match(/^\/api\/metrics\/teams\/([^/]+)$/);
+	if (teamMetricsMatch && req.method === 'GET') {
+		if (role(req) !== 'admin') return json(res, 403, { message: 'Acceso denegado.' });
+		const team = teams.find((item) => item.id === teamMetricsMatch[1]);
+		if (!team) return json(res, 404, { message: 'Equipo no encontrado.' });
+		const teamMembers = team.members.filter(
+			(person) =>
+				person.status === 'active' &&
+				members.some(
+					(member) => member.id === person.id && member.active && member.role === 'collaborator'
+				)
+		);
+		return json(res, 200, {
+			team: { id: team.id, name: team.name },
+			summary: { assigned: 2, completed: 1, active: 1, overdueIncomplete: 0 },
+			courses: [
+				{
+					courseId: 'course-2',
+					title: 'Prevención de riesgos',
+					assigned: 2,
+					completed: 1,
+					active: 1,
+					overdueIncomplete: 0,
+					completedModules: 3,
+					totalModules: 4
+				}
+			],
+			members: teamMembers.map(({ id, name }) => ({
+				id,
+				name,
+				status: 'active',
+				summary: { assigned: 2, completed: 1, active: 1, overdueIncomplete: 0 }
+			}))
+		});
 	}
 	if (path === '/api/dashboard/deadlines') {
 		const from = url.searchParams.get('from');

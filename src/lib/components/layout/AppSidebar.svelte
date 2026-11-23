@@ -8,6 +8,8 @@
 	import traceLogo from '#lib/assets/favicon.svg';
 
 	let { items }: { items: NavigationItem[] } = $props();
+	// SvelteKit's generic resolve overload cannot accept a union of every navigation path.
+	const resolveNavigationPath = resolve as (path: NonNullable<NavigationItem['href']>) => string;
 
 	const sidebar = Sidebar.useSidebar();
 
@@ -58,7 +60,7 @@
 					{#each items as item (item.id)}
 						<Sidebar.MenuItem>
 							{#if item.href}
-								{@const resolvedHref = resolve(item.href)}
+								{@const resolvedHref = resolveNavigationPath(item.href)}
 								{@const isActive =
 									page.url.pathname === new URL(resolvedHref, page.url.href).pathname}
 								<Sidebar.MenuButton
@@ -67,6 +69,7 @@
 									onclick={closeMobileNavigation}
 								>
 									{#snippet child({ props })}
+										<!-- eslint-disable svelte/no-navigation-without-resolve -->
 										<a
 											{...props}
 											href={resolvedHref}
@@ -78,6 +81,7 @@
 												{item.label}
 											</span>
 										</a>
+										<!-- eslint-enable svelte/no-navigation-without-resolve -->
 									{/snippet}
 								</Sidebar.MenuButton>
 							{:else}
