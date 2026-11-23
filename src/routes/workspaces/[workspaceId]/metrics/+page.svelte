@@ -124,7 +124,7 @@
 			<div>
 				<h2 id="people-title" class="text-xl font-bold">Colaboradores</h2>
 				<p class="mt-1 text-sm text-muted-foreground">
-					Consulta el avance individual, incluso de quienes aún no pertenecen a un equipo.
+					Consulta el avance de quienes pertenecen a un equipo con cursos asignados.
 				</p>
 			</div>
 			<div class="min-w-48">
@@ -152,7 +152,7 @@
 		{/if}
 		{#if visibleMembers.length === 0}
 			<p class="rounded-xl border border-dashed border-border bg-card p-6 text-muted-foreground">
-				No hay colaboradores con cursos asignados para esta selección.
+				No hay colaboradores en equipos con cursos asignados para esta selección.
 			</p>
 		{:else}
 			<div class="overflow-x-auto rounded-xl border border-border/60 bg-card">
