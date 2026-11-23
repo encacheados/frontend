@@ -11,8 +11,10 @@ import {
 } from '#lib/services/course-editor.ts';
 import {
 	getCollaboratorCourseData,
+	getCollaboratorCourseState,
 	openCourseModule,
-	completeCourseModule
+	completeCourseModule,
+	submitCourseEvaluation
 } from '#lib/services/collaborator-course.ts';
 import { API_URL } from '$app/env/private';
 
@@ -54,10 +56,44 @@ export const actions: Actions = {
 				section: 'module-complete',
 				message: result.error.message
 			});
+		const state = await getCollaboratorCourseState(fetch, API_URL, params.courseId);
+		if (!state.ok)
+			return fail(state.error.status, {
+				section: 'module-complete',
+				message: state.error.message
+			});
 		return {
 			section: 'module-complete',
 			progressPercentage: result.data.progressPercentage,
-			courseCompleted: result.data.courseCompleted
+			courseCompleted: result.data.courseCompleted,
+			currentModuleIndex: state.data.currentModuleIndex
+		};
+	},
+	submitEvaluation: async ({ request, fetch, params }) => {
+		const form = await request.formData();
+		const rawAnswers = String(form.get('answers') ?? '');
+		let answers;
+		try {
+			answers = JSON.parse(rawAnswers);
+		} catch {
+			return fail(400, { section: 'evaluation', message: 'Respuestas inválidas.' });
+		}
+		if (!Array.isArray(answers) || answers.length === 0)
+			return fail(400, {
+				section: 'evaluation',
+				message: 'Debes responder todas las preguntas.'
+			});
+		const result = await submitCourseEvaluation(fetch, API_URL, params.courseId, answers);
+		if (!result.ok)
+			return fail(result.error.status, {
+				section: 'evaluation',
+				message: result.error.message
+			});
+		const state = await getCollaboratorCourseState(fetch, API_URL, params.courseId);
+		return {
+			section: 'evaluation',
+			...result.data,
+			attemptsLeft: state.ok ? state.data.attemptsLeft : result.data.attemptsLeft
 		};
 	},
 	saveDetails: async ({ request, fetch, params }) => {
@@ -188,7 +224,7 @@ export const actions: Actions = {
 
 		return {
 			section: 'publish',
-			success: 'El curso quedó listo para asignar.'
+			success: 'El curso fue asignado.'
 		};
 	}
 };

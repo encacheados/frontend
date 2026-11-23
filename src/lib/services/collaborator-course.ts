@@ -1,4 +1,9 @@
-import type { CourseDetails, CourseModule } from '#lib/types/course-editor.ts';
+import type {
+	CourseDetails,
+	CourseEvaluation,
+	CourseModule,
+	CourseQuestion
+} from '#lib/types/course-editor.ts';
 import type { AssignedCourse } from '#lib/types/collaborator-home.ts';
 
 export async function getCollaboratorCourseData(
@@ -7,10 +12,14 @@ export async function getCollaboratorCourseData(
 	courseId: string
 ) {
 	const coursePath = `${apiUrl}/api/courses/${encodeURIComponent(courseId)}`;
+	const statePath = `${apiUrl}/api/me/courses/${encodeURIComponent(courseId)}/state`;
 	const responses = await Promise.all([
 		fetch(coursePath),
 		fetch(`${coursePath}/modules`),
-		fetch(`${apiUrl}/api/me/assignments`)
+		fetch(`${coursePath}/evaluation`),
+		fetch(`${coursePath}/questions`),
+		fetch(`${apiUrl}/api/me/assignments`),
+		fetch(statePath, { cache: 'no-store' })
 	]);
 	const failed = responses.find((response) => !response.ok);
 	if (failed)
@@ -19,7 +28,7 @@ export async function getCollaboratorCourseData(
 			error: { status: failed.status, message: await errorMessage(failed) }
 		};
 
-	const [course, modules, assignments] = await Promise.all(
+	const [course, modules, evaluation, questions, assignments, state] = await Promise.all(
 		responses.map((response) => response.json())
 	);
 	const assignment =
@@ -36,9 +45,33 @@ export async function getCollaboratorCourseData(
 		data: {
 			course: course as CourseDetails,
 			modules: (modules as CourseModule[]).sort((a, b) => a.position - b.position),
-			assignment
+			evaluation: evaluation as CourseEvaluation,
+			questions: (questions as CourseQuestion[]).sort((a, b) => a.position - b.position),
+			assignment,
+			state: state as CollaboratorCourseState
 		}
 	};
+}
+
+export type CollaboratorCourseState = {
+	currentModuleIndex: number;
+	attemptsLeft: number | null;
+};
+
+export async function getCollaboratorCourseState(
+	fetch: typeof globalThis.fetch,
+	apiUrl: string,
+	courseId: string
+) {
+	const response = await fetch(`${apiUrl}/api/me/courses/${encodeURIComponent(courseId)}/state`, {
+		cache: 'no-store'
+	});
+	if (!response.ok)
+		return {
+			ok: false as const,
+			error: { status: response.status, message: await errorMessage(response) }
+		};
+	return { ok: true as const, data: (await response.json()) as CollaboratorCourseState };
 }
 
 export async function openCourseModule(
@@ -77,6 +110,37 @@ export async function completeCourseModule(
 	return {
 		ok: true as const,
 		data: (await response.json()) as { progressPercentage: number; courseCompleted: boolean }
+	};
+}
+
+export async function submitCourseEvaluation(
+	fetch: typeof globalThis.fetch,
+	apiUrl: string,
+	courseId: string,
+	answers: Array<{ questionId: string; optionId: string }>
+) {
+	const response = await fetch(
+		`${apiUrl}/api/courses/${encodeURIComponent(courseId)}/evaluation/attempts`,
+		{
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ answers })
+		}
+	);
+	if (!response.ok)
+		return {
+			ok: false as const,
+			error: { status: response.status, message: await errorMessage(response) }
+		};
+	return {
+		ok: true as const,
+		data: (await response.json()) as {
+			attemptNumber: number;
+			attemptsLeft: number | null;
+			score: number;
+			passed: boolean;
+			passingScore: number;
+		}
 	};
 }
 

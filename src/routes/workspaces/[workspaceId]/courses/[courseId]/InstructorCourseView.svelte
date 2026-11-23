@@ -27,7 +27,6 @@
 		evaluation: CourseEvaluation;
 		questions: CourseQuestion[];
 		workspaceId: string;
-		role: 'instructor';
 	};
 	type InstructorForm = {
 		section?: string;
@@ -351,7 +350,7 @@
 								disabled={!data.course.readiness.ready}
 								loading={isSaving('publish')}
 							>
-								Listo para asignar
+								Asignar
 							</Button>
 						</form>
 					{/if}

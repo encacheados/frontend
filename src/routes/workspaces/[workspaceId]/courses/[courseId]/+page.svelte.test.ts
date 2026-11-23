@@ -1,5 +1,5 @@
 import '../../../../../app.css';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import CourseEditorPage from './+page.svelte';
@@ -10,6 +10,17 @@ import type {
 	CourseModule,
 	CourseQuestion
 } from '#lib/types/course-editor.ts';
+import type { AssignedCourse } from '#lib/types/collaborator-home.ts';
+
+vi.mock('$app/forms', () => ({
+	enhance: (node: HTMLFormElement) => {
+		const handleSubmit = (event: SubmitEvent) => event.preventDefault();
+		node.addEventListener('submit', handleSubmit);
+		return { destroy: () => node.removeEventListener('submit', handleSubmit) };
+	}
+}));
+
+afterEach(() => vi.restoreAllMocks());
 
 const courseData = {
 	workspaceId: 'workspace-demo',
@@ -41,7 +52,8 @@ const courseData = {
 				name: 'privacidad.pdf',
 				mimeType: 'application/pdf',
 				size: 1024,
-				url: '/files/privacidad.pdf'
+				url: '/files/privacidad.pdf',
+				previewUrl: '/files/privacidad.pdf'
 			}
 		}
 	],
@@ -218,5 +230,55 @@ describe('Course editor', () => {
 		await expect
 			.element(page.getByRole('button', { name: 'Agregar pregunta', exact: true }))
 			.toBeDisabled();
+	});
+});
+
+describe('Course page role view', () => {
+	it('renders the collaborator flow instead of the instructor editor', async () => {
+		const assignment: AssignedCourse = {
+			assignmentId: 'assignment-demo',
+			courseId: 'course-demo',
+			courseVersionId: 'version-demo',
+			title: 'Protección de datos',
+			status: 'in_progress',
+			startedAt: '2026-11-22T12:00:00.000Z',
+			completedAt: null,
+			dueAt: null,
+			progressPercentage: 0,
+			accessState: 'active',
+			canViewMaterials: true,
+			canTakeEvaluation: true,
+			completedOnTime: false
+		};
+
+		await render(CourseEditorPage, {
+			form: null,
+			data: {
+				course: courseData.course,
+				modules: structuredClone(courseData.modules),
+				evaluation: courseData.evaluation,
+				questions: structuredClone(courseData.questions),
+				assignment,
+				workspaceId: 'workspace-demo',
+				role: 'collaborator',
+				workspaceContext: {
+					...structuredClone(workspaceContextMock),
+					role: 'collaborator' as const
+				},
+				state: { currentModuleIndex: 0, attemptsLeft: 3 }
+			},
+			params: { workspaceId: 'workspace-demo', courseId: 'course-demo' }
+		});
+
+		await expect.element(page.getByRole('heading', { name: 'Protección de datos' })).toBeVisible();
+		await expect
+			.element(page.getByRole('heading', { name: 'Privacidad básica', exact: true }))
+			.toBeVisible();
+		await expect
+			.element(page.getByRole('button', { name: 'Marcar como completado', exact: true }))
+			.toBeVisible();
+		await expect
+			.element(page.getByRole('heading', { name: 'Estado del curso', exact: true }))
+			.not.toBeInTheDocument();
 	});
 });

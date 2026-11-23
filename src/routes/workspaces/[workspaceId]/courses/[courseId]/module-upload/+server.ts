@@ -10,7 +10,8 @@ type UploadRequest = {
 };
 
 export const POST: RequestHandler = async ({ request, fetch, params }) => {
-	if (!params.courseId) return Response.json({ message: 'No se encontró el curso.' }, { status: 400 });
+	if (!params.courseId)
+		return Response.json({ message: 'No se encontró el curso.' }, { status: 400 });
 	const body = (await request.json()) as UploadRequest;
 	if (!body.fileName || !body.mimeType || !Number.isFinite(body.sizeBytes)) {
 		return Response.json({ message: 'Faltan los datos del archivo.' }, { status: 400 });
