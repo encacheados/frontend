@@ -201,6 +201,7 @@ let modules;
 let questions;
 let auditTeamCourses;
 let createdAudits;
+let auditorAudits;
 
 function resetState() {
 	members = initialMembers();
@@ -219,6 +220,7 @@ function resetState() {
 		{ courseId: 'course-2', teamId: 'team-2', dueAt: null }
 	];
 	createdAudits = [];
+	auditorAudits = [];
 }
 
 resetState();
@@ -236,6 +238,7 @@ async function readBody(req) {
 
 function role(req) {
 	const token = req.headers.authorization ?? '';
+	if (token.includes('auditor')) return 'auditor';
 	if (token.includes('instructor-empty')) return 'instructor-empty';
 	if (token.includes('collaborator-empty')) return 'collaborator-empty';
 	if (token.includes('instructor')) return 'instructor';
@@ -285,6 +288,103 @@ const server = createServer(async (req, res) => {
 	if (path === '/__audits' && req.method === 'GET') {
 		return json(res, 200, { audits: createdAudits });
 	}
+	if (path === '/__audits/seed' && req.method === 'POST') {
+		auditorAudits = [
+			{
+				id: '00000000-0000-4000-8000-000000000002',
+				capturedAt: '2026-11-22T12:00:00.000Z',
+				courses: [{ id: 'course-2', title: 'Prevención de riesgos' }],
+				teams: [
+					{ id: 'team-1', name: 'Operaciones' },
+					{ id: 'team-2', name: 'Zona Sur' }
+				],
+				aggregate: {
+					uniqueMemberCount: 3,
+					summary: {
+						assigned: 4,
+						completedOnTime: 2,
+						completedLate: 1,
+						overdueIncomplete: 1,
+						active: 0
+					},
+					compliancePercentage: 50
+				},
+				targets: [
+					{
+						team: { id: 'team-1', name: 'Operaciones' },
+						course: {
+							id: 'course-2',
+							title: 'Prevención de riesgos',
+							courseVersionId: 'version-1'
+						},
+						dueAt: '2026-11-20T12:00:00.000Z',
+						summary: {
+							assigned: 2,
+							completedOnTime: 1,
+							completedLate: 1,
+							overdueIncomplete: 0,
+							active: 0
+						},
+						compliancePercentage: 50
+					},
+					{
+						team: { id: 'team-2', name: 'Zona Sur' },
+						course: {
+							id: 'course-2',
+							title: 'Prevención de riesgos',
+							courseVersionId: 'version-1'
+						},
+						dueAt: null,
+						summary: {
+							assigned: 2,
+							completedOnTime: 1,
+							completedLate: 0,
+							overdueIncomplete: 1,
+							active: 0
+						},
+						compliancePercentage: 50
+					}
+				]
+			},
+			{
+				id: '00000000-0000-4000-8000-000000000001',
+				capturedAt: '2026-11-10T12:00:00.000Z',
+				courses: [{ id: 'course-2', title: 'Prevención de riesgos' }],
+				teams: [{ id: 'team-1', name: 'Operaciones' }],
+				aggregate: {
+					uniqueMemberCount: 2,
+					summary: {
+						assigned: 2,
+						completedOnTime: 1,
+						completedLate: 0,
+						overdueIncomplete: 0,
+						active: 1
+					},
+					compliancePercentage: 50
+				},
+				targets: [
+					{
+						team: { id: 'team-1', name: 'Operaciones' },
+						course: {
+							id: 'course-2',
+							title: 'Prevención de riesgos',
+							courseVersionId: 'version-1'
+						},
+						dueAt: '2026-11-30T12:00:00.000Z',
+						summary: {
+							assigned: 2,
+							completedOnTime: 1,
+							completedLate: 0,
+							overdueIncomplete: 0,
+							active: 1
+						},
+						compliancePercentage: 50
+					}
+				]
+			}
+		];
+		return json(res, 200, { seeded: auditorAudits.length });
+	}
 	if (path === '/__audits/revoke-team' && req.method === 'POST') {
 		const { teamId } = await readBody(req);
 		auditTeamCourses = auditTeamCourses.filter((assignment) => assignment.teamId !== teamId);
@@ -303,7 +403,9 @@ const server = createServer(async (req, res) => {
 			? 'instructor'
 			: input?.email?.includes('collaborator')
 				? 'collaborator'
-				: 'admin';
+				: input?.email?.includes('auditor')
+					? 'auditor'
+					: 'admin';
 		return json(res, 200, { accessToken: `${selectedRole}-token` });
 	}
 
@@ -349,10 +451,31 @@ const server = createServer(async (req, res) => {
 						? 'Ana Instructor'
 						: selectedRole === 'collaborator' || selectedRole === 'collaborator-empty'
 							? 'Carlos Colaborador'
-							: 'Admin Usuario'
+							: selectedRole === 'auditor'
+								? 'Daniela Auditora'
+								: 'Admin Usuario'
 			},
 			workspace: { id: 'workspace-1', name: 'Espacio Principal' }
 		});
+	}
+	if (path === '/api/me/audits' && req.method === 'GET') {
+		if (role(req) !== 'auditor') return json(res, 403, { message: 'Acceso denegado.' });
+		const skip = Number(url.searchParams.get('skip') ?? 0);
+		const take = Number(url.searchParams.get('take') ?? 20);
+		return json(res, 200, {
+			audits: auditorAudits
+				.slice(skip, skip + take)
+				.map(({ id, capturedAt, courses, teams }) => ({ id, capturedAt, courses, teams })),
+			total: auditorAudits.length
+		});
+	}
+	const auditorAuditMatch = path.match(/^\/api\/me\/audits\/([^/]+)$/);
+	if (auditorAuditMatch && req.method === 'GET') {
+		if (role(req) !== 'auditor') return json(res, 403, { message: 'Acceso denegado.' });
+		const audit = auditorAudits.find((item) => item.id === auditorAuditMatch[1]);
+		if (!audit) return json(res, 404, { message: 'Auditoría no encontrada.' });
+		const { id, capturedAt, aggregate, targets } = audit;
+		return json(res, 200, { id, capturedAt, aggregate, targets });
 	}
 
 	if (path === '/api/dashboard/summary') {

@@ -4,6 +4,12 @@ import { getAdminDashboard, getCourseDeadlines } from '#lib/services/admin-dashb
 import { getAssignedCourses } from '#lib/services/collaborator-home.ts';
 import { getInstructorCourses } from '#lib/services/instructor-home.ts';
 import { parseDate, today } from '@internationalized/date';
+import {
+	listWorkspacePages,
+	requestWorkspaceApi,
+	workspaceLoadFailure
+} from '#lib/server/workspace-api.ts';
+import type { AuditDetail, AuditListItem } from '#lib/types/audits.ts';
 
 export const load: PageServerLoad = async ({ fetch, parent, url }) => {
 	const { workspaceContext } = await parent();
@@ -43,7 +49,21 @@ export const load: PageServerLoad = async ({ fetch, parent, url }) => {
 			return {
 				home: { role: 'instructor' as const, courses: await getInstructorCourses(fetch, API_URL) }
 			};
-		case 'auditor':
-			return { home: { role: 'auditor' as const } };
+		case 'auditor': {
+			try {
+				const audits = await listWorkspacePages<AuditListItem>(fetch, 'me/audits', 'audits');
+				const requestedId = url.searchParams.get('auditId');
+				const selectedId = audits.find((audit) => audit.id === requestedId)?.id ?? audits[0]?.id;
+				const detail = selectedId
+					? await requestWorkspaceApi<AuditDetail>(
+							fetch,
+							`me/audits/${encodeURIComponent(selectedId)}`
+						)
+					: null;
+				return { home: { role: 'auditor' as const, audits, detail } };
+			} catch (cause) {
+				workspaceLoadFailure(cause);
+			}
+		}
 	}
 };

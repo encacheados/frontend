@@ -40,5 +40,10 @@
 		courses={data.home.courses}
 	/>
 {:else if data.home.role === 'auditor'}
-	<AuditorHome userName={data.workspaceContext.user.name} />
+	<AuditorHome
+		userName={data.workspaceContext.user.name}
+		workspaceId={data.workspaceContext.workspace.id}
+		audits={data.home.audits}
+		detail={data.home.detail}
+	/>
 {/if}
