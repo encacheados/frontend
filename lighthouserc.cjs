@@ -4,6 +4,7 @@ module.exports = {
 	ci: {
 		collect: {
 			startServerCommand: 'npm run preview',
+			startServerReadyPattern: 'Local',
 			url: ['/', '/login'].map((ruta) => `http://localhost:4173${ruta}`),
 			numberOfRuns: 3,
 			settings: { chromeFlags: '--no-sandbox --headless=new' }

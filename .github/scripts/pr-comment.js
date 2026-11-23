@@ -359,7 +359,11 @@ function seccionLighthouse() {
 		'### Lighthouse',
 		'',
 		...tabla(
-			['Página', ...claves.map((k) => METRICAS_LIGHTHOUSE[k].nombre), ...VITALES_LIGHTHOUSE.map((m) => m.nombre)],
+			[
+				'Página',
+				...claves.map((k) => METRICAS_LIGHTHOUSE[k].nombre),
+				...VITALES_LIGHTHOUSE.map((m) => m.nombre)
+			],
 			filas
 		),
 		...asercionesFallidasLighthouse(dir),
