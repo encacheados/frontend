@@ -28,11 +28,13 @@ export function getAdminNavigation(workspaceId: string): NavigationItem[] {
 		{
 			id: 'metrics',
 			label: 'Métricas',
+			href: `workspaces/${encodeURIComponent(workspaceId)}/metrics`,
 			icon: ChartIcon
 		},
 		{
 			id: 'audit',
 			label: 'Auditoría',
+			href: `workspaces/${encodeURIComponent(workspaceId)}/audits`,
 			icon: ClipboardCheckIcon
 		}
 	];

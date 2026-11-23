@@ -1,5 +1,5 @@
 import { API_URL } from '$app/env/private';
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 
 type UploadRequest = {
 	moduleId?: string;
@@ -10,10 +10,11 @@ type UploadRequest = {
 };
 
 export const POST: RequestHandler = async ({ request, fetch, params }) => {
-	if (!params.courseId) return json({ message: 'No se encontró el curso.' }, { status: 400 });
+	if (!params.courseId)
+		return Response.json({ message: 'No se encontró el curso.' }, { status: 400 });
 	const body = (await request.json()) as UploadRequest;
 	if (!body.fileName || !body.mimeType || !Number.isFinite(body.sizeBytes)) {
-		return json({ message: 'Faltan los datos del archivo.' }, { status: 400 });
+		return Response.json({ message: 'Faltan los datos del archivo.' }, { status: 400 });
 	}
 
 	const courseUrl = `${API_URL}/api/courses/${encodeURIComponent(params.courseId)}`;
@@ -22,7 +23,7 @@ export const POST: RequestHandler = async ({ request, fetch, params }) => {
 
 	if (!moduleId) {
 		if (!body.name?.trim())
-			return json({ message: 'El nombre del módulo es obligatorio.' }, { status: 400 });
+			return Response.json({ message: 'El nombre del módulo es obligatorio.' }, { status: 400 });
 		const createResponse = await fetch(`${courseUrl}/modules`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
@@ -44,7 +45,7 @@ export const POST: RequestHandler = async ({ request, fetch, params }) => {
 	});
 	if (!uploadResponse.ok) return backendError(uploadResponse);
 
-	return json({ moduleId, module, ...(await uploadResponse.json()) });
+	return Response.json({ moduleId, module, ...(await uploadResponse.json()) });
 };
 
 async function backendError(response: Response) {

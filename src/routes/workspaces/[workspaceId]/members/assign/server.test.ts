@@ -28,6 +28,20 @@ describe('Workspace member API bridge', () => {
 		expect(response.status).toBe(201);
 		expect(await response.json()).toEqual({ ...person, role: 'instructor', active: true });
 	});
+	it('forwards the auditor role for a registered person', async () => {
+		const person = {
+			id: '22222222-2222-4222-8222-222222222222',
+			name: 'Valentina',
+			rut: '22222222-2'
+		};
+		const input = event({ rut: person.rut, role: 'auditor' }, Response.json(person));
+		const response = await POST(input as never);
+		expect(input.fetch).toHaveBeenCalledWith(
+			'https://api.test/api/workspaces/members',
+			expect.objectContaining({ body: JSON.stringify({ rut: person.rut, role: 'auditor' }) })
+		);
+		expect(response.status).toBe(201);
+	});
 	it.each([404, 409, 500])(
 		'preserves backend status %i without pretending credentials are invalid',
 		async (status) => {

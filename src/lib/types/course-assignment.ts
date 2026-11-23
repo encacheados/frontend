@@ -23,3 +23,13 @@ export type AssignCourseToTeamResponse = {
 	createdAssignmentsCount: number;
 	skippedAssignmentsCount: number;
 };
+
+export type AssignableTeam = {
+	teamId: string;
+	name: string;
+	pendingMembersCount: number;
+	hasCourse: boolean;
+	dueAt: string | null;
+};
+
+export type AssignableTeamsByCourse = Record<string, AssignableTeam[]>;

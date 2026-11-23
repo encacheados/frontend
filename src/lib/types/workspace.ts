@@ -7,7 +7,7 @@ export interface Workspace {
 	createdAt: string;
 }
 
-export type WorkspaceRole = 'admin' | 'collaborator' | 'instructor';
+export type WorkspaceRole = 'admin' | 'collaborator' | 'instructor' | 'auditor';
 
 export type WorkspaceContext = {
 	user: {

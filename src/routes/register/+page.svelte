@@ -6,6 +6,7 @@
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import Button from '#lib/components/ui/Button.svelte';
 	import loginBg from '#lib/assets/login-img.jpg';
+	import traceLogo from '#lib/assets/favicon.svg';
 	import { resolve } from '$app/paths';
 
 	let { form }: PageProps = $props();
@@ -24,10 +25,7 @@
 				href={resolve('/')}
 				aria-label="Trace, inicio"
 			>
-				<span
-					class="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground text-[1.15rem]"
-					aria-hidden="true">T</span
-				>
+				<img src={traceLogo} alt="" class="size-9" />
 				<span>Trace</span>
 			</a>
 
@@ -161,14 +159,25 @@
 				</Card.Content>
 			</Card.Root>
 
+			<div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
+				<span class="text-muted-foreground">¿Ya tienes cuenta?</span>
+				<a
+					href={resolve('/login')}
+					class="font-semibold text-primary no-underline underline-offset-4 hover:underline focus-visible:underline"
+				>
+					Inicia sesión
+				</a>
+			</div>
+
 			<p class="mt-8 text-center text-xs text-muted-foreground leading-relaxed">
 				Al continuar, aceptas nuestros
-				<a href="#TODO" class="text-muted-foreground underline-offset-4 hover:underline"
+				<a href={resolve('/terms')} class="text-muted-foreground underline-offset-4 hover:underline"
 					>Términos de servicio</a
 				>
 				y
-				<a href="#TODO" class="text-muted-foreground underline-offset-4 hover:underline"
-					>Política de privacidad</a
+				<a
+					href={resolve('/privacy')}
+					class="text-muted-foreground underline-offset-4 hover:underline">Política de privacidad</a
 				>.
 			</p>
 		</div>
@@ -189,7 +198,7 @@
 		></div>
 
 		<div class="relative z-10 max-w-140 text-text">
-			<h4 class="mt-3 text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-tight">
+			<h4 class="mt-3 text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-tight text-white">
 				Aprendizaje y colaboración, unificados
 			</h4>
 		</div>

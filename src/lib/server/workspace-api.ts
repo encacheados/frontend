@@ -33,8 +33,9 @@ export async function requestWorkspaceApi<T>(
 				: message || 'No se pudo completar la solicitud.'
 		);
 	}
-	if (response.status === 204) return undefined as T;
-	return response.json() as Promise<T>;
+	const body = await response.text();
+	if (!body.trim()) return undefined as T;
+	return JSON.parse(body) as T;
 }
 
 export async function listWorkspacePages<T>(

@@ -3,6 +3,7 @@
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import { ArrowRight, CalendarDays, Users, Layers } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
+	import traceLogo from '#lib/assets/favicon.svg';
 
 	let { data }: PageProps = $props();
 
@@ -14,9 +15,34 @@
 				return 'Instructor';
 			case 'collaborator':
 				return 'Colaborador';
+			case 'auditor':
+				return 'Auditor';
 		}
 	}
 </script>
+
+<header class="border-b border-border bg-background">
+	<div
+		class="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-6 sm:px-8 lg:px-10"
+	>
+		<a
+			href={resolve('/')}
+			class="inline-flex items-center gap-2 text-lg font-bold"
+			aria-label="Trace: ir a la portada"
+		>
+			<img src={traceLogo} alt="" class="size-8" />
+			Trace
+		</a>
+		<form method="POST" action={resolve('/logout')}>
+			<button
+				type="submit"
+				class="rounded-md px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+			>
+				Cerrar sesión
+			</button>
+		</form>
+	</div>
+</header>
 
 <main class="mx-auto w-full max-w-7xl px-6 py-10 sm:px-8 lg:px-10 lg:py-14">
 	<header class="mb-8 flex flex-col gap-2 sm:mb-10">
@@ -68,8 +94,8 @@
 									<Users size={16} class="text-primary" aria-hidden="true" />
 									<span>
 										<strong class="font-bold text-foreground">{workspace.members}</strong>
-										{workspace.members === 1 ? 'miembro' : 'miembros'}</span
-									>
+										{workspace.members === 1 ? 'miembro' : 'miembros'}
+									</span>
 								</div>
 							</div>
 						</Card.Content>
@@ -97,9 +123,9 @@
 				<Layers size={21} />
 			</div>
 			<Card.Title>Aún no tienes espacios de trabajo</Card.Title>
-			<Card.Description class="mt-2"
-				>Cuando te inviten a un espacio, aparecerá aquí.</Card.Description
-			>
+			<Card.Description class="mt-2">
+				Cuando te inviten a un espacio, aparecerá aquí.
+			</Card.Description>
 		</Card.Root>
 	{/if}
 </main>

@@ -3,10 +3,12 @@
 	import AssignedCourseCard from '#lib/components/collaborator/AssignedCourseCard.svelte';
 	let {
 		userName,
-		courses
+		courses,
+		workspaceId
 	}: {
 		userName: string;
 		courses: AssignedCourse[];
+		workspaceId: string;
 	} = $props();
 </script>
 
@@ -27,7 +29,7 @@
 	{:else}
 		<div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
 			{#each courses as course (course.assignmentId)}
-				<AssignedCourseCard {course} />
+				<AssignedCourseCard {course} {workspaceId} />
 			{/each}
 		</div>
 	{/if}

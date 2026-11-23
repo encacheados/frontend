@@ -84,7 +84,7 @@ describe('Workspace member assignment', () => {
 		await dialog.getByRole('button', { name: 'Crear equipo', exact: true }).click();
 		await expect.element(dialog).not.toBeInTheDocument();
 		await expect
-			.element(page.getByRole('heading', { name: 'Equipo de ventas', exact: true }))
+			.element(page.getByRole('rowheader', { name: 'Equipo de ventas', exact: true }))
 			.toBeVisible();
 		await page.getByRole('button', { name: 'Crear equipo', exact: true }).click();
 		await dialog.getByRole('textbox', { name: 'Nombre del equipo' }).fill('Equipo de ventas');
@@ -133,7 +133,8 @@ describe('Workspace member assignment', () => {
 
 	it.each([
 		{ rut: '22.222.222-2', name: 'Valentina Rojas', role: 'Colaborador', otherRole: 'Instructor' },
-		{ rut: '8.765.432-k', name: 'Tomás Herrera', role: 'Instructor', otherRole: 'Colaborador' }
+		{ rut: '8.765.432-k', name: 'Tomás Herrera', role: 'Instructor', otherRole: 'Colaborador' },
+		{ rut: '22.222.222-2', name: 'Valentina Rojas', role: 'Auditor', otherRole: 'Instructor' }
 	])(
 		'adds $role only after confirmation and prevents a second role for the same person',
 		async ({ rut, name, role, otherRole }) => {

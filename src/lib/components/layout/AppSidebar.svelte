@@ -3,10 +3,13 @@
 	import type { NavigationItem } from './navigation.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { Sun, Moon, LogOut } from '@lucide/svelte';
+	import { Sun, Moon, LogOut, ArrowLeft } from '@lucide/svelte';
 	import { onMount } from 'svelte';
+	import traceLogo from '#lib/assets/favicon.svg';
 
 	let { items }: { items: NavigationItem[] } = $props();
+	// SvelteKit's generic resolve overload cannot accept a union of every navigation path.
+	const resolveNavigationPath = resolve as (path: NonNullable<NavigationItem['href']>) => string;
 
 	const sidebar = Sidebar.useSidebar();
 
@@ -41,12 +44,7 @@
 <Sidebar.Root collapsible="icon">
 	<Sidebar.Header>
 		<div class="flex items-center gap-3">
-			<span
-				class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-foreground font-heading text-xl font-bold text-sidebar"
-				aria-hidden="true"
-			>
-				T
-			</span>
+			<img src={traceLogo} alt="" class="size-8 shrink-0" />
 
 			<span class="font-heading text-xl font-bold group-data-[collapsible=icon]:hidden">
 				Trace
@@ -62,7 +60,7 @@
 					{#each items as item (item.id)}
 						<Sidebar.MenuItem>
 							{#if item.href}
-								{@const resolvedHref = resolve(item.href)}
+								{@const resolvedHref = resolveNavigationPath(item.href)}
 								{@const isActive =
 									page.url.pathname === new URL(resolvedHref, page.url.href).pathname}
 								<Sidebar.MenuButton
@@ -71,6 +69,7 @@
 									onclick={closeMobileNavigation}
 								>
 									{#snippet child({ props })}
+										<!-- eslint-disable svelte/no-navigation-without-resolve -->
 										<a
 											{...props}
 											href={resolvedHref}
@@ -82,6 +81,7 @@
 												{item.label}
 											</span>
 										</a>
+										<!-- eslint-enable svelte/no-navigation-without-resolve -->
 									{/snippet}
 								</Sidebar.MenuButton>
 							{:else}
@@ -100,6 +100,19 @@
 	</Sidebar.Content>
 	<Sidebar.Footer>
 		<Sidebar.Menu>
+			<Sidebar.MenuItem>
+				<Sidebar.MenuButton
+					tooltipContent="Cambiar espacio de trabajo"
+					onclick={closeMobileNavigation}
+				>
+					{#snippet child({ props })}
+						<a {...props} href={resolve('/workspaces')} aria-label="Cambiar espacio de trabajo">
+							<ArrowLeft aria-hidden="true" />
+							<span class="group-data-[collapsible=icon]:hidden">Cambiar espacio de trabajo</span>
+						</a>
+					{/snippet}
+				</Sidebar.MenuButton>
+			</Sidebar.MenuItem>
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton
 					tooltipContent={theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}

@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { parseAbsolute, toCalendarDate } from '@internationalized/date';
 import type {
 	AdminDashboardSummary,
 	CourseDeadline,
@@ -22,28 +23,28 @@ export async function getAdminDashboard(fetch: typeof globalThis.fetch, apiUrl: 
 	};
 }
 
-export async function getCourseDeadlines(): Promise<CourseDeadline[]> {
-	// TODO(backend): add GET /api/dashboard/course-deadlines returning
-	// Array<{ id: string; courseId: string; courseName: string; dueDate: string }>,
-	// scoped to X-Workspace-Id and available to admins only.
-	return [
-		{
-			id: 'deadline-1',
-			courseId: 'course-1',
-			courseName: 'Protección de datos',
-			dueDate: '2026-10-20'
-		},
-		{
-			id: 'deadline-2',
-			courseId: 'course-2',
-			courseName: 'Prevención de delitos',
-			dueDate: '2026-10-20'
-		},
-		{
-			id: 'deadline-3',
-			courseId: 'course-3',
-			courseName: 'Política de regalos',
-			dueDate: '2026-10-23'
-		}
-	];
+export async function getCourseDeadlines(
+	fetch: typeof globalThis.fetch,
+	apiUrl: string,
+	from: string,
+	to: string,
+	timeZone: string
+): Promise<CourseDeadline[]> {
+	const query = new URLSearchParams({ from, to });
+	const response = await fetch(`${apiUrl}/api/dashboard/deadlines?${query}`);
+
+	if (!response.ok) {
+		error(response.status, 'No se pudieron cargar los vencimientos.');
+	}
+
+	const { events } = (await response.json()) as {
+		events: { id: string; courseId: string; courseName: string; dueAt: string }[];
+	};
+
+	return events.map(({ id, courseId, courseName, dueAt }) => ({
+		id,
+		courseId,
+		courseName,
+		dueDate: toCalendarDate(parseAbsolute(dueAt, timeZone)).toString()
+	}));
 }
