@@ -2,7 +2,6 @@
 	import { resolve } from '$app/paths';
 	import { BookOpen, Users, ArrowRight, ChartNoAxesColumn } from '@lucide/svelte';
 	import * as Card from '#lib/components/ui/card/index.ts';
-	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, params }: PageProps = $props();
@@ -13,11 +12,6 @@
 			: data.members
 	);
 	const selectedTeam = $derived(data.teams.find((team) => team.id === selectedTeamId));
-	const selectedTeamHasMetrics = $derived(
-		data.compliance.some(
-			(team) => team.teamId === selectedTeamId && team.compliancePercentage !== null
-		)
-	);
 	const globalCompliance = $derived(
 		data.summary.compliancePercentage === null
 			? 0
@@ -93,7 +87,7 @@
 		</div>
 		{#if data.teams.length === 0}
 			<p class="rounded-xl border border-dashed border-border bg-card p-6 text-muted-foreground">
-				Todavía no hay equipos en este workspace.
+				Todavía no hay equipos con cursos asignados en este workspace.
 			</p>
 		{:else}
 			<div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -101,51 +95,25 @@
 					{@const compliance = data.compliance.find(
 						(item) => item.teamId === team.id
 					)?.compliancePercentage}
-					{#if compliance == null}
-						<Tooltip.Root>
-							<Tooltip.Trigger>
-								{#snippet child({ props })}
-									<button
-										{...props}
-										type="button"
-										aria-disabled="true"
-										class="flex w-full cursor-not-allowed items-center justify-between gap-4 rounded-xl border border-border/60 bg-card p-5 text-left text-muted-foreground focus-visible:outline-2 focus-visible:outline-primary"
-									>
-										<span>
-											<span class="block font-semibold">{team.name}</span><span
-												class="mt-1 block text-sm"
-											>
-												Sin datos de cumplimiento
-											</span>
-										</span>
-									</button>
-								{/snippet}
-							</Tooltip.Trigger>
-							<Tooltip.Content>
-								Este equipo aún no tiene datos para mostrar sus métricas.
-							</Tooltip.Content>
-						</Tooltip.Root>
-					{:else}
-						<a
-							href={resolve('/workspaces/[workspaceId]/metrics/teams/[teamId]', {
-								workspaceId: params.workspaceId,
-								teamId: team.id
-							})}
-							class="group flex items-center justify-between gap-4 rounded-xl border border-border/60 bg-card p-5 hover:border-primary focus-visible:outline-2 focus-visible:outline-primary"
-						>
-							<span>
-								<span class="block font-semibold">{team.name}</span><span
-									class="mt-1 block text-sm text-muted-foreground"
-								>
-									{compliance}% de cumplimiento
-								</span>
+					<a
+						href={resolve('/workspaces/[workspaceId]/metrics/teams/[teamId]', {
+							workspaceId: params.workspaceId,
+							teamId: team.id
+						})}
+						class="group flex items-center justify-between gap-4 rounded-xl border border-border/60 bg-card p-5 hover:border-primary focus-visible:outline-2 focus-visible:outline-primary"
+					>
+						<span>
+							<span class="block font-semibold">{team.name}</span><span
+								class="mt-1 block text-sm text-muted-foreground"
+							>
+								{compliance == null ? 'Sin plazos vencidos' : `${compliance}% de cumplimiento`}
 							</span>
-							<ArrowRight
-								class="size-5 shrink-0 text-primary transition-transform group-hover:translate-x-1"
-								aria-hidden="true"
-							/>
-						</a>
-					{/if}
+						</span>
+						<ArrowRight
+							class="size-5 shrink-0 text-primary transition-transform group-hover:translate-x-1"
+							aria-hidden="true"
+						/>
+					</a>
 				{/each}
 			</div>
 		{/if}
@@ -171,7 +139,7 @@
 				</select>
 			</div>
 		</div>
-		{#if selectedTeam && selectedTeamHasMetrics}
+		{#if selectedTeam}
 			<a
 				href={resolve('/workspaces/[workspaceId]/metrics/teams/[teamId]', {
 					workspaceId: params.workspaceId,
@@ -181,26 +149,10 @@
 			>
 				Ver métricas de {selectedTeam.name}<ArrowRight class="size-4" aria-hidden="true" />
 			</a>
-		{:else if selectedTeam}
-			<Tooltip.Root>
-				<Tooltip.Trigger>
-					{#snippet child({ props })}
-						<button
-							{...props}
-							type="button"
-							aria-disabled="true"
-							class="cursor-not-allowed font-semibold text-muted-foreground"
-						>
-							Ver métricas de {selectedTeam.name}
-						</button>
-					{/snippet}
-				</Tooltip.Trigger>
-				<Tooltip.Content>Este equipo aún no tiene datos para mostrar sus métricas.</Tooltip.Content>
-			</Tooltip.Root>
 		{/if}
 		{#if visibleMembers.length === 0}
 			<p class="rounded-xl border border-dashed border-border bg-card p-6 text-muted-foreground">
-				No hay colaboradores para esta selección.
+				No hay colaboradores con cursos asignados para esta selección.
 			</p>
 		{:else}
 			<div class="overflow-x-auto rounded-xl border border-border/60 bg-card">

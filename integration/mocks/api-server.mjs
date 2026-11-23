@@ -46,6 +46,8 @@ const initialRegisteredPeople = () => [
 	{ id: 'registered-maria', name: 'María Registrada', rut: '20123456-5' }
 ];
 
+const metricAssignedMemberIds = new Set(['member-collaborator', 'member-collaborator-2']);
+
 const initialTeams = () => [
 	{
 		id: 'team-1',
@@ -56,6 +58,11 @@ const initialTeams = () => [
 		id: 'team-2',
 		name: 'Zona Sur',
 		members: [{ id: 'member-collaborator-2', name: 'Pedro Nuevo', status: 'active' }]
+	},
+	{
+		id: 'team-3',
+		name: 'Equipo sin cursos',
+		members: []
 	}
 ];
 
@@ -694,6 +701,8 @@ const server = createServer(async (req, res) => {
 		const filteredMembers = members.filter(
 			(member) =>
 				(!url.searchParams.has('role') || member.role === url.searchParams.get('role')) &&
+				(url.searchParams.get('hasAssignments') !== 'true' ||
+					metricAssignedMemberIds.has(member.id)) &&
 				(!url.searchParams.has('status') ||
 					(member.active ? 'active' : 'inactive') === url.searchParams.get('status'))
 		);
@@ -729,7 +738,15 @@ const server = createServer(async (req, res) => {
 			: json(res, 404, { message: 'No hay una persona registrada con este RUT.' });
 	}
 	if (path === '/api/teams') {
-		if (req.method === 'GET') return json(res, 200, { teams });
+		if (req.method === 'GET')
+			return json(res, 200, {
+				teams:
+					url.searchParams.get('hasAssignments') === 'true'
+						? teams.filter((team) =>
+								auditTeamCourses.some((assignment) => assignment.teamId === team.id)
+							)
+						: teams
+			});
 		if (req.method === 'POST') {
 			const input = await readBody(req);
 			if (teams.some((team) => team.name.toLowerCase() === input.name.toLowerCase())) {

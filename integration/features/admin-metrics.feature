@@ -4,7 +4,7 @@ Característica: Consultar métricas como administrador
 
   Escenario: Ver el panorama general y consultar el detalle de un equipo
     Dado que el administrador abre las métricas del workspace
-    Entonces ve el cumplimiento global y a los colaboradores sin equipo
+    Entonces ve el cumplimiento global y a los colaboradores con cursos asignados
     Cuando filtra los colaboradores por Operaciones
     Entonces solo ve a los colaboradores de Operaciones y puede abrir sus métricas
     Cuando abre las métricas de Operaciones
@@ -17,8 +17,8 @@ Característica: Consultar métricas como administrador
     Cuando intenta abrir las métricas del workspace
     Entonces el acceso a las métricas de administración se rechaza
 
-  Escenario: No abrir un equipo sin datos de cumplimiento
+  Escenario: Mostrar solo equipos y colaboradores con cursos asignados
     Dado que el administrador abre las métricas del workspace
-    Entonces el equipo sin datos no tiene enlace a sus métricas
-    Cuando consulta el motivo de la desactivación
-    Entonces ve que faltan datos y permanece en la vista general
+    Entonces no aparecen equipos ni colaboradores sin cursos asignados
+    Cuando filtra los colaboradores por Zona Sur
+    Entonces puede abrir el equipo aunque todavía no tenga plazos vencidos

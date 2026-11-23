@@ -20,10 +20,10 @@ export const load: PageServerLoad = async ({ fetch, parent }) => {
 			requestWorkspaceApi<TeamCompliance[]>(fetch, 'dashboard/team-compliance'),
 			listWorkspacePages<Omit<WorkspaceMember, 'active'> & { status: 'active' | 'inactive' }>(
 				fetch,
-				'workspaces/members?role=collaborator',
+				'workspaces/members?role=collaborator&hasAssignments=true',
 				'members'
 			),
-			requestWorkspaceApi<WorkspaceTeamList>(fetch, 'teams')
+			requestWorkspaceApi<WorkspaceTeamList>(fetch, 'teams?hasAssignments=true')
 		]);
 
 		return {
